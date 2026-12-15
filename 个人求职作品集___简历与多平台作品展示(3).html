@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人求职作品集 · 简历与多平台作品展示</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #fffcf7;
+      color: #1c1917;
+      overflow-x: hidden;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes floatBubbleA {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+    @keyframes floatBubbleB {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(-1.5deg); }
+    }
+    @keyframes blobDrift {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(16px, -12px) scale(1.06); }
+    }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-spin-orange {
+      animation: spinSlow 5.5s linear infinite;
+    }
+    .bubble-float-1 { animation: floatBubbleA 4.2s ease-in-out infinite; }
+    .bubble-float-2 { animation: floatBubbleB 4.8s ease-in-out infinite 0.4s; }
+    .bubble-float-3 { animation: floatBubbleA 4.5s ease-in-out infinite 0.8s; }
+    .bubble-float-4 { animation: floatBubbleB 5.0s ease-in-out infinite 1.2s; }
+    .blob-drift { animation: blobDrift 9s ease-in-out infinite; }
+
+    .page-active {
+      animation: pageEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #preloader {
+      transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s ease;
+    }
+    #preloader.is-done {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @media print {
+      .no-print, #preloader { display: none !important; }
+      body { background-color: #ffffff; }
+      .print-break-inside-avoid { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-100 selection:text-orange-900 min-h-screen flex flex-col">
+
+  <!-- ==========================================
+       0. Orange Cross-Section Preloader
+       ========================================== -->
+  <div id="preloader" class="fixed inset-0 z-50 bg-[#fffaf2] flex flex-col items-center justify-center px-6">
+    <div class="absolute w-72 h-72 rounded-full bg-orange-200/40 blur-3xl pointer-events-none"></div>
+
+    <div class="relative flex flex-col items-center gap-6 max-w-xs w-full">
+      <!-- Rotating Orange Cross-Section SVG -->
+      <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center">
+        <svg viewBox="0 0 200 200" class="w-full h-full animate-spin-orange drop-shadow-md" aria-hidden="true">
+          <circle cx="100" cy="100" r="94" fill="#f97316" />
+          <circle cx="100" cy="100" r="88" fill="#fb923c" />
+          <circle cx="100" cy="100" r="82" fill="#fff7ed" />
+          <circle cx="100" cy="100" r="76" fill="#fed7aa" />
+          <g fill="#f97316" stroke="#fff7ed" stroke-width="4" stroke-linejoin="round">
+            <path d="M100,100 L100,24 A76,76 0 0,1 153.7,46.3 Z" />
+            <path d="M100,100 L153.7,46.3 A76,76 0 0,1 176,100 Z" />
+            <path d="M100,100 L176,100 A76,76 0 0,1 153.7,153.7 Z" />
+            <path d="M100,100 L153.7,153.7 A76,76 0 0,1 100,176 Z" />
+            <path d="M100,100 L100,176 A76,76 0 0,1 46.3,153.7 Z" />
+            <path d="M100,100 L46.3,153.7 A76,76 0 0,1 24,100 Z" />
+            <path d="M100,100 L24,100 A76,76 0 0,1 46.3,46.3 Z" />
+            <path d="M100,100 L46.3,46.3 A76,76 0 0,1 100,24 Z" />
+          </g>
+          <circle cx="100" cy="100" r="66" fill="none" stroke="#fdba74" stroke-width="1.5" stroke-dasharray="6 10" opacity="0.7" />
+          <circle cx="100" cy="100" r="10" fill="#fff7ed" />
+          <circle cx="100" cy="100" r="4" fill="#fb923c" />
+        </svg>
+      </div>
+
+      <!-- Percentage & Progress Bar -->
+      <div class="w-full space-y-2.5 text-center">
+        <div class="flex items-baseline justify-between text-sm font-medium text-stone-700">
+          <span class="text-xs tracking-wider uppercase text-orange-600 font-semibold">Loading Portfolio</span>
+          <span id="preloader-percent" class="text-xl font-bold tabular-nums text-stone-900">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-orange-100 rounded-full overflow-hidden p-0.5 border border-orange-200/70">
+          <div id="preloader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-[width] duration-75 ease-out"></div>
+        </div>
+        <p class="text-xs text-stone-500">正在加载作品集与个人简历...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decorative Ambient Background Blobs -->
+  <div class="no-print fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="blob-drift absolute -top-24 -right-24 w-96 h-96 rounded-full bg-orange-200/30 blur-3xl"></div>
+    <div class="blob-drift absolute top-1/3 -left-32 w-80 h-80 rounded-full bg-amber-100/50 blur-3xl" style="animation-delay: 2.5s;"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="no-print sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-orange-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button type="button" data-page="home" class="nav-page-btn flex items-center gap-2.5 font-semibold text-stone-900 shrink-0 group">
+        <span id="brand-logo-trigger" class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-sm group-hover:rotate-12 transition-transform">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </span>
+        <span id="nav-brand-name" class="truncate max-w-[130px] sm:max-w-xs">个人求职主页</span>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-stone-600">
+        <button type="button" data-page="home" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">主页</button>
+        <button type="button" data-page="videos" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">视频作品</button>
+        <button type="button" data-page="gallery" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">图片作品</button>
+        <button type="button" data-page="resume" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">个人经历</button>
+        <button type="button" data-page="social" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">自媒体链接</button>
+        <button type="button" data-page="full-resume" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">完整简历</button>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="replay-intro-btn" type="button" title="重播橙子加载动画" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-orange-700 bg-orange-50 hover:bg-orange-100 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>开场动画</span>
+        </button>
+        <button id="toggle-edit-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 transition-colors">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          <span id="toggle-edit-label">编辑内容</span>
+        </button>
+        <button id="export-html-btn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700 transition-colors shadow-sm">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>导出网页</span>
+        </button>
+        <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg text-stone-600 hover:bg-stone-100" aria-label="打开菜单">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-orange-100 bg-white px-4 py-3 space-y-2 text-sm font-medium text-stone-700">
+      <button type="button" data-page="home" class="nav-page-btn mobile-nav-link block w-full text-left py-1.5 hover:text-orange-600">主页与简介</button>
+      <button type="button" data-page="videos" class="nav-page-btn mobile-nav-link block w-full text-left py-1.5 hover:text-orange-600">视频作品</button>
+      <button type="button" data-page="gallery" class="nav-page-btn mobile-nav-link block w-full text-left py-1.5 hover:text-orange-600">图片作品</button>
+      <button type="button" data-page="resume" class="nav-page-btn mobile-nav-link block w-full text-left py-1.5 hover:text-orange-600">个人经历</button>
+      <button type="button" data-page="social" class="nav-page-btn mobile-nav-link block w-full text-left py-1.5 hover:text-orange-600">公众号 / 视频号 / 小红书</button>
+      <button type="button" data-page="full-resume" class="nav-page-btn mobile-nav-link block w-full text-left py-1.5 hover:text-orange-600">完整简历</button>
+      <div class="pt-2 flex gap-2">
+        <button id="mobile-replay-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-orange-50 text-orange-700">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>重播加载动画</span>
+        </button>
+        <button id="mobile-export-btn" type="button" class="hidden flex-1 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-orange-600 text-white">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>导出网页</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Edit Mode Banner -->
+  <div id="edit-banner" class="no-print hidden bg-orange-50 border-b border-orange-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-sm text-orange-950">
+      <div class="flex items-center gap-2">
+        <i data-lucide="sparkles" class="w-4 h-4 text-orange-600 shrink-0"></i>
+        <span><strong>编辑模式已开启：</strong>你可以上传照片、修改个人信息，或进入对应页面点击「+ 添加」放入真实简历、图片、公众号/视频号/小红书链接和视频。</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="github-publish-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium bg-stone-900 text-white hover:bg-stone-800 transition-colors"><i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i><span>一键发布同步</span></button>
+        <button id="change-password-btn" type="button" class="px-2.5 py-1 rounded text-xs font-medium bg-white border border-orange-200 text-orange-800 hover:bg-orange-100 transition-colors">修改编辑密码</button>
+        <button id="reset-demo-btn" type="button" class="px-2.5 py-1 rounded text-xs font-medium text-orange-700 hover:bg-orange-100 transition-colors">恢复默认模板</button>
+        <button id="done-edit-btn" type="button" class="px-3 py-1 rounded-md text-xs font-medium bg-orange-600 text-white hover:bg-orange-700 transition-colors">完成预览</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- ==========================================
+         PAGE 1: HOME (Photo + Simple Info + 4 Bubbles ONLY)
+         ========================================== -->
+    <section id="page-home" class="app-page space-y-10">
+      <div class="relative bg-white/95 rounded-3xl border border-orange-100 p-6 sm:p-10 shadow-sm overflow-hidden">
+        <div class="no-print absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br from-orange-100 to-amber-50 opacity-80 pointer-events-none"></div>
+
+        <div class="relative flex flex-col md:flex-row md:items-center gap-8">
+          <!-- Photo / Avatar Slot -->
+          <div class="shrink-0 flex flex-col items-center">
+            <div class="p-1.5 rounded-3xl bg-gradient-to-br from-orange-400 via-amber-300 to-rose-400 shadow-md">
+              <div id="avatar-container" class="w-32 h-32 sm:w-36 sm:h-36 rounded-[20px] bg-orange-50 flex items-center justify-center overflow-hidden text-orange-300">
+                <i data-lucide="user" class="w-14 h-14"></i>
+              </div>
+            </div>
+            <label id="avatar-upload-label" class="hidden mt-3 cursor-pointer inline-flex items-center gap-1 px-3 py-1 rounded-full bg-orange-50 text-xs font-medium text-orange-700 hover:bg-orange-100 transition-colors">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>上传我的照片</span>
+              <input id="avatar-file-input" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Simple Personal Info -->
+          <div class="flex-1 min-w-0 space-y-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="profile-status">求职中 · 可随时到岗</span>
+              </span>
+              <span id="profile-location-badge" class="inline-flex items-center gap-1 text-xs text-stone-500">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-orange-500"></i>
+                <span id="profile-location">期望城市（如：上海 / 北京 / 远程）</span>
+              </span>
+            </div>
+
+            <div>
+              <h1 id="profile-name" class="text-2xl sm:text-4xl font-bold text-stone-900 tracking-tight">你的姓名 / 昵称</h1>
+              <p id="profile-role" class="text-base sm:text-lg font-medium text-orange-600 mt-1">目标岗位（例如：新媒体运营 / 视觉设计 / 短视频编导）</p>
+            </div>
+
+            <p id="profile-bio" class="text-stone-600 leading-relaxed max-w-3xl text-sm sm:text-base">
+              在这里填写 2–3 句个人简介：概述你的核心工作经验、擅长领域（如内容创作、视觉设计、短视频制作与账号增长），以及代表性的成果或求职优势。
+            </p>
+
+            <!-- Contact & Quick Actions -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="copy-email-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-stone-900 text-white hover:bg-stone-800 transition-colors shadow-sm">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+                <span id="profile-email-text">your.email@example.com</span>
+              </button>
+              <button id="copy-wechat-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 transition-colors">
+                <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+                <span>微信：<span id="profile-wechat-text">你的微信号</span></span>
+              </button>
+              <button id="edit-profile-btn" type="button" class="no-print hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-orange-600 text-white hover:bg-orange-700 transition-colors">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                <span>编辑个人信息</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Interactive Floating Bubbles (Switch to Dedicated Pages) -->
+      <div class="pt-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-4 text-center sm:text-left">点击气泡 · 进入对应展示页面</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <!-- Bubble 1: 视频作品 -->
+          <button type="button" data-page="videos" class="nav-page-btn bubble-float-1 text-left group relative rounded-[28px] p-5 bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between min-h-[136px] overflow-hidden">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-white/15 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center justify-between w-full">
+              <span class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center">
+                <i data-lucide="clapperboard" class="w-5 h-5"></i>
+              </span>
+              <span id="bubble-video-count" class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold">2 个作品</span>
+            </div>
+            <div class="mt-4">
+              <div class="text-lg font-bold tracking-tight flex items-center gap-1">
+                <span>视频作品</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 opacity-85 group-hover:translate-x-1 transition-transform"></i>
+              </div>
+              <p class="text-xs text-white/85 mt-0.5">短片 · 混剪 · 视频号</p>
+            </div>
+          </button>
+
+          <!-- Bubble 2: 图片作品 -->
+          <button type="button" data-page="gallery" class="nav-page-btn bubble-float-2 text-left group relative rounded-[28px] p-5 bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between min-h-[136px] overflow-hidden">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-white/15 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center justify-between w-full">
+              <span class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center">
+                <i data-lucide="image" class="w-5 h-5"></i>
+              </span>
+              <span id="bubble-image-count" class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold">3 组作品</span>
+            </div>
+            <div class="mt-4">
+              <div class="text-lg font-bold tracking-tight flex items-center gap-1">
+                <span>图片作品</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 opacity-85 group-hover:translate-x-1 transition-transform"></i>
+              </div>
+              <p class="text-xs text-white/85 mt-0.5">海报 · 摄影 · 封面排版</p>
+            </div>
+          </button>
+
+          <!-- Bubble 3: 个人经历 -->
+          <button type="button" data-page="resume" class="nav-page-btn bubble-float-3 text-left group relative rounded-[28px] p-5 bg-white border-2 border-orange-200 text-stone-900 shadow-sm hover:shadow-xl hover:border-orange-400 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between min-h-[136px] overflow-hidden">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-orange-50 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center justify-between w-full relative">
+              <span class="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center">
+                <i data-lucide="briefcase" class="w-5 h-5"></i>
+              </span>
+              <span id="bubble-exp-count" class="px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 text-xs font-semibold">2 段经历</span>
+            </div>
+            <div class="mt-4 relative">
+              <div class="text-lg font-bold tracking-tight flex items-center gap-1">
+                <span>个人经历</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-orange-500 group-hover:translate-x-1 transition-transform"></i>
+              </div>
+              <p class="text-xs text-stone-500 mt-0.5">履历 · 教育 · 自媒体账号</p>
+            </div>
+          </button>
+
+          <!-- Bubble 4: 完整简历 -->
+          <button type="button" data-page="full-resume" class="nav-page-btn bubble-float-4 text-left group relative rounded-[28px] p-5 bg-stone-900 text-white shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between min-h-[136px] overflow-hidden">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-orange-500/20 group-hover:scale-125 transition-transform"></div>
+            <div class="flex items-center justify-between w-full relative">
+              <span class="w-10 h-10 rounded-2xl bg-white/10 text-orange-400 flex items-center justify-center">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-orange-500/25 text-orange-300 text-xs font-semibold">简历页面</span>
+            </div>
+            <div class="mt-4 relative">
+              <div class="text-lg font-bold tracking-tight flex items-center gap-1">
+                <span>完整简历</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-orange-400 group-hover:translate-x-1 transition-transform"></i>
+              </div>
+              <p class="text-xs text-stone-400 mt-0.5">A4 排版视图 · 导出 PDF</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 2: VIDEO WORKS
+         ========================================== -->
+    <section id="page-videos" class="app-page hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-orange-100">
+        <div class="flex items-center gap-3">
+          <button type="button" data-page="home" class="nav-page-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-sm font-medium text-stone-700 hover:border-orange-300 hover:text-orange-600 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>返回主页</span>
+          </button>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">视频作品集</h2>
+            <p class="text-xs sm:text-sm text-stone-500">支持本地 MP4/WebM 视频预览，或跳转 B站 / 视频号 / 小红书视频链接</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-page="social" class="nav-page-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-orange-50 text-orange-700 hover:bg-orange-100">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i>
+            <span>查看视频号/小红书链接</span>
+          </button>
+          <button id="add-video-btn" type="button" class="no-print hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">
+            <i data-lucide="video" class="w-4 h-4"></i>
+            <span>添加视频作品</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="video-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 3: IMAGE WORKS GALLERY
+         ========================================== -->
+    <section id="page-gallery" class="app-page hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-orange-100">
+        <div class="flex items-center gap-3">
+          <button type="button" data-page="home" class="nav-page-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-sm font-medium text-stone-700 hover:border-orange-300 hover:text-orange-600 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>返回主页</span>
+          </button>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">图片作品集</h2>
+            <p class="text-xs sm:text-sm text-stone-500">点击卡片可放大查看细节，支持本地上传图片或粘贴图片链接</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="gallery-filters" class="flex flex-wrap items-center gap-1.5 bg-orange-50/80 p-1 rounded-xl border border-orange-100"></div>
+          <button id="add-image-btn" type="button" class="no-print hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span>添加图片作品</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 4: PERSONAL EXPERIENCE (RESUME + SOCIAL LINKS)
+         ========================================== -->
+    <section id="page-resume" class="app-page hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-orange-100">
+        <div class="flex items-center gap-3">
+          <button type="button" data-page="home" class="nav-page-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-sm font-medium text-stone-700 hover:border-orange-300 hover:text-orange-600 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>返回主页</span>
+          </button>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">个人经历与技能</h2>
+            <p class="text-xs sm:text-sm text-stone-500">工作经历、教育背景与核心技能</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-page="social" class="nav-page-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-orange-50 text-orange-700 hover:bg-orange-100">
+            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+            <span>公众号 / 视频号 / 小红书</span>
+          </button>
+          <button id="add-exp-btn" type="button" class="no-print hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>添加经历</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-4" id="experience-list"></div>
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm print-break-inside-avoid">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold text-stone-900 flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-orange-600"></i>
+                <span>教育背景</span>
+              </h3>
+              <button id="add-edu-btn" type="button" class="no-print hidden text-xs font-medium text-orange-600 hover:text-orange-700">+ 添加</button>
+            </div>
+            <div id="education-list" class="space-y-4"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm print-break-inside-avoid">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold text-stone-900 flex items-center gap-2">
+                <i data-lucide="wrench" class="w-4 h-4 text-orange-600"></i>
+                <span>核心技能与工具</span>
+              </h3>
+              <button id="edit-skills-btn" type="button" class="no-print hidden text-xs font-medium text-orange-600 hover:text-orange-700">编辑</button>
+            </div>
+            <div id="skills-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 5: SOCIAL MEDIA LINKS (公众号 / 视频号 / 小红书)
+         ========================================== -->
+    <section id="page-social" class="app-page hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-orange-100">
+        <div class="flex items-center gap-3">
+          <button type="button" data-page="home" class="nav-page-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-sm font-medium text-stone-700 hover:border-orange-300 hover:text-orange-600 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>返回主页</span>
+          </button>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">公众号 · 视频号 · 小红书作品</h2>
+            <p class="text-xs sm:text-sm text-stone-500">汇总代表性图文爆款、运营账号主页或单篇作品链接</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="social-filters" class="flex flex-wrap items-center gap-1.5 bg-orange-50/80 p-1 rounded-xl border border-orange-100"></div>
+          <button id="add-social-btn" type="button" class="no-print hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">
+            <i data-lucide="link" class="w-4 h-4"></i>
+            <span>添加作品链接</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="social-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==========================================
+         PAGE 6: FULL RESUME PAGE (A4 VIEW + PRINT/PDF)
+         ========================================== -->
+    <section id="page-full-resume" class="app-page hidden space-y-6">
+      <div class="no-print flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-orange-100">
+        <div class="flex items-center gap-3">
+          <button type="button" data-page="home" class="nav-page-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-sm font-medium text-stone-700 hover:border-orange-300 hover:text-orange-600 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>返回主页</span>
+          </button>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">完整简历</h2>
+            <p class="text-xs sm:text-sm text-stone-500">标准排版视图，可直接打印或导出为 PDF 投递</p>
+          </div>
+        </div>
+        <button id="print-resume-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-orange-600 text-white hover:bg-orange-700 transition-colors shadow-sm">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>打印 / 存为 PDF</span>
+        </button>
+      </div>
+
+      <div id="full-resume-sheet" class="bg-white rounded-3xl border border-stone-200 p-6 sm:p-12 shadow-sm max-w-4xl mx-auto space-y-8"></div>
+    </section>
+
+  </main>
+
+  <footer class="no-print border-t border-orange-100 bg-white mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-stone-500">
+      <p id="footer-text">个人求职作品集 · 建议使用桌面或移动端浏览器访问</p>
+      <button type="button" data-page="home" class="nav-page-btn inline-flex items-center gap-1 text-stone-600 hover:text-orange-600">
+        <i data-lucide="home" class="w-4 h-4"></i>
+        <span>回到主页</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Lightbox / Video / Edit Modal -->
+  <div id="modal-backdrop" class="no-print hidden fixed inset-0 z-50 bg-stone-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modal-panel" class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-orange-100">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-stone-100 sticky top-0 bg-white z-10">
+        <h3 id="modal-title" class="font-semibold text-stone-900 text-lg">详情</h3>
+        <button id="modal-close-btn" type="button" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print hidden fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-medium shadow-lg flex items-center gap-2 transition-opacity">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-orange-400"></i>
+    <span id="toast-msg">已复制</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 0. Orange Preloader Progress Animation
+    // ==========================================
+    let preloaderTimer = null;
+    function runPreloader() {
+      const preloader = document.getElementById('preloader');
+      const bar = document.getElementById('preloader-bar');
+      const percentEl = document.getElementById('preloader-percent');
+      if (!preloader || !bar || !percentEl) return;
+
+      clearInterval(preloaderTimer);
+      preloader.classList.remove('is-done');
+      let progress = 0;
+      bar.style.width = '0%';
+      percentEl.textContent = '0%';
+
+      preloaderTimer = setInterval(() => {
+        const step = progress < 70 ? Math.floor(Math.random() * 7) + 4 : Math.floor(Math.random() * 4) + 2;
+        progress = Math.min(100, progress + step);
+        bar.style.width = progress + '%';
+        percentEl.textContent = progress + '%';
+
+        if (progress >= 100) {
+          clearInterval(preloaderTimer);
+          setTimeout(() => {
+            preloader.classList.add('is-done');
+          }, 260);
+        }
+      }, 38);
+    }
+
+    // ==========================================
+    // 1. Default Portfolio Data
+    // ==========================================
+    const DEFAULT_DATA = {
+      editPassword: "123456",
+      profile: {
+        name: "你的姓名 / 昵称",
+        role: "目标岗位（例如：新媒体运营 / 视觉设计 / 短视频编导）",
+        status: "求职中 · 可随时到岗",
+        location: "期望工作城市（如：上海 / 远程）",
+        bio: "在这里填写 2–3 句个人简介：概述你的工作年限、核心专业能力（例如内容策划、平面与排版设计、短视频拍摄剪辑或新媒体账号增长），以及最能体现你价值的代表性成果。",
+        email: "your.email@example.com",
+        wechat: "你的微信号",
+        avatarUrl: ""
+      },
+      experiences: [
+        {
+          id: "exp-1",
+          title: "最近一份岗位名称（如：新媒体运营专员）",
+          company: "公司 / 团队名称",
+          period: "2024.03 - 至今",
+          summary: "负责公众号、小红书或视频号的内容选题、图文排版与数据复盘。在这里用数据量化你的核心产出（例如：独立运营账号累计涨粉 X 万，单篇最高阅读/播放 X 万）。"
+        },
+        {
+          id: "exp-2",
+          title: "过往岗位或实习名称（如：内容设计实习生）",
+          company: "公司 / 机构名称",
+          period: "2022.07 - 2024.02",
+          summary: "参与品牌视觉物料设计、活动海报制作及宣传短视频剪辑，协同团队完成多场线上推广落地。"
+        }
+      ],
+      education: [
+        {
+          id: "edu-1",
+          school: "毕业院校名称",
+          degree: "专业名称 · 本科 / 硕士",
+          period: "2018.09 - 2022.06"
+        }
+      ],
+      skills: [
+        "公众号排版与选题",
+        "小红书爆款运营",
+        "短视频拍摄与剪辑",
+        "Figma / Photoshop",
+        "Premiere / 剪映",
+        "数据分析与复盘"
+      ],
+      gallery: [
+        {
+          id: "img-1",
+          title: "品牌活动主视觉海报（示例槽位）",
+          category: "视觉设计",
+          description: "可替换为你的真实海报、Banner、UI 界面或插画作品，支持本地上传或填写图片链接。",
+          imageUrl: ""
+        },
+        {
+          id: "img-2",
+          title: "小红书爆款封面图排版（示例槽位）",
+          category: "排版/海报",
+          description: "展示你的封面构图、字体排版与色彩搭配能力，建议附上该作品的点击率或互动数据。",
+          imageUrl: ""
+        },
+        {
+          id: "img-3",
+          title: "商业 / 人像 / 产品摄影（示例槽位）",
+          category: "摄影",
+          description: "可放入你的摄影作品原图，点击卡片即可在弹窗中高清预览。",
+          imageUrl: ""
+        }
+      ],
+      socialLinks: [
+        {
+          id: "soc-1",
+          platform: "公众号",
+          title: "公众号代表作标题（示例）",
+          account: "公众号名称：你的公众号",
+          metrics: "阅读 10W+ / 转发 2,000+",
+          description: "简述这篇文章的选题切入点、排版亮点或带来的业务转化效果。",
+          url: ""
+        },
+        {
+          id: "soc-2",
+          platform: "视频号",
+          title: "微信视频号代表视频（示例）",
+          account: "视频号名称：你的视频号",
+          metrics: "播放 50W+ / 点赞 1.2W",
+          description: "简述视频的脚本创意、拍摄节奏或完播率表现，可填写视频号主页或分享链接。",
+          url: ""
+        },
+        {
+          id: "soc-3",
+          platform: "小红书",
+          title: "小红书图文 / 视频笔记（示例）",
+          account: "小红书号：你的小红书昵称",
+          metrics: "赞藏 8,500+ / 爆文笔记",
+          description: "简述笔记的关键词布局、封面点击率优化思路，粘贴小红书作品链接即可直达。",
+          url: ""
+        }
+      ],
+      videos: [
+        {
+          id: "vid-1",
+          title: "个人品牌宣传片 / 混剪作品（示例槽位）",
+          role: "独立编导 · 拍摄 · 剪辑调色",
+          duration: "01:45",
+          description: "可上传本地 MP4/WebM 视频直接在线播放，或填入 B站、视频号、小红书的外部视频链接。",
+          videoUrl: "",
+          externalUrl: ""
+        },
+        {
+          id: "vid-2",
+          title: "产品种草 / 信息流短视频（示例槽位）",
+          role: "脚本策划 · 剪辑包装",
+          duration: "00:45",
+          description: "说明视频的黄金前三秒设计、节奏把控及最终投放/转化效果。",
+          videoUrl: "",
+          externalUrl: ""
+        }
+      ]
+    };
+
+    let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    try {
+      const saved = localStorage.getItem('job_portfolio_data_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.profile) appData = parsed;
+      }
+    } catch (e) {}
+
+    let activePage = 'home';
+    let isEditMode = false;
+    let isEditUnlocked = false;
+    let activeGalleryFilter = '全部';
+    let activeSocialFilter = '全部';
+
+    function saveState() {
+      try {
+        localStorage.setItem('job_portfolio_data_v1', JSON.stringify(appData));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已复制' + label + '：' + text)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已复制' + label + '：' + text);
+      } catch (e) {
+        showToast('复制失败，请手动复制');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==========================================
+    // 2. SPA Page Switching Logic
+    // ==========================================
+    function switchPage(pageId) {
+      const validPages = ['home', 'videos', 'gallery', 'resume', 'social', 'full-resume'];
+      if (!validPages.includes(pageId)) pageId = 'home';
+      activePage = pageId;
+
+      document.querySelectorAll('.app-page').forEach(sec => {
+        sec.classList.add('hidden');
+        sec.classList.remove('page-active');
+      });
+
+      const target = document.getElementById('page-' + pageId);
+      if (target) {
+        target.classList.remove('hidden');
+        void target.offsetWidth;
+        target.classList.add('page-active');
+      }
+
+      // Highlight active desktop nav button
+      document.querySelectorAll('header nav .nav-page-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-page') === pageId;
+        btn.classList.toggle('text-orange-600', isCurrent);
+        btn.classList.toggle('bg-orange-50', isCurrent);
+      });
+
+      document.getElementById('mobile-menu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // ==========================================
+    // 3. Render Functions
+    // ==========================================
+    function renderAll() {
+      renderProfile();
+      renderBubbles();
+      renderResume();
+      renderGallery();
+      renderSocial();
+      renderVideos();
+      renderFullResume();
+      updateEditModeUI();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderBubbles() {
+      const vidCount = document.getElementById('bubble-video-count');
+      const imgCount = document.getElementById('bubble-image-count');
+      const expCount = document.getElementById('bubble-exp-count');
+      if (vidCount) vidCount.textContent = appData.videos.length + ' 个作品';
+      if (imgCount) imgCount.textContent = appData.gallery.length + ' 组作品';
+      if (expCount) expCount.textContent = appData.experiences.length + ' 段经历';
+    }
+
+    function updateEditModeUI() {
+      const editBanner = document.getElementById('edit-banner');
+      const toggleLabel = document.getElementById('toggle-edit-label');
+      const toggleBtn = document.getElementById('toggle-edit-btn');
+
+      const editOnlyIds = [
+        'avatar-upload-label',
+        'edit-profile-btn',
+        'add-exp-btn',
+        'add-edu-btn',
+        'edit-skills-btn',
+        'add-image-btn',
+        'add-social-btn',
+        'add-video-btn'
+      ];
+
+      const exportBtn = document.getElementById('export-html-btn');
+      const mobExportBtn = document.getElementById('mobile-export-btn');
+      if (isEditUnlocked) {
+        toggleBtn.classList.remove('hidden');
+        if (exportBtn) { exportBtn.classList.remove('hidden'); exportBtn.classList.add('sm:inline-flex'); }
+        if (mobExportBtn) { mobExportBtn.classList.remove('hidden'); mobExportBtn.classList.add('inline-flex'); }
+      } else {
+        toggleBtn.classList.add('hidden');
+        if (exportBtn) { exportBtn.classList.add('hidden'); exportBtn.classList.remove('sm:inline-flex'); }
+        if (mobExportBtn) { mobExportBtn.classList.add('hidden'); mobExportBtn.classList.remove('inline-flex'); }
+      }
+
+      if (isEditMode) {
+        editBanner.classList.remove('hidden');
+        toggleLabel.textContent = '退出编辑';
+        toggleBtn.classList.add('bg-orange-50', 'border-orange-300', 'text-orange-700');
+        editOnlyIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('hidden');
+        });
+      } else {
+        editBanner.classList.add('hidden');
+        toggleLabel.textContent = '编辑内容';
+        toggleBtn.classList.remove('bg-orange-50', 'border-orange-300', 'text-orange-700');
+        editOnlyIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+      }
+    }
+
+    function renderProfile() {
+      const p = appData.profile;
+      document.getElementById('nav-brand-name').textContent = p.name || '个人求职主页';
+      document.getElementById('profile-name').textContent = p.name;
+      document.getElementById('profile-role').textContent = p.role;
+      document.getElementById('profile-status').textContent = p.status;
+      document.getElementById('profile-location').textContent = p.location;
+      document.getElementById('profile-bio').textContent = p.bio;
+      document.getElementById('profile-email-text').textContent = p.email;
+      document.getElementById('profile-wechat-text').textContent = p.wechat;
+
+      const avatarBox = document.getElementById('avatar-container');
+      if (p.avatarUrl) {
+        avatarBox.innerHTML = `<img src="${escapeHtml(p.avatarUrl)}" alt="个人照片" class="w-full h-full object-cover" />`;
+      } else {
+        avatarBox.innerHTML = `<i data-lucide="user" class="w-14 h-14"></i>`;
+      }
+    }
+
+    function renderResume() {
+      const expContainer = document.getElementById('experience-list');
+      if (appData.experiences.length === 0) {
+        expContainer.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500">暂无工作经历，开启「编辑内容」即可添加。</div>`;
+      } else {
+        expContainer.innerHTML = appData.experiences.map(exp => `
+          <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm hover:border-orange-200 transition-colors print-break-inside-avoid relative group">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="font-semibold text-stone-900 text-base sm:text-lg">${escapeHtml(exp.title)}</h3>
+                <p class="text-sm font-medium text-orange-600 mt-0.5">${escapeHtml(exp.company)}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 text-xs font-medium">${escapeHtml(exp.period)}</span>
+            </div>
+            <p class="text-sm text-stone-600 leading-relaxed mt-3">${escapeHtml(exp.summary)}</p>
+            ${isEditMode ? `
+              <div class="no-print mt-4 pt-3 border-t border-stone-100 flex justify-end gap-2">
+                <button type="button" data-action="delete-exp" data-id="${escapeHtml(exp.id)}" class="text-xs font-medium text-rose-600 hover:text-rose-700 px-2 py-1 rounded hover:bg-rose-50">删除</button>
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+      }
+
+      const eduContainer = document.getElementById('education-list');
+      if (appData.education.length === 0) {
+        eduContainer.innerHTML = `<p class="text-sm text-stone-400">暂无教育背景</p>`;
+      } else {
+        eduContainer.innerHTML = appData.education.map(edu => `
+          <div class="border-l-2 border-orange-300 pl-3.5 py-0.5">
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-medium text-stone-900 text-sm">${escapeHtml(edu.school)}</p>
+              ${isEditMode ? `<button type="button" data-action="delete-edu" data-id="${escapeHtml(edu.id)}" class="no-print text-xs text-rose-600 hover:underline shrink-0">删除</button>` : ''}
+            </div>
+            <p class="text-xs text-stone-600 mt-0.5">${escapeHtml(edu.degree)}</p>
+            <p class="text-xs text-stone-400 mt-0.5">${escapeHtml(edu.period)}</p>
+          </div>
+        `).join('');
+      }
+
+      const skillsContainer = document.getElementById('skills-list');
+      skillsContainer.innerHTML = appData.skills.map(s => `
+        <span class="px-3 py-1 rounded-lg bg-orange-50 text-stone-700 border border-orange-100 text-xs font-medium">${escapeHtml(s)}</span>
+      `).join('');
+    }
+
+    function renderFullResume() {
+      const sheet = document.getElementById('full-resume-sheet');
+      if (!sheet) return;
+      const p = appData.profile;
+      const expHtml = appData.experiences.map(exp => `
+        <div class="pb-4 border-b border-stone-100 last:border-0 last:pb-0 print-break-inside-avoid">
+          <div class="flex flex-wrap justify-between gap-2">
+            <strong class="text-stone-900 text-base">${escapeHtml(exp.title)} · <span class="text-orange-600">${escapeHtml(exp.company)}</span></strong>
+            <span class="text-xs font-medium text-stone-500 bg-stone-100 px-2.5 py-0.5 rounded">${escapeHtml(exp.period)}</span>
+          </div>
+          <p class="text-sm text-stone-600 mt-2 leading-relaxed">${escapeHtml(exp.summary)}</p>
+        </div>
+      `).join('');
+
+      const eduHtml = appData.education.map(edu => `
+        <div class="flex flex-wrap justify-between gap-2 text-sm print-break-inside-avoid">
+          <span><strong class="text-stone-900">${escapeHtml(edu.school)}</strong> · ${escapeHtml(edu.degree)}</span>
+          <span class="text-xs text-stone-500">${escapeHtml(edu.period)}</span>
+        </div>
+      `).join('');
+
+      const socialSummaryHtml = appData.socialLinks.map(s => `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm py-1.5 border-b border-stone-100 last:border-0">
+          <span><strong class="text-orange-600">[${escapeHtml(s.platform)}]</strong> ${escapeHtml(s.title)}</span>
+          <span class="text-xs text-stone-500">${escapeHtml(s.metrics || s.account || '')}</span>
+        </div>
+      `).join('');
+
+      sheet.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-6 pb-6 border-b-2 border-stone-900">
+          ${p.avatarUrl ? `<img src="${escapeHtml(p.avatarUrl)}" alt="个人照片" class="w-20 h-20 rounded-2xl object-cover border border-stone-200 shrink-0" />` : ''}
+          <div class="flex-1">
+            <h3 class="text-2xl sm:text-3xl font-bold text-stone-900">${escapeHtml(p.name)}</h3>
+            <p class="text-base font-medium text-orange-600 mt-1">${escapeHtml(p.role)}</p>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm text-stone-500 mt-2">
+              <span>状态：${escapeHtml(p.status)}</span>
+              <span>城市：${escapeHtml(p.location)}</span>
+              <span>邮箱：${escapeHtml(p.email)}</span>
+              <span>微信：${escapeHtml(p.wechat)}</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-orange-600 mb-2">个人简介</h4>
+          <p class="text-sm text-stone-700 leading-relaxed">${escapeHtml(p.bio)}</p>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-orange-600 mb-3">工作与项目经历</h4>
+          <div class="space-y-4">${expHtml || '<p class="text-sm text-stone-400">暂无经历</p>'}</div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-orange-600 mb-3">教育背景</h4>
+          <div class="space-y-2">${eduHtml || '<p class="text-sm text-stone-400">暂无教育背景</p>'}</div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-orange-600 mb-3">代表性自媒体与内容作品</h4>
+          <div class="space-y-1">${socialSummaryHtml || '<p class="text-sm text-stone-400">暂无链接</p>'}</div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-orange-600 mb-3">核心技能与工具</h4>
+          <div class="flex flex-wrap gap-2">${appData.skills.map(s => `<span class="px-3 py-1 rounded-lg bg-orange-50 text-stone-800 border border-orange-100 text-xs font-medium">${escapeHtml(s)}</span>`).join('')}</div>
+        </div>
+      `;
+    }
+
+    function renderGallery() {
+      const categories = ['全部', ...Array.from(new Set(appData.gallery.map(item => item.category).filter(Boolean)))];
+      if (!categories.includes(activeGalleryFilter)) activeGalleryFilter = '全部';
+
+      const filterContainer = document.getElementById('gallery-filters');
+      filterContainer.innerHTML = categories.map(cat => {
+        const active = cat === activeGalleryFilter;
+        return `<button type="button" data-action="filter-gallery" data-cat="${escapeHtml(cat)}" class="px-3 py-1 rounded-lg text-xs font-medium transition-colors ${active ? 'bg-white text-orange-700 shadow-sm' : 'text-stone-600 hover:text-stone-900'}">${escapeHtml(cat)}</button>`;
+      }).join('');
+
+      const filtered = activeGalleryFilter === '全部'
+        ? appData.gallery
+        : appData.gallery.filter(item => item.category === activeGalleryFilter);
+
+      const grid = document.getElementById('gallery-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-stone-300 p-10 text-center text-sm text-stone-500">该分类下暂无图片作品</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="group bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-lg hover:border-orange-200 transition-all duration-300 flex flex-col">
+          <div data-action="open-image" data-id="${escapeHtml(item.id)}" class="cursor-pointer aspect-[4/3] bg-orange-50/40 relative overflow-hidden flex items-center justify-center">
+            ${item.imageUrl
+              ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+              : `<div class="flex flex-col items-center gap-2 text-stone-400 p-6 text-center">
+                   <i data-lucide="image" class="w-10 h-10 stroke-[1.5] text-orange-300"></i>
+                   <span class="text-xs">图片占位 · 开启编辑模式可上传真实作品</span>
+                 </div>`
+            }
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur text-stone-700 text-xs font-medium shadow-sm">${escapeHtml(item.category || '作品')}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-stone-900 text-sm sm:text-base line-clamp-1">${escapeHtml(item.title)}</h3>
+              <p class="text-xs text-stone-500 mt-1 line-clamp-2">${escapeHtml(item.description)}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <button type="button" data-action="open-image" data-id="${escapeHtml(item.id)}" class="text-xs font-medium text-orange-600 hover:text-orange-700 inline-flex items-center gap-1">
+                <span>查看大图</span>
+                <i data-lucide="maximize-2" class="w-3 h-3"></i>
+              </button>
+              ${isEditMode ? `<button type="button" data-action="delete-image" data-id="${escapeHtml(item.id)}" class="no-print text-xs font-medium text-rose-600 hover:text-rose-700">删除</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getPlatformBadge(platform) {
+      if (platform === '公众号') {
+        return { bg: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: 'file-text' };
+      }
+      if (platform === '视频号') {
+        return { bg: 'bg-amber-50 text-amber-700 border-amber-200', icon: 'clapperboard' };
+      }
+      if (platform === '小红书') {
+        return { bg: 'bg-rose-50 text-rose-700 border-rose-200', icon: 'bookmark' };
+      }
+      return { bg: 'bg-orange-50 text-orange-700 border-orange-200', icon: 'globe' };
+    }
+
+    function renderSocial() {
+      const platforms = ['全部', '公众号', '视频号', '小红书'];
+      const extra = appData.socialLinks.map(s => s.platform).filter(p => p && !platforms.includes(p));
+      const allPlatforms = [...platforms, ...Array.from(new Set(extra))];
+      if (!allPlatforms.includes(activeSocialFilter)) activeSocialFilter = '全部';
+
+      document.getElementById('social-filters').innerHTML = allPlatforms.map(p => {
+        const active = p === activeSocialFilter;
+        return `<button type="button" data-action="filter-social" data-platform="${escapeHtml(p)}" class="px-3 py-1 rounded-lg text-xs font-medium transition-colors ${active ? 'bg-white text-orange-700 shadow-sm' : 'text-stone-600 hover:text-stone-900'}">${escapeHtml(p)}</button>`;
+      }).join('');
+
+      const filtered = activeSocialFilter === '全部'
+        ? appData.socialLinks
+        : appData.socialLinks.filter(s => s.platform === activeSocialFilter);
+
+      const grid = document.getElementById('social-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-stone-300 p-10 text-center text-sm text-stone-500">该平台暂无作品链接</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const badge = getPlatformBadge(item.platform);
+        const hasUrl = item.url && item.url.trim() !== '';
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:shadow-lg hover:border-orange-200 transition-all duration-300 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${badge.bg}">
+                  <i data-lucide="${badge.icon}" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(item.platform)}</span>
+                </span>
+                ${item.metrics ? `<span class="text-xs font-medium text-stone-500">${escapeHtml(item.metrics)}</span>` : ''}
+              </div>
+              <div>
+                <h3 class="font-semibold text-stone-900 text-base leading-snug">${escapeHtml(item.title)}</h3>
+                ${item.account ? `<p class="text-xs text-stone-500 mt-1">${escapeHtml(item.account)}</p>` : ''}
+              </div>
+              <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${escapeHtml(item.description)}</p>
+            </div>
+
+            <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+              ${hasUrl
+                ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-orange-600 hover:text-orange-700">
+                     <span>查看原作品</span>
+                     <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                   </a>`
+                : `<button type="button" data-action="copy-account" data-account="${escapeHtml(item.account || item.title)}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-stone-600 hover:text-orange-600">
+                     <span>暂未填链接 · 点击复制账号</span>
+                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                   </button>`
+              }
+              ${isEditMode ? `<button type="button" data-action="delete-social" data-id="${escapeHtml(item.id)}" class="no-print text-xs font-medium text-rose-600 hover:text-rose-700">删除</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderVideos() {
+      const grid = document.getElementById('video-grid');
+      if (appData.videos.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-stone-300 p-10 text-center text-sm text-stone-500">暂无视频作品，开启「编辑内容」即可添加。</div>`;
+        return;
+      }
+
+      grid.innerHTML = appData.videos.map(vid => `
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-lg hover:border-orange-200 transition-all duration-300 flex flex-col">
+          <div data-action="open-video" data-id="${escapeHtml(vid.id)}" class="cursor-pointer aspect-video bg-stone-900 relative flex items-center justify-center group">
+            ${vid.videoUrl
+              ? `<video src="${escapeHtml(vid.videoUrl)}" class="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity" muted playsinline preload="metadata"></video>`
+              : `<div class="flex flex-col items-center gap-2 text-stone-400 p-4 text-center">
+                   <i data-lucide="film" class="w-10 h-10 stroke-[1.5]"></i>
+                   <span class="text-xs text-stone-400">视频作品占位 · 支持本地视频或外部链接</span>
+                 </div>`
+            }
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-14 h-14 rounded-full bg-orange-500/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <i data-lucide="play" class="w-6 h-6 fill-white ml-0.5"></i>
+              </span>
+            </div>
+            ${vid.duration ? `<span class="absolute bottom-3 right-3 px-2 py-0.5 rounded bg-black/70 text-white text-xs font-mono">${escapeHtml(vid.duration)}</span>` : ''}
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-semibold text-stone-900 text-base">${escapeHtml(vid.title)}</h3>
+              ${vid.role ? `<p class="text-xs font-medium text-orange-600 mt-1">${escapeHtml(vid.role)}</p>` : ''}
+              <p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">${escapeHtml(vid.description)}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+              <div class="flex items-center gap-3">
+                <button type="button" data-action="open-video" data-id="${escapeHtml(vid.id)}" class="text-xs sm:text-sm font-medium text-orange-600 hover:text-orange-700 inline-flex items-center gap-1">
+                  <i data-lucide="play-circle" class="w-4 h-4"></i>
+                  <span>播放 / 预览</span>
+                </button>
+                ${vid.externalUrl ? `
+                  <a href="${escapeHtml(vid.externalUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-medium text-stone-600 hover:text-stone-900 inline-flex items-center gap-1">
+                    <span>原平台观看</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  </a>
+                ` : ''}
+              </div>
+              ${isEditMode ? `<button type="button" data-action="delete-video" data-id="${escapeHtml(vid.id)}" class="no-print text-xs font-medium text-rose-600 hover:text-rose-700">删除</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 4. Modals & Interactive Handlers
+    // ==========================================
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.getElementById('modal-body').innerHTML = '';
+    }
+
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('modal-backdrop')) closeModal();
+    });
+
+    // Replay Preloader
+    document.getElementById('replay-intro-btn').addEventListener('click', runPreloader);
+    document.getElementById('mobile-replay-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.add('hidden');
+      runPreloader();
+    });
+
+    // Top Nav & Edit Mode Controls
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    function openPasswordGateModal() {
+      const currentPwd = appData.editPassword || '123456';
+      const showDefaultHint = currentPwd === '123456';
+      openModal('验证编辑密码', `
+        <form id="pwd-gate-form" class="space-y-4">
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-orange-50 border border-orange-100 text-xs sm:text-sm text-orange-900">
+            <i data-lucide="lock" class="w-4 h-4 text-orange-600 shrink-0 mt-0.5"></i>
+            <div>
+              <p>为防止网页公开后被访客随意修改，进入编辑模式前需要验证密码。</p>
+              ${showDefaultHint ? '<p class="text-xs text-orange-700 mt-1">默认初始密码：<strong class="font-mono">123456</strong>（进入后可点击「修改编辑密码」自定义）</p>' : ''}
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">请输入编辑密码</label>
+            <input id="pwd-gate-input" name="password" type="password" required autofocus placeholder="输入密码..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            <p id="pwd-gate-error" class="hidden text-xs text-rose-600 mt-1.5">密码不正确，请重试。</p>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">解锁编辑</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      const pwdInput = document.getElementById('pwd-gate-input');
+      if (pwdInput) pwdInput.focus();
+      document.getElementById('pwd-gate-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = new FormData(e.target).get('password') || '';
+        const targetPwd = appData.editPassword || '123456';
+        if (entered === targetPwd) {
+          isEditUnlocked = true;
+          isEditMode = true;
+          closeModal();
+          renderAll();
+          showToast('密码验证通过，已进入编辑模式');
+        } else {
+          document.getElementById('pwd-gate-error').classList.remove('hidden');
+          if (pwdInput) {
+            pwdInput.classList.add('border-rose-400');
+            pwdInput.select();
+          }
+        }
+      });
+    }
+
+    document.getElementById('toggle-edit-btn').addEventListener('click', () => {
+      if (isEditMode) {
+        isEditMode = false;
+        renderAll();
+      } else if (isEditUnlocked) {
+        isEditMode = true;
+        renderAll();
+      } else {
+        openPasswordGateModal();
+      }
+    });
+
+    document.getElementById('change-password-btn').addEventListener('click', () => {
+      openModal('修改编辑密码', `
+        <form id="change-pwd-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">新编辑密码</label>
+            <input name="newPassword" type="password" required minlength="4" placeholder="至少 4 位字符" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">确认新密码</label>
+            <input name="confirmPassword" type="password" required minlength="4" placeholder="再次输入新密码" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            <p id="change-pwd-error" class="hidden text-xs text-rose-600 mt-1.5">两次输入的密码不一致。</p>
+          </div>
+          <p class="text-xs text-stone-500">提示：修改密码后，请点击右上角「导出网页」保存最新 HTML 文件，公开部署后新密码即生效。</p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">保存新密码</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('change-pwd-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const p1 = fd.get('newPassword') || '';
+        const p2 = fd.get('confirmPassword') || '';
+        if (p1 !== p2) {
+          document.getElementById('change-pwd-error').classList.remove('hidden');
+          return;
+        }
+        appData.editPassword = p1;
+        saveState();
+        closeModal();
+        showToast('编辑密码已更新，记得点击「导出网页」保存');
+      });
+    });
+    document.getElementById('done-edit-btn').addEventListener('click', () => {
+      isEditMode = false;
+      renderAll();
+    });
+    document.getElementById('reset-demo-btn').addEventListener('click', () => {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveState();
+      renderAll();
+      showToast('已恢复默认模板内容');
+    });
+
+    // Contact & Print
+    document.getElementById('copy-email-btn').addEventListener('click', () => copyText(appData.profile.email, '邮箱'));
+    document.getElementById('copy-wechat-btn').addEventListener('click', () => copyText(appData.profile.wechat, '微信号'));
+    document.getElementById('print-resume-btn').addEventListener('click', () => window.print());
+
+    // Avatar Upload
+    document.getElementById('avatar-file-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        appData.profile.avatarUrl = ev.target.result;
+        saveState();
+        renderAll();
+        showToast('个人照片已更新');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Edit Profile Modal
+    document.getElementById('edit-profile-btn').addEventListener('click', () => {
+      const p = appData.profile;
+      openModal('编辑个人基本信息', `
+        <form id="profile-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">姓名 / 昵称</label>
+              <input name="name" type="text" value="${escapeHtml(p.name)}" required class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">目标岗位</label>
+              <input name="role" type="text" value="${escapeHtml(p.role)}" required class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">求职状态</label>
+              <input name="status" type="text" value="${escapeHtml(p.status)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">期望城市</label>
+              <input name="location" type="text" value="${escapeHtml(p.location)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">联系邮箱</label>
+              <input name="email" type="text" value="${escapeHtml(p.email)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">微信号</label>
+              <input name="wechat" type="text" value="${escapeHtml(p.wechat)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">个人简介</label>
+            <textarea name="bio" rows="3" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">${escapeHtml(p.bio)}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">保存修改</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        appData.profile.name = fd.get('name');
+        appData.profile.role = fd.get('role');
+        appData.profile.status = fd.get('status');
+        appData.profile.location = fd.get('location');
+        appData.profile.email = fd.get('email');
+        appData.profile.wechat = fd.get('wechat');
+        appData.profile.bio = fd.get('bio');
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('基本信息已保存');
+      });
+    });
+
+    // Add Experience Modal
+    document.getElementById('add-exp-btn').addEventListener('click', () => {
+      openModal('添加工作 / 项目经历', `
+        <form id="exp-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">岗位 / 项目名称</label>
+            <input name="title" type="text" required placeholder="例如：新媒体运营主管" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">公司 / 团队</label>
+              <input name="company" type="text" required placeholder="例如：XX 科技有限公司" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">起止时间</label>
+              <input name="period" type="text" required placeholder="例如：2023.05 - 2025.08" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">核心职责与成果</label>
+            <textarea name="summary" rows="3" required placeholder="建议写明具体数据与结果..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">添加</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('exp-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        appData.experiences.unshift({
+          id: 'exp-' + Date.now(),
+          title: fd.get('title'),
+          company: fd.get('company'),
+          period: fd.get('period'),
+          summary: fd.get('summary')
+        });
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('已添加工作经历');
+      });
+    });
+
+    // Add Education Modal
+    document.getElementById('add-edu-btn').addEventListener('click', () => {
+      openModal('添加教育背景', `
+        <form id="edu-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">学校名称</label>
+            <input name="school" type="text" required class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">专业与学历</label>
+            <input name="degree" type="text" required placeholder="例如：新闻传播学 · 本科" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">就读时间</label>
+            <input name="period" type="text" required placeholder="例如：2019.09 - 2023.06" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">添加</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('edu-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        appData.education.unshift({
+          id: 'edu-' + Date.now(),
+          school: fd.get('school'),
+          degree: fd.get('degree'),
+          period: fd.get('period')
+        });
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('已添加教育背景');
+      });
+    });
+
+    // Edit Skills Modal
+    document.getElementById('edit-skills-btn').addEventListener('click', () => {
+      openModal('编辑核心技能', `
+        <form id="skills-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">技能标签（用中文或英文逗号分隔）</label>
+            <textarea name="skills" rows="3" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm">${escapeHtml(appData.skills.join('，'))}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">保存</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('skills-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = new FormData(e.target).get('skills') || '';
+        appData.skills = raw.split(/[,，\n]/).map(s => s.trim()).filter(Boolean);
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('技能标签已更新');
+      });
+    });
+
+    // Add Image Work Modal
+    document.getElementById('add-image-btn').addEventListener('click', () => {
+      openModal('添加图片作品', `
+        <form id="image-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">作品标题</label>
+              <input name="title" type="text" required placeholder="例如：618 促销主视觉海报" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">作品分类</label>
+              <input name="category" type="text" required value="视觉设计" placeholder="视觉设计 / 摄影 / 排版" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">选择本地图片（推荐，可直接随网页导出）</label>
+            <input id="local-img-input" type="file" accept="image/*" class="w-full text-sm text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">或粘贴在线图片 URL</label>
+            <input name="imageUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">作品说明</label>
+            <textarea name="description" rows="2" placeholder="简述创作背景、使用工具或项目成果" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">添加到作品集</button>
+          </div>
+        </form>
+      `);
+      let uploadedDataUrl = '';
+      document.getElementById('local-img-input').addEventListener('change', (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (r) => { uploadedDataUrl = r.target.result; };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('image-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        appData.gallery.unshift({
+          id: 'img-' + Date.now(),
+          title: fd.get('title'),
+          category: fd.get('category') || '作品',
+          imageUrl: uploadedDataUrl || fd.get('imageUrl') || '',
+          description: fd.get('description') || ''
+        });
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('图片作品已添加');
+      });
+    });
+
+    // Add Social Link Modal
+    document.getElementById('add-social-btn').addEventListener('click', () => {
+      openModal('添加公众号 / 视频号 / 小红书作品', `
+        <form id="social-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">所属平台</label>
+              <select name="platform" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white">
+                <option value="公众号">公众号</option>
+                <option value="视频号">视频号</option>
+                <option value="小红书">小红书</option>
+                <option value="其他平台">其他平台</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">数据表现（选填）</label>
+              <input name="metrics" type="text" placeholder="例如：阅读 5.2W / 赞藏 3,400" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">作品标题 / 专栏名称</label>
+            <input name="title" type="text" required placeholder="例如：《为什么今年大家都在讨论...》" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">账号名称</label>
+            <input name="account" type="text" placeholder="例如：公众号：XXX观察" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">作品链接 URL（可从微信/小红书复制链接）</label>
+            <input name="url" type="url" placeholder="https://mp.weixin.qq.com/s/..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">作品亮点简述</label>
+            <textarea name="description" rows="2" placeholder="简述你在该作品中负责的内容与亮点" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">保存链接</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('social-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        appData.socialLinks.unshift({
+          id: 'soc-' + Date.now(),
+          platform: fd.get('platform'),
+          title: fd.get('title'),
+          account: fd.get('account'),
+          metrics: fd.get('metrics'),
+          url: fd.get('url'),
+          description: fd.get('description')
+        });
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('已添加自媒体作品链接');
+      });
+    });
+
+    // Add Video Work Modal
+    document.getElementById('add-video-btn').addEventListener('click', () => {
+      openModal('添加视频作品', `
+        <form id="video-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-stone-700 mb-1">视频标题</label>
+              <input name="title" type="text" required placeholder="例如：品牌年度宣传片" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">时长</label>
+              <input name="duration" type="text" placeholder="01:30" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">担任角色</label>
+            <input name="role" type="text" placeholder="例如：编导 · 拍摄 · 剪辑" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">选择本地视频预览（MP4 / WebM）</label>
+            <input id="local-vid-input" type="file" accept="video/*" class="w-full text-sm text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">或填写外部视频平台链接（B站 / 视频号 / 小红书等）</label>
+            <input name="externalUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">视频简介</label>
+            <textarea name="description" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">保存视频</button>
+          </div>
+        </form>
+      `);
+      let localVideoObjUrl = '';
+      document.getElementById('local-vid-input').addEventListener('change', (ev) => {
+        const file = ev.target.files[0];
+        if (file) localVideoObjUrl = URL.createObjectURL(file);
+      });
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('video-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        appData.videos.unshift({
+          id: 'vid-' + Date.now(),
+          title: fd.get('title'),
+          duration: fd.get('duration'),
+          role: fd.get('role'),
+          videoUrl: localVideoObjUrl,
+          externalUrl: fd.get('externalUrl'),
+          description: fd.get('description')
+        });
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('视频作品已添加');
+      });
+    });
+
+    // Event Delegation for Page Switching, Dynamic Cards & Filters
+    document.addEventListener('click', (e) => {
+      const pageBtn = e.target.closest('.nav-page-btn');
+      if (pageBtn) {
+        const targetPage = pageBtn.getAttribute('data-page');
+        if (targetPage) switchPage(targetPage);
+        return;
+      }
+
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.getAttribute('data-action');
+      const id = target.getAttribute('data-id');
+
+      if (action === 'filter-gallery') {
+        activeGalleryFilter = target.getAttribute('data-cat');
+        renderGallery();
+        if (window.lucide) window.lucide.createIcons();
+      } else if (action === 'filter-social') {
+        activeSocialFilter = target.getAttribute('data-platform');
+        renderSocial();
+        if (window.lucide) window.lucide.createIcons();
+      } else if (action === 'copy-account') {
+        copyText(target.getAttribute('data-account'), '账号信息');
+      } else if (action === 'delete-exp') {
+        appData.experiences = appData.experiences.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('已删除经历');
+      } else if (action === 'delete-edu') {
+        appData.education = appData.education.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('已删除教育背景');
+      } else if (action === 'delete-image') {
+        appData.gallery = appData.gallery.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('已删除图片作品');
+      } else if (action === 'delete-social') {
+        appData.socialLinks = appData.socialLinks.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('已删除作品链接');
+      } else if (action === 'delete-video') {
+        appData.videos = appData.videos.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('已删除视频作品');
+      } else if (action === 'open-image') {
+        const item = appData.gallery.find(x => x.id === id);
+        if (!item) return;
+        openModal(item.title, `
+          <div class="space-y-4">
+            <div class="rounded-xl bg-orange-50/50 overflow-hidden flex items-center justify-center min-h-[240px]">
+              ${item.imageUrl
+                ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="max-w-full max-h-[60vh] object-contain" />`
+                : `<div class="p-10 text-center text-stone-400 space-y-2">
+                     <i data-lucide="image" class="w-12 h-12 mx-auto text-orange-300"></i>
+                     <p class="text-sm">当前为占位卡片，开启右上角「编辑内容」后即可上传你的真实作品图片。</p>
+                   </div>`
+              }
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-orange-50 text-orange-700 text-xs font-medium">${escapeHtml(item.category)}</span>
+            </div>
+            <p class="text-sm text-stone-600 leading-relaxed">${escapeHtml(item.description)}</p>
+          </div>
+        `);
+      } else if (action === 'open-video') {
+        const vid = appData.videos.find(x => x.id === id);
+        if (!vid) return;
+        openModal(vid.title, `
+          <div class="space-y-4">
+            <div class="rounded-xl bg-stone-900 overflow-hidden aspect-video flex items-center justify-center">
+              ${vid.videoUrl
+                ? `<video src="${escapeHtml(vid.videoUrl)}" controls autoplay class="w-full h-full"></video>`
+                : `<div class="p-8 text-center text-stone-300 space-y-3">
+                     <i data-lucide="film" class="w-12 h-12 mx-auto text-orange-400"></i>
+                     <p class="text-sm">当前暂无本地视频文件。</p>
+                     ${vid.externalUrl
+                       ? `<a href="${escapeHtml(vid.externalUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-orange-600 text-white text-sm font-medium hover:bg-orange-700">
+                            <span>前往外部平台观看</span>
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                          </a>`
+                       : `<p class="text-xs text-stone-400">开启右上角「编辑内容」可上传本地 MP4/WebM 视频或添加外部链接。</p>`
+                     }
+                   </div>`
+              }
+            </div>
+            ${vid.role ? `<p class="text-xs font-medium text-orange-600">${escapeHtml(vid.role)}</p>` : ''}
+            <p class="text-sm text-stone-600 leading-relaxed">${escapeHtml(vid.description)}</p>
+          </div>
+        `);
+      }
+    });
+
+    // ==========================================
+    // 5. Export Standalone HTML
+    // ==========================================
+    function buildCleanStandaloneHtml() {
+      const wasEdit = isEditMode;
+      const wasUnlocked = isEditUnlocked;
+      const prevPage = activePage;
+      isEditMode = false;
+      isEditUnlocked = false;
+      switchPage('home');
+      renderAll();
+
+      const clone = document.documentElement.cloneNode(true);
+      const modalBd = clone.querySelector('#modal-backdrop');
+      if (modalBd) modalBd.classList.add('hidden');
+      const modalBody = clone.querySelector('#modal-body');
+      if (modalBody) modalBody.innerHTML = '';
+
+      const pre = clone.querySelector('#preloader');
+      if (pre) {
+        pre.classList.remove('is-done');
+        const bar = pre.querySelector('#preloader-bar');
+        const pct = pre.querySelector('#preloader-percent');
+        if (bar) bar.style.width = '0%';
+        if (pct) pct.textContent = '0%';
+      }
+      const scripts = clone.querySelectorAll('script');
+      scripts.forEach(sc => {
+        if (!sc.src && sc.textContent.includes('const DEFAULT_DATA =')) {
+          const serialized = JSON.stringify(appData, null, 2);
+          sc.textContent = sc.textContent.replace(
+            /const DEFAULT_DATA = [\s\S]*?let appData =/,
+            `const DEFAULT_DATA = ${serialized};\n\n    let appData =`
+          );
+        }
+      });
+
+      const htmlOut = '<!DOCTYPE html>\n' + clone.outerHTML;
+
+      isEditMode = wasEdit;
+      isEditUnlocked = wasUnlocked;
+      switchPage(prevPage);
+      renderAll();
+      return htmlOut;
+    }
+
+    function exportStandaloneHtml() {
+      const htmlOut = buildCleanStandaloneHtml();
+      const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'portfolio.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已导出独立网页 portfolio.html');
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    document.getElementById('github-publish-btn').addEventListener('click', () => {
+      let ghCfg = { owner: '', repo: '', branch: 'main', path: 'index.html', token: '' };
+      try {
+        const saved = localStorage.getItem('job_portfolio_gh_config_v1');
+        if (saved) ghCfg = { ...ghCfg, ...JSON.parse(saved) };
+      } catch (e) {}
+
+      openModal('一键发布同步到 GitHub', `
+        <form id="gh-publish-form" class="space-y-4">
+          <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-100 text-xs text-orange-900 space-y-1">
+            <p><strong>工作原理：</strong>将你当前编辑好的网页直接推送到你的 GitHub 仓库，EdgeOne Pages 收到更新后会自动刷新上线，所有访客打开同一个链接即可看到最新内容。</p>
+            <p class="text-orange-700">安全说明：Token 仅保存在你当前设备的浏览器本地，绝不会写入公开网页中。</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">GitHub 用户名 (Owner)</label>
+              <input name="owner" type="text" required value="${escapeHtml(ghCfg.owner)}" placeholder="例如：zhangsan" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">仓库名 (Repo)</label>
+              <input name="repo" type="text" required value="${escapeHtml(ghCfg.repo)}" placeholder="例如：my-portfolio" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">分支 (Branch)</label>
+              <input name="branch" type="text" required value="${escapeHtml(ghCfg.branch || 'main')}" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">文件路径</label>
+              <input name="path" type="text" required value="${escapeHtml(ghCfg.path || 'index.html')}" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">GitHub Personal Access Token（需仓库 Contents 读写权限）</label>
+            <input name="token" type="password" required value="${escapeHtml(ghCfg.token)}" placeholder="github_pat_... 或 ghp_..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm font-mono" />
+          </div>
+          <div id="gh-status-box" class="hidden p-3 rounded-xl text-xs"></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+            <button id="gh-submit-btn" type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-stone-900 text-white hover:bg-stone-800">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              <span>立即同步上线</span>
+            </button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('gh-publish-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const owner = (fd.get('owner') || '').trim();
+        const repo = (fd.get('repo') || '').trim();
+        const branch = (fd.get('branch') || 'main').trim();
+        const filePath = (fd.get('path') || 'index.html').trim();
+        const token = (fd.get('token') || '').trim();
+
+        try {
+          localStorage.setItem('job_portfolio_gh_config_v1', JSON.stringify({ owner, repo, branch, path: filePath, token }));
+        } catch (err) {}
+
+        const statusBox = document.getElementById('gh-status-box');
+        const submitBtn = document.getElementById('gh-submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-60');
+        statusBox.className = 'p-3 rounded-xl text-xs bg-stone-100 text-stone-700';
+        statusBox.textContent = '正在生成网页并推送到 GitHub...';
+        statusBox.classList.remove('hidden');
+
+        try {
+          const htmlOut = buildCleanStandaloneHtml();
+          const base64Content = utf8ToBase64(htmlOut);
+          const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath.split('/').map(encodeURIComponent).join('/')}`;
+          const headers = {
+            'Authorization': 'Bearer ' + token,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          };
+
+          async function fetchLatestSha() {
+            const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, {
+              headers,
+              cache: 'no-store'
+            });
+            if (getRes.ok) {
+              const getData = await getRes.json();
+              return getData.sha;
+            }
+            if (getRes.status === 404) return undefined;
+            const errBody = await getRes.json().catch(() => ({}));
+            throw new Error(errBody.message || `读取仓库失败 (${getRes.status})`);
+          }
+
+          let sha = await fetchLatestSha();
+          let putBody = {
+            message: 'Update portfolio content via web editor',
+            content: base64Content,
+            branch
+          };
+          if (sha) putBody.sha = sha;
+
+          let putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify(putBody)
+          });
+
+          if (putRes.status === 409) {
+            sha = await fetchLatestSha();
+            if (sha) putBody.sha = sha;
+            putRes = await fetch(apiUrl, {
+              method: 'PUT',
+              headers,
+              body: JSON.stringify(putBody)
+            });
+          }
+
+          if (!putRes.ok) {
+            const errBody = await putRes.json().catch(() => ({}));
+            throw new Error(errBody.message || `推送失败 (${putRes.status})`);
+          }
+
+          statusBox.className = 'p-3 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
+          statusBox.textContent = '同步成功！EdgeOne Pages 将在十几秒内自动更新，届时所有人打开链接即可看到最新内容。';
+          showToast('已成功同步到 GitHub');
+        } catch (err) {
+          statusBox.className = 'p-3 rounded-xl text-xs bg-rose-50 text-rose-700 border border-rose-200';
+          statusBox.textContent = '同步失败：' + (err.message || '请检查仓库名、分支和 Token 权限');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-60');
+        }
+      });
+    });
+
+    document.getElementById('export-html-btn').addEventListener('click', exportStandaloneHtml);
+    document.getElementById('mobile-export-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.add('hidden');
+      exportStandaloneHtml();
+    });
+
+    // Owner Secret Triggers (hidden from public visitors)
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+    document.getElementById('brand-logo-trigger').addEventListener('click', () => {
+      logoTapCount += 1;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2200);
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        if (isEditUnlocked) {
+          isEditMode = !isEditMode;
+          renderAll();
+        } else {
+          openPasswordGateModal();
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        if (isEditUnlocked) {
+          isEditMode = !isEditMode;
+          renderAll();
+        } else {
+          openPasswordGateModal();
+        }
+      }
+    });
+
+    // Initial Boot
+    function boot() {
+      renderAll();
+      switchPage('home');
+      runPreloader();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('edit') === '1' || window.location.hash === '#edit') {
+        setTimeout(() => {
+          if (!isEditUnlocked) openPasswordGateModal();
+        }, 1900);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', boot);
+    if (document.readyState !== 'loading') boot();
+  </script>
+</body>
+</html>
