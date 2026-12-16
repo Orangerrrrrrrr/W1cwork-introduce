@@ -43,6 +43,53 @@
       0%, 72% { transform: translateX(-140%) skewX(-18deg); }
       100% { transform: translateX(420%) skewX(-18deg); }
     }
+    @keyframes bgmJellyPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.56, 0.36);
+        border-radius: 36px;
+      }
+      48% {
+        opacity: 1;
+        transform: scale(1.05, 0.93);
+        border-radius: 24px;
+      }
+      74% {
+        transform: scale(0.97, 1.03);
+        border-radius: 18px;
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1, 1);
+        border-radius: 16px;
+      }
+    }
+    .bgm-jelly-pop {
+      animation: bgmJellyPop 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes speechJellyPop {
+      0% { opacity: 0; transform: scale(0.55, 0.4) translateY(6px); }
+      52% { opacity: 1; transform: scale(1.08, 0.92) translateY(-2px); }
+      78% { transform: scale(0.97, 1.03) translateY(0); }
+      100% { opacity: 1; transform: scale(1, 1) translateY(0); }
+    }
+    .speech-bubble-pop {
+      animation: speechJellyPop 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes timeBubblePop {
+      0% { opacity: 0; transform: translateX(-50%) scale(0.5, 0.35) translateY(-6px); }
+      55% { opacity: 1; transform: translateX(-50%) scale(1.08, 0.92) translateY(2px); }
+      78% { transform: translateX(-50%) scale(0.97, 1.03) translateY(0); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1, 1) translateY(0); }
+    }
+    .time-bubble-pop {
+      animation: timeBubblePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .time-bubble-fade {
+      opacity: 0 !important;
+      transform: translateX(-50%) scale(0.92) translateY(-4px) !important;
+      transition: opacity 0.38s ease, transform 0.38s ease !important;
+    }
     @keyframes modalPop {
       from { opacity: 0; transform: translateY(14px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -202,6 +249,47 @@
       box-shadow: 0 20px 44px -16px rgba(249, 115, 22, 0.16), 0 4px 12px -2px rgba(28, 25, 23, 0.06);
     }
 
+    /* Micro 3D Card Tilt & Warm Citrus Specular Glare */
+    .tilt-card {
+      position: relative;
+      will-change: transform;
+    }
+    .tilt-card.is-tilting {
+      animation-play-state: paused;
+      transition: transform 0.08s ease-out, box-shadow 0.25s ease !important;
+    }
+    .tilt-card:not(.is-tilting) {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 4;
+      opacity: var(--glare-opacity, 0);
+      transition: opacity 0.25s ease;
+      background: radial-gradient(
+        280px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.48),
+        rgba(251, 146, 60, 0.22) 42%,
+        transparent 74%
+      );
+    }
+    html.dark-theme .tilt-card::before {
+      background: radial-gradient(
+        340px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(251, 146, 60, 0.28),
+        rgba(255, 255, 255, 0.14) 34%,
+        transparent 68%
+      );
+      mix-blend-mode: screen;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tilt-card::before { display: none; }
+    }
+
     /* Dark Mode (Midnight Citrus) */
     html.dark-theme body {
       background-color: #12100e;
@@ -289,6 +377,17 @@
       background-color: rgba(30, 27, 24, 0.92) !important;
       border-color: #4a3b2c !important;
       color: #fb923c !important;
+    }
+    html.dark-theme #visitor-time-pill {
+      background-color: rgba(249, 115, 22, 0.14) !important;
+      border-color: rgba(251, 146, 60, 0.3) !important;
+      color: #fdba74 !important;
+    }
+    html.dark-theme #visitor-time-bubble,
+    html.dark-theme #visitor-time-bubble-tail {
+      background-color: #1e1b18 !important;
+      border-color: rgba(251, 146, 60, 0.35) !important;
+      color: #f5f5f4 !important;
     }
     html.dark-theme #bgm-orange-btn {
       background-color: rgba(30, 27, 24, 0.92) !important;
@@ -429,12 +528,24 @@
   <!-- Top Navigation -->
   <header class="no-print sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-orange-100">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <button type="button" data-page="home" class="nav-page-btn flex items-center gap-2.5 font-semibold text-stone-900 shrink-0 group">
-        <span id="brand-logo-trigger" class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-sm group-hover:rotate-12 transition-transform">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-        </span>
-        <span id="nav-brand-name" class="truncate max-w-[130px] sm:max-w-xs">W1cheng</span>
-      </button>
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button type="button" data-page="home" class="nav-page-btn flex items-center gap-2.5 font-semibold text-stone-900 shrink-0 group">
+          <span id="brand-logo-trigger" class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-sm group-hover:rotate-12 transition-transform">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </span>
+          <span id="nav-brand-name" class="truncate max-w-[110px] sm:max-w-xs">W1cheng</span>
+        </button>
+        <div class="relative inline-flex items-center">
+          <button id="visitor-time-pill" type="button" title="点击查看问候" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-50/90 border border-orange-200/80 text-[11px] sm:text-xs font-semibold text-orange-700 tabular-nums shadow-sm select-none cursor-pointer hover:bg-orange-100/80 hover:border-orange-300 active:scale-95 transition-all">
+            <span id="visitor-time-emoji" aria-hidden="true">☀️</span>
+            <span id="visitor-time-text">--:--</span>
+          </button>
+          <div id="visitor-time-bubble" class="hidden absolute top-full left-1/2 mt-2.5 z-50 px-3 py-1.5 rounded-2xl bg-white border border-orange-200 shadow-lg text-xs font-semibold text-stone-800 whitespace-nowrap pointer-events-none">
+            <span id="visitor-time-bubble-tail" class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 bg-white border-l border-t border-orange-200 rotate-45"></span>
+            <span id="visitor-time-bubble-text" class="relative z-10">☕️ 喝杯咖啡呀</span>
+          </div>
+        </div>
+      </div>
 
       <!-- Desktop Nav -->
       <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-stone-600">
@@ -630,7 +741,7 @@
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           <!-- Bubble 1: 视频作品 -->
-          <button type="button" data-page="videos" class="nav-page-btn bubble-float-1 bubble-shine active:scale-95 text-left group relative rounded-[22px] sm:rounded-[28px] p-3.5 sm:p-5 bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-md hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[110px] sm:min-h-[144px] overflow-hidden">
+          <button type="button" data-page="videos" class="nav-page-btn bubble-float-1 bubble-shine tilt-card active:scale-95 text-left group relative rounded-[22px] sm:rounded-[28px] p-3.5 sm:p-5 bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-md hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[110px] sm:min-h-[144px] overflow-hidden">
             <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-white/15 group-hover:scale-125 transition-transform duration-300"></div>
             <div class="flex items-center justify-between w-full">
               <span class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center">
@@ -648,7 +759,7 @@
           </button>
 
           <!-- Bubble 2: 图片作品 -->
-          <button type="button" data-page="gallery" class="nav-page-btn bubble-float-2 bubble-shine active:scale-95 text-left group relative rounded-[22px] sm:rounded-[28px] p-3.5 sm:p-5 bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[110px] sm:min-h-[144px] overflow-hidden">
+          <button type="button" data-page="gallery" class="nav-page-btn bubble-float-2 bubble-shine tilt-card active:scale-95 text-left group relative rounded-[22px] sm:rounded-[28px] p-3.5 sm:p-5 bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[110px] sm:min-h-[144px] overflow-hidden">
             <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-white/15 group-hover:scale-125 transition-transform duration-300"></div>
             <div class="flex items-center justify-between w-full">
               <span class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center">
@@ -666,7 +777,7 @@
           </button>
 
           <!-- Bubble 3: 个人经历 -->
-          <button type="button" data-page="resume" class="nav-page-btn bubble-float-3 bubble-shine active:scale-95 text-left group relative rounded-[22px] sm:rounded-[28px] p-3.5 sm:p-5 bg-white border-2 border-orange-200/90 text-stone-900 shadow-sm hover:shadow-xl hover:border-orange-400 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[110px] sm:min-h-[144px] overflow-hidden">
+          <button type="button" data-page="resume" class="nav-page-btn bubble-float-3 bubble-shine tilt-card active:scale-95 text-left group relative rounded-[22px] sm:rounded-[28px] p-3.5 sm:p-5 bg-white border-2 border-orange-200/90 text-stone-900 shadow-sm hover:shadow-xl hover:border-orange-400 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[110px] sm:min-h-[144px] overflow-hidden">
             <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-orange-50 group-hover:scale-125 transition-transform duration-300"></div>
             <div class="flex items-center justify-between w-full relative">
               <span class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center">
@@ -684,7 +795,7 @@
           </button>
 
           <!-- Bubble 4: 完整简历 -->
-          <button type="button" data-page="full-resume" class="nav-page-btn bubble-float-4 bubble-shine active:scale-95 text-left group relative rounded-[22px] sm:rounded-[28px] p-3.5 sm:p-5 bg-stone-900 text-white shadow-md hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[110px] sm:min-h-[144px] overflow-hidden">
+          <button type="button" data-page="full-resume" class="nav-page-btn bubble-float-4 bubble-shine tilt-card active:scale-95 text-left group relative rounded-[22px] sm:rounded-[28px] p-3.5 sm:p-5 bg-stone-900 text-white shadow-md hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[110px] sm:min-h-[144px] overflow-hidden">
             <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-orange-500/20 group-hover:scale-125 transition-transform duration-300"></div>
             <div class="flex items-center justify-between w-full relative">
               <span class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/10 text-orange-400 flex items-center justify-center">
@@ -777,9 +888,10 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" data-page="social" class="nav-page-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-orange-50 text-orange-700 hover:bg-orange-100">
-            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
-            <span>公众号 / 视频号 / 小红书</span>
+          <button id="open-honors-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-orange-50 text-orange-700 hover:bg-orange-100 transition-colors">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+            <span data-i18n="nav_honors">个人荣誉与证书</span>
+            <span id="honors-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-white/85 text-[10px] font-bold text-orange-600">0</span>
           </button>
           <button id="add-exp-btn" type="button" class="no-print hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -1215,7 +1327,17 @@
     "customName": "",
     "customUrl": ""
   },
-  "specialThanks": "感谢每一位给予灵感、支持与鼓励的朋友。"
+  "specialThanks": "感谢每一位给予灵感、支持与鼓励的朋友。",
+  "honors": [
+    {
+      "id": "honor-1",
+      "title": "示例：优秀毕业生 / 专业技能证书",
+      "issuer": "颁发机构（开启编辑后可修改或删除）",
+      "date": "2025.06",
+      "note": "点击右上角开启编辑模式后，可自由添加、编辑或删除你的荣誉称号与证书，也支持上传证书照片。",
+      "imageUrl": ""
+    }
+  ]
 };
 
     let remoteBaselineData = null;
@@ -1487,6 +1609,11 @@
       skillsContainer.innerHTML = appData.skills.map(s => `
         <span class="px-3 py-1 rounded-lg bg-orange-50 text-stone-700 border border-orange-100 text-xs font-medium">${escapeHtml(s)}</span>
       `).join('');
+
+      const honorsBadge = document.getElementById('honors-count-badge');
+      if (honorsBadge) {
+        honorsBadge.textContent = String((appData.honors || []).length);
+      }
     }
 
     function renderResumePdfWidgets() {
@@ -1692,7 +1819,7 @@
       }
 
       grid.innerHTML = filtered.map(item => `
-        <div class="editorial-card group bg-white rounded-[22px] border border-stone-200/80 overflow-hidden hover:border-orange-300 hover:-translate-y-1 transition-all duration-300 flex flex-col">
+        <div class="editorial-card tilt-card group bg-white rounded-[22px] border border-stone-200/80 overflow-hidden hover:border-orange-300 hover:-translate-y-1 transition-all duration-300 flex flex-col">
           <div data-action="open-image" data-id="${escapeHtml(item.id)}" class="cursor-pointer aspect-[4/3] bg-gradient-to-br from-orange-50/70 via-amber-50/40 to-stone-100 relative overflow-hidden flex items-center justify-center">
             ${item.imageUrl
               ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(trData(item.title))}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -1809,7 +1936,7 @@
       }
 
       grid.innerHTML = appData.videos.map(vid => `
-        <div class="editorial-card group bg-white rounded-[24px] border border-stone-200/80 overflow-hidden hover:border-orange-300 hover:-translate-y-1 transition-all duration-300 flex flex-col">
+        <div class="editorial-card tilt-card group bg-white rounded-[24px] border border-stone-200/80 overflow-hidden hover:border-orange-300 hover:-translate-y-1 transition-all duration-300 flex flex-col">
           <div data-action="open-video" data-id="${escapeHtml(vid.id)}" class="cursor-pointer aspect-video bg-gradient-to-br from-stone-900 via-stone-800 to-stone-900 relative flex items-center justify-center overflow-hidden">
             ${vid.videoUrl
               ? `<video src="${escapeHtml(vid.videoUrl)}" class="w-full h-full object-cover opacity-90 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500" muted playsinline preload="metadata"></video>`
@@ -3153,6 +3280,15 @@
         }
         isPanelOpen = !isPanelOpen;
         panel.classList.toggle('hidden', !isPanelOpen);
+        if (isPanelOpen) {
+          const btnRect = orangeBtn.getBoundingClientRect();
+          const isTopHalf = (btnRect.top + btnRect.height / 2) < window.innerHeight / 2;
+          const isLeftHalf = (btnRect.left + btnRect.width / 2) < window.innerWidth / 2;
+          panel.style.transformOrigin = `${isTopHalf ? 'top' : 'bottom'} ${isLeftHalf ? 'left' : 'right'}`;
+          panel.classList.remove('bgm-jelly-pop');
+          void panel.offsetWidth;
+          panel.classList.add('bgm-jelly-pop');
+        }
         updateBgmUI();
       });
 
@@ -3297,6 +3433,7 @@
         nav_social: '自媒体链接',
         nav_full_resume: '完整简历',
         nav_creator: '制作人声明',
+        nav_honors: '个人荣誉与证书',
         share_poster: '分享海报',
         replay_intro: '开场动画',
         replay_intro_long: '重播加载动画',
@@ -3343,6 +3480,7 @@
         nav_social: 'Social Links',
         nav_full_resume: 'Full Resume',
         nav_creator: 'Creator',
+        nav_honors: 'Honors & Certificates',
         share_poster: 'Share Poster',
         replay_intro: 'Intro',
         replay_intro_long: 'Replay Intro',
@@ -3389,6 +3527,7 @@
         nav_social: 'SNS 링크',
         nav_full_resume: '전체 이력서',
         nav_creator: '제작자 정보',
+        nav_honors: '수상 및 자격증',
         share_poster: '공유 포스터',
         replay_intro: '인트로',
         replay_intro_long: '인트로 다시보기',
@@ -3435,6 +3574,7 @@
         nav_social: 'SNSリンク',
         nav_full_resume: '履歴書',
         nav_creator: '制作者について',
+        nav_honors: '受賞歴・資格',
         share_poster: '共有ポスター',
         replay_intro: 'イントロ',
         replay_intro_long: 'イントロ再生',
@@ -3481,6 +3621,7 @@
         nav_social: 'Соцсети',
         nav_full_resume: 'Резюме',
         nav_creator: 'Об авторе',
+        nav_honors: 'Награды и сертификаты',
         share_poster: 'Поделиться',
         replay_intro: 'Интро',
         replay_intro_long: 'Повторить интро',
@@ -3527,6 +3668,7 @@
         nav_social: 'Réseaux',
         nav_full_resume: 'CV Complet',
         nav_creator: 'Créateur',
+        nav_honors: 'Distinctions & Certificats',
         share_poster: 'Affiche QR',
         replay_intro: 'Intro',
         replay_intro_long: 'Rejouer l’intro',
@@ -3605,6 +3747,7 @@
       (appData.gallery || []).forEach(g => { add(g.title); add(g.category); add(g.description); });
       (appData.socialLinks || []).forEach(s => { add(s.platform); add(s.title); add(s.account); add(s.metrics); add(s.description); });
       (appData.videos || []).forEach(v => { add(v.title); add(v.role); add(v.description); });
+      (appData.honors || []).forEach(h => { add(h.title); add(h.issuer); add(h.date); add(h.note); });
       add(appData.specialThanks);
       return Array.from(set);
     }
@@ -3922,12 +4065,55 @@
       let tapResetTimer = null;
       let longPressTimer = null;
 
+      function spawnEdgeOranges(count) {
+        const rect = orangeBtn.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const onRightSide = cx > window.innerWidth / 2;
+        const pool = ['🍊', '🍊', '🍊', '🧡'];
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.textContent = pool[Math.floor(Math.random() * pool.length)];
+          el.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;font-size:${Math.round(16 + Math.random() * 8)}px;pointer-events:none;user-select:none;z-index:60;transform:translate(-50%,-50%);`;
+          document.body.appendChild(el);
+          // Pop outward from the edge of the orange button, then fall with gravity
+          const dirX = onRightSide ? -(22 + Math.random() * 52) : (22 + Math.random() * 52);
+          const peakY = -(28 + Math.random() * 34);
+          const endX = dirX + (onRightSide ? -18 : 18) + (Math.random() - 0.5) * 26;
+          const endY = 65 + Math.random() * 55;
+          const rot = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 180);
+          const anim = el.animate([
+            { transform: 'translate(-50%, -50%) scale(0.4) rotate(0deg)', opacity: 0.95 },
+            { transform: `translate(calc(-50% + ${dirX * 0.55}px), calc(-50% + ${peakY}px)) scale(1.1) rotate(${rot * 0.45}deg)`, opacity: 1, offset: 0.38 },
+            { transform: `translate(calc(-50% + ${endX}px), calc(-50% + ${endY}px)) scale(0.85) rotate(${rot}deg)`, opacity: 0 }
+          ], {
+            duration: 780 + Math.random() * 240,
+            delay: i * 55,
+            easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+            fill: 'forwards'
+          });
+          anim.onfinish = () => el.remove();
+        }
+      }
+
       orangeBtn.addEventListener('click', () => {
         if (window.__bgmJustDragged) return;
         tapCount += 1;
         clearTimeout(tapResetTimer);
-        tapResetTimer = setTimeout(() => { tapCount = 0; }, 1100);
-        if (tapCount >= 3) {
+        tapResetTimer = setTimeout(() => { tapCount = 0; }, 1200);
+
+        orangeBtn.animate([
+          { transform: 'scale(1)' },
+          { transform: 'scale(0.92)' },
+          { transform: 'scale(1.08)' },
+          { transform: 'scale(1)' }
+        ], { duration: 300, easing: 'ease-out' });
+
+        if (tapCount === 1) {
+          spawnEdgeOranges(Math.random() < 0.5 ? 1 : 2);
+        } else if (tapCount === 2) {
+          spawnEdgeOranges(Math.random() < 0.5 ? 3 : 4);
+        } else if (tapCount >= 3) {
           tapCount = 0;
           clearTimeout(tapResetTimer);
           triggerOrangeRain();
@@ -3994,67 +4180,96 @@
       if (!widget || !handle) return;
 
       let startX = 0, startY = 0;
-      let origLeft = 0, origTop = 0;
+      let origLeft = 0, origBottom = 0;
       let dragging = false;
       let pointerActive = false;
+      let activePointerId = null;
 
       handle.addEventListener('pointerdown', (e) => {
         pointerActive = true;
+        activePointerId = e.pointerId;
         dragging = false;
         window.__bgmJustDragged = false;
         startX = e.clientX;
         startY = e.clientY;
         const rect = widget.getBoundingClientRect();
         origLeft = rect.left;
-        origTop = rect.top;
+        origBottom = window.innerHeight - rect.bottom;
         widget.style.transition = 'none';
       }, { passive: true });
 
       window.addEventListener('pointermove', (e) => {
-        if (!pointerActive) return;
+        if (!pointerActive || e.pointerId !== activePointerId) return;
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
-        if (!dragging && Math.hypot(dx, dy) > 8) {
+        if (!dragging && Math.hypot(dx, dy) > 18) {
           dragging = true;
           handle.classList.remove('is-pressed');
         }
         if (!dragging) return;
 
         const rect = widget.getBoundingClientRect();
+        const btnH = handle.offsetHeight || 64;
         const maxLeft = Math.max(12, window.innerWidth - rect.width - 12);
-        const maxTop = Math.max(12, window.innerHeight - rect.height - 12);
+        const maxBottom = Math.max(16, window.innerHeight - btnH - 24);
         const nextLeft = Math.min(maxLeft, Math.max(12, origLeft + dx));
-        const nextTop = Math.min(maxTop, Math.max(12, origTop + dy));
+        const nextBottom = Math.min(maxBottom, Math.max(12, origBottom - dy));
 
         widget.style.right = 'auto';
-        widget.style.bottom = 'auto';
+        widget.style.top = 'auto';
         widget.style.left = nextLeft + 'px';
-        widget.style.top = nextTop + 'px';
+        widget.style.bottom = nextBottom + 'px';
       }, { passive: true });
 
-      function endDrag() {
-        if (!pointerActive) return;
+      function endDrag(e) {
+        if (!pointerActive || (e && e.pointerId !== activePointerId)) return;
         pointerActive = false;
+        activePointerId = null;
         if (!dragging) return;
         dragging = false;
         window.__bgmJustDragged = true;
-        setTimeout(() => { window.__bgmJustDragged = false; }, 160);
+        setTimeout(() => { window.__bgmJustDragged = false; }, 180);
 
-        const rect = widget.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
+        const btnRect = handle.getBoundingClientRect();
+        const centerX = btnRect.left + btnRect.width / 2;
+        const centerY = btnRect.top + btnRect.height / 2;
         const snapLeft = centerX < window.innerWidth / 2;
+        const isTopHalf = centerY < window.innerHeight / 2;
         const margin = window.innerWidth < 640 ? 16 : 24;
-        const targetLeft = snapLeft ? margin : Math.max(margin, window.innerWidth - rect.width - margin);
 
         widget.classList.toggle('items-start', snapLeft);
         widget.classList.toggle('items-end', !snapLeft);
+        widget.classList.toggle('flex-col-reverse', isTopHalf);
+        widget.classList.toggle('flex-col', !isTopHalf);
+
         if (tail) {
           tail.classList.toggle('left-6', snapLeft);
           tail.classList.toggle('right-6', !snapLeft);
+          tail.classList.toggle('-top-1.5', isTopHalf);
+          tail.classList.toggle('border-l', isTopHalf);
+          tail.classList.toggle('border-t', isTopHalf);
+          tail.classList.toggle('-bottom-1.5', !isTopHalf);
+          tail.classList.toggle('border-r', !isTopHalf);
+          tail.classList.toggle('border-b', !isTopHalf);
         }
 
-        widget.style.transition = 'left 0.32s cubic-bezier(0.22, 1, 0.36, 1), top 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
-        widget.style.left = targetLeft + 'px';
+        // Anchor strictly to left/right and top/bottom based on quadrant
+        // so opening the panel always expands inward and stays inside the viewport
+        widget.style.transition = 'left 0.28s cubic-bezier(0.22, 1, 0.36, 1), right 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (snapLeft) {
+          widget.style.right = 'auto';
+          widget.style.left = margin + 'px';
+        } else {
+          widget.style.left = 'auto';
+          widget.style.right = margin + 'px';
+        }
+        if (isTopHalf) {
+          widget.style.bottom = 'auto';
+          widget.style.top = Math.max(16, Math.round(btnRect.top)) + 'px';
+        } else {
+          widget.style.top = 'auto';
+          widget.style.bottom = Math.max(16, Math.round(window.innerHeight - btnRect.bottom)) + 'px';
+        }
       }
 
       window.addEventListener('pointerup', endDrag, { passive: true });
@@ -4315,6 +4530,357 @@
         }, 1900);
       }
     }
+
+    // ==========================================
+    // 12. Micro 3D Card Tilt & Citrus Specular Glare (Desktop + Mobile)
+    // ==========================================
+    (function setupCard3DTilt() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let activeCard = null;
+
+      function updateCardTilt(card, clientX, clientY, maxDeg) {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        const rotY = ((px - 0.5) * 2 * maxDeg).toFixed(2);
+        const rotX = ((0.5 - py) * 2 * maxDeg).toFixed(2);
+        card.classList.add('is-tilting');
+        card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        card.style.setProperty('--glare-opacity', '1');
+        card.style.transform = `perspective(700px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.022, 1.022, 1)`;
+      }
+
+      function resetCardTilt(card) {
+        if (!card) return;
+        card.classList.remove('is-tilting');
+        card.style.setProperty('--glare-opacity', '0');
+        card.style.transform = '';
+      }
+
+      document.addEventListener('pointermove', (e) => {
+        const card = e.target && e.target.closest ? e.target.closest('.tilt-card') : null;
+        if (activeCard && activeCard !== card) {
+          resetCardTilt(activeCard);
+          activeCard = null;
+        }
+        if (!card) return;
+        if (e.pointerType === 'touch' && e.buttons === 0) return;
+        activeCard = card;
+        const maxDeg = e.pointerType === 'touch' ? 6 : 8.5;
+        updateCardTilt(card, e.clientX, e.clientY, maxDeg);
+      }, { passive: true });
+
+      document.addEventListener('pointerdown', (e) => {
+        const card = e.target && e.target.closest ? e.target.closest('.tilt-card') : null;
+        if (!card) return;
+        activeCard = card;
+        const maxDeg = e.pointerType === 'touch' ? 6 : 8.5;
+        updateCardTilt(card, e.clientX, e.clientY, maxDeg);
+      }, { passive: true });
+
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
+        document.addEventListener(evt, () => {
+          if (activeCard) {
+            resetCardTilt(activeCard);
+            activeCard = null;
+          }
+        }, { passive: true });
+      });
+    })();
+
+    // ==========================================
+    // 13. Personal Honors & Certificates Modal
+    // ==========================================
+    function openHonorsModal() {
+      if (!Array.isArray(appData.honors)) appData.honors = [];
+
+      const renderHonorsList = () => {
+        const itemsHtml = appData.honors.length === 0
+          ? `<div class="rounded-2xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500">暂无荣誉与证书记录${isEditMode ? '，点击上方按钮即可添加' : ''}</div>`
+          : appData.honors.map(h => `
+              <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm space-y-2.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0 mt-0.5">
+                      <i data-lucide="award" class="w-4 h-4"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <h4 class="font-bold text-stone-900 text-sm sm:text-base leading-snug">${escapeHtml(trData(h.title))}</h4>
+                      <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-stone-500">
+                        ${h.issuer ? `<span>${escapeHtml(trData(h.issuer))}</span>` : ''}
+                        ${h.date ? `<span class="px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 font-medium">${escapeHtml(trData(h.date))}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  ${isEditMode ? `
+                    <div class="no-print flex items-center gap-2 shrink-0">
+                      <button type="button" data-honor-edit="${escapeHtml(h.id)}" class="text-xs font-medium text-orange-600 hover:underline">编辑</button>
+                      <button type="button" data-honor-delete="${escapeHtml(h.id)}" class="text-xs font-medium text-rose-600 hover:underline">删除</button>
+                    </div>
+                  ` : ''}
+                </div>
+                ${h.note ? `<p class="text-xs sm:text-sm text-stone-600 leading-relaxed pl-10">${escapeHtml(trData(h.note))}</p>` : ''}
+                ${h.imageUrl ? `
+                  <div class="pl-10">
+                    <button type="button" data-honor-preview="${escapeHtml(h.id)}" class="group relative inline-block rounded-xl overflow-hidden border border-stone-200 max-w-[200px]">
+                      <img src="${escapeHtml(h.imageUrl)}" alt="${escapeHtml(trData(h.title))}" class="w-full max-h-32 object-cover group-hover:scale-105 transition-transform" />
+                      <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-black/65 text-white text-[10px]">查看大图</span>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('');
+
+        openModal(t('nav_honors'), `
+          <div class="max-h-[68vh] overflow-y-auto pr-1 space-y-3">
+            ${isEditMode ? `
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-stone-100">
+                <p class="text-xs text-stone-500">添加你的荣誉称号、奖学金或专业资格证书</p>
+                <button type="button" id="add-honor-item-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 shrink-0">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>添加荣誉 / 证书</span>
+                </button>
+              </div>
+            ` : ''}
+            <div class="space-y-3">${itemsHtml}</div>
+          </div>
+        `);
+
+        const addBtn = document.getElementById('add-honor-item-btn');
+        if (addBtn) addBtn.addEventListener('click', () => openHonorEditForm(null));
+
+        document.querySelectorAll('[data-honor-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-honor-edit');
+            const target = appData.honors.find(x => x.id === id);
+            if (target) openHonorEditForm(target);
+          });
+        });
+
+        document.querySelectorAll('[data-honor-delete]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-honor-delete');
+            appData.honors = appData.honors.filter(x => x.id !== id);
+            saveState();
+            renderResume();
+            renderHonorsList();
+            showToast('已删除，记得点「一键发布同步」');
+          });
+        });
+
+        document.querySelectorAll('[data-honor-preview]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-honor-preview');
+            const target = appData.honors.find(x => x.id === id);
+            if (!target || !target.imageUrl) return;
+            openModal(trData(target.title), `
+              <div class="space-y-3">
+                <img src="${escapeHtml(target.imageUrl)}" alt="${escapeHtml(trData(target.title))}" class="w-full max-h-[65vh] object-contain rounded-xl bg-stone-50" />
+                <div class="flex justify-end">
+                  <button type="button" id="back-to-honors-btn" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-50 text-orange-700 hover:bg-orange-100">返回荣誉列表</button>
+                </div>
+              </div>
+            `);
+            document.getElementById('back-to-honors-btn').addEventListener('click', openHonorsModal);
+          });
+        });
+      };
+
+      const openHonorEditForm = (existing) => {
+        const isNew = !existing;
+        openModal(isNew ? '添加荣誉 / 证书' : '编辑荣誉 / 证书', `
+          <form id="honor-edit-form" class="space-y-3.5 max-h-[68vh] overflow-y-auto pr-1">
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">荣誉称号 / 证书名称 *</label>
+              <input name="title" type="text" required value="${escapeHtml(existing ? existing.title : '')}" placeholder="例如：国家励志奖学金 / 全媒体运营师证书" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">颁发单位 / 机构</label>
+                <input name="issuer" type="text" value="${escapeHtml(existing ? existing.issuer : '')}" placeholder="例如：教育部 / 某行业协会" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-stone-700 mb-1">获奖 / 发证时间</label>
+                <input name="date" type="text" value="${escapeHtml(existing ? existing.date : '')}" placeholder="例如：2025.06" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">补充说明（可选）</label>
+              <textarea name="note" rows="2" placeholder="例如：获奖级别、成绩排名或证书核心技能..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm">${escapeHtml(existing ? existing.note : '')}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-700 mb-1">上传证书照片（可选）</label>
+              <input name="imageFile" type="file" accept="image/*" class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-orange-50 file:text-orange-700" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="cancel-honor-form-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">返回</button>
+              <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">保存</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('cancel-honor-form-btn').addEventListener('click', openHonorsModal);
+        document.getElementById('honor-edit-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const file = ev.target.querySelector('input[name="imageFile"]').files[0];
+
+          const commitHonor = (imgUrl) => {
+            const payload = {
+              id: existing ? existing.id : 'honor-' + Date.now(),
+              title: (fd.get('title') || '').trim(),
+              issuer: (fd.get('issuer') || '').trim(),
+              date: (fd.get('date') || '').trim(),
+              note: (fd.get('note') || '').trim(),
+              imageUrl: imgUrl !== null ? imgUrl : (existing ? existing.imageUrl : '')
+            };
+            if (isNew) {
+              appData.honors.unshift(payload);
+            } else {
+              const idx = appData.honors.findIndex(x => x.id === existing.id);
+              if (idx >= 0) appData.honors[idx] = payload;
+            }
+            saveState();
+            renderResume();
+            openHonorsModal();
+            showToast('荣誉与证书已保存，记得点「一键发布同步」');
+          };
+
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = (r) => commitHonor(r.target.result);
+            reader.readAsDataURL(file);
+          } else {
+            commitHonor(null);
+          }
+        });
+      };
+
+      renderHonorsList();
+    }
+
+    const openHonorsBtn = document.getElementById('open-honors-btn');
+    if (openHonorsBtn) {
+      openHonorsBtn.addEventListener('click', openHonorsModal);
+    }
+
+    // ==========================================
+    // 14. Visitor Local Time & Time-of-Day Emoji Pill
+    // ==========================================
+    (function setupVisitorTimePill() {
+      const emojiEl = document.getElementById('visitor-time-emoji');
+      const textEl = document.getElementById('visitor-time-text');
+      if (!emojiEl || !textEl) return;
+
+      function getTimeEmoji(hour) {
+        if (hour >= 5 && hour < 8) return '🌅';
+        if (hour >= 8 && hour < 12) return '🌤️';
+        if (hour >= 12 && hour < 17) return '☀️';
+        if (hour >= 17 && hour < 19) return '🌇';
+        if (hour >= 19 && hour < 23) return '🌙';
+        return '✨';
+      }
+
+      function updateVisitorClock() {
+        const now = new Date();
+        const h = now.getHours();
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const hh = String(h).padStart(2, '0');
+        emojiEl.textContent = getTimeEmoji(h);
+        textEl.textContent = `${hh}:${m}`;
+      }
+
+      function getCareMessage(hour) {
+        const lang = (typeof currentLang !== 'undefined' && currentLang) || 'zh';
+        const dict = {
+          zh: {
+            morning: '🌅 早上好',
+            noon: '🍱 吃了没',
+            afternoon: '☕️ 喝杯咖啡',
+            evening: '🌙 早点睡',
+            latenight: '✨ 少熬夜',
+            aftermidnight: '🦉 怎么还不睡'
+          },
+          en: {
+            morning: '🌅 Morning!',
+            noon: '🍱 Eaten yet?',
+            afternoon: '☕️ Coffee?',
+            evening: '🌙 Sleep early',
+            latenight: '✨ Rest soon',
+            aftermidnight: '🦉 Still up?'
+          },
+          ja: {
+            morning: '🌅 おはよう',
+            noon: '🍱 ごはん食べた？',
+            afternoon: '☕️ 一息どうぞ',
+            evening: '🌙 早めに寝てね',
+            latenight: '✨ 夜更かし注意',
+            aftermidnight: '🦉 まだ起きてるの？'
+          },
+          ko: {
+            morning: '🌅 좋은 아침',
+            noon: '🍱 밥 먹었어?',
+            afternoon: '☕️ 커피 한 잔',
+            evening: '🌙 일찍 자요',
+            latenight: '✨ 밤새지 마요',
+            aftermidnight: '🦉 왜 아직 안 자'
+          },
+          ru: {
+            morning: '🌅 Доброе утро',
+            noon: '🍱 Поел(а)?',
+            afternoon: '☕️ Кофе-брейк',
+            evening: '🌙 Ложись спать',
+            latenight: '✨ Не засиживайся',
+            aftermidnight: '🦉 Почему не спишь'
+          },
+          fr: {
+            morning: '🌅 Bonjour',
+            noon: '🍱 Déjà mangé ?',
+            afternoon: '☕️ Pause café',
+            evening: '🌙 Dors tôt',
+            latenight: '✨ Couche-toi',
+            aftermidnight: '🦉 Encore debout ?'
+          }
+        };
+        const m = dict[lang] || dict.zh;
+        if (hour >= 5 && hour < 11) return m.morning;
+        if (hour >= 11 && hour < 14) return m.noon;
+        if (hour >= 14 && hour < 18) return m.afternoon;
+        if (hour >= 18 && hour < 22) return m.evening;
+        if (hour >= 22 || hour === 0) return m.latenight;
+        return m.aftermidnight;
+      }
+
+      const pillBtn = document.getElementById('visitor-time-pill');
+      const timeBubble = document.getElementById('visitor-time-bubble');
+      const timeBubbleText = document.getElementById('visitor-time-bubble-text');
+      let timeBubbleFadeTimer = null;
+      let timeBubbleHideTimer = null;
+
+      if (pillBtn && timeBubble && timeBubbleText) {
+        pillBtn.addEventListener('click', () => {
+          const h = new Date().getHours();
+          timeBubbleText.textContent = getCareMessage(h);
+          clearTimeout(timeBubbleFadeTimer);
+          clearTimeout(timeBubbleHideTimer);
+          timeBubble.classList.remove('hidden', 'time-bubble-pop', 'time-bubble-fade');
+          void timeBubble.offsetWidth;
+          timeBubble.classList.add('time-bubble-pop');
+
+          timeBubbleFadeTimer = setTimeout(() => {
+            timeBubble.classList.add('time-bubble-fade');
+          }, 2100);
+          timeBubbleHideTimer = setTimeout(() => {
+            timeBubble.classList.add('hidden');
+            timeBubble.classList.remove('time-bubble-pop', 'time-bubble-fade');
+          }, 2500);
+        });
+      }
+
+      updateVisitorClock();
+      setInterval(updateVisitorClock, 10000);
+    })();
 
     window.addEventListener('DOMContentLoaded', boot);
     if (document.readyState !== 'loading') boot();
