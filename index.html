@@ -1097,6 +1097,7 @@
     // 0. Orange Preloader Progress Animation
     // ==========================================
     let preloaderTimer = null;
+    let remoteDataSettled = false;
     function spawnCitrusParticles(cx, cy) {
       const colors = ['#f97316', '#fb923c', '#fbbf24', '#fde68a', '#fed7aa', '#fff7ed'];
       const count = 24;
@@ -1143,12 +1144,18 @@
       if (bgmBtn) bgmBtn.style.opacity = '0';
 
       let progress = 0;
+      const startAt = Date.now();
       bar.style.width = '0%';
       percentEl.textContent = '0%';
 
       preloaderTimer = setInterval(() => {
+        const elapsed = Date.now() - startAt;
         const step = progress < 70 ? Math.floor(Math.random() * 7) + 4 : Math.floor(Math.random() * 4) + 2;
-        progress = Math.min(100, progress + step);
+        if (!remoteDataSettled && elapsed < 4500 && progress >= 92) {
+          progress = 92;
+        } else {
+          progress = Math.min(100, progress + step);
+        }
         bar.style.width = progress + '%';
         percentEl.textContent = progress + '%';
 
@@ -1343,9 +1350,8 @@
     let remoteBaselineData = null;
     let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
     try {
-      const isDirty = localStorage.getItem('job_portfolio_dirty_v1') === '1';
       const saved = localStorage.getItem('job_portfolio_data_v1');
-      if (isDirty && saved) {
+      if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.profile) appData = parsed;
       }
@@ -1380,6 +1386,8 @@
         }
       } catch (e) {
         // Fallback silently to embedded DEFAULT_DATA (e.g. local file:// or preview)
+      } finally {
+        remoteDataSettled = true;
       }
     }
 
@@ -2901,6 +2909,7 @@
 
           try {
             localStorage.removeItem('job_portfolio_dirty_v1');
+            localStorage.setItem('job_portfolio_data_v1', jsonOut);
             remoteBaselineData = JSON.parse(jsonOut);
           } catch (err) {}
 
@@ -4525,8 +4534,8 @@
       applyTheme(isDarkTheme);
       renderAll();
       switchPage('home');
-      runPreloader();
       loadRemoteData();
+      runPreloader();
       const params = new URLSearchParams(window.location.search);
       if (params.get('edit') === '1' || window.location.hash === '#edit') {
         setTimeout(() => {
