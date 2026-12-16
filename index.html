@@ -1391,6 +1391,86 @@
       }
     }
 
+    function compressImageDataUrl(dataUrl, maxDim = 1400, quality = 0.84) {
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+          resolve(dataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (!w || !h) { resolve(dataUrl); return; }
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressed = canvas.toDataURL('image/jpeg', quality);
+            resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+          } catch (e) {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function compressImageFile(file, maxDim = 1400, quality = 0.84) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          const out = await compressImageDataUrl(ev.target.result, maxDim, quality);
+          resolve(out);
+        };
+        reader.onerror = () => reject(new Error('读取图片失败'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function compressAppDataImages() {
+      let changed = false;
+      const THRESHOLD = 240000;
+      if (appData.profile) {
+        if (appData.profile.avatarUrl && appData.profile.avatarUrl.length > THRESHOLD) {
+          appData.profile.avatarUrl = await compressImageDataUrl(appData.profile.avatarUrl, 800, 0.84);
+          changed = true;
+        }
+        if (appData.profile.resumeAvatarUrl && appData.profile.resumeAvatarUrl.length > THRESHOLD) {
+          appData.profile.resumeAvatarUrl = await compressImageDataUrl(appData.profile.resumeAvatarUrl, 800, 0.84);
+          changed = true;
+        }
+      }
+      if (Array.isArray(appData.gallery)) {
+        for (const item of appData.gallery) {
+          if (item && item.imageUrl && item.imageUrl.length > THRESHOLD) {
+            item.imageUrl = await compressImageDataUrl(item.imageUrl, 1600, 0.84);
+            changed = true;
+          }
+        }
+      }
+      if (Array.isArray(appData.honors)) {
+        for (const item of appData.honors) {
+          if (item && item.imageUrl && item.imageUrl.length > THRESHOLD) {
+            item.imageUrl = await compressImageDataUrl(item.imageUrl, 1600, 0.84);
+            changed = true;
+          }
+        }
+      }
+      if (changed) saveState(false);
+      return changed;
+    }
+
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -1785,14 +1865,12 @@
         resAvatarInput.addEventListener('change', (e) => {
           const file = e.target.files[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            appData.profile.resumeAvatarUrl = ev.target.result;
+          compressImageFile(file, 800, 0.84).then((compressedUrl) => {
+            appData.profile.resumeAvatarUrl = compressedUrl;
             saveState();
             renderFullResume();
-            showToast('简历照片已更新，记得点「一键发布同步」');
-          };
-          reader.readAsDataURL(file);
+            showToast('简历照片已高清压缩并更新，记得点「一键发布同步」');
+          });
         });
       }
       const removeResAvatarBtn = document.getElementById('remove-resume-avatar-btn');
@@ -2211,14 +2289,12 @@
     document.getElementById('avatar-file-input').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        appData.profile.avatarUrl = ev.target.result;
+      compressImageFile(file, 800, 0.84).then((compressedUrl) => {
+        appData.profile.avatarUrl = compressedUrl;
         saveState();
         renderAll();
-        showToast('个人照片已更新');
-      };
-      reader.readAsDataURL(file);
+        showToast('个人照片已高清压缩并更新');
+      });
     });
 
     // Edit Profile Modal
@@ -2427,9 +2503,10 @@
       document.getElementById('local-img-input').addEventListener('change', (ev) => {
         const file = ev.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (r) => { uploadedDataUrl = r.target.result; };
-        reader.readAsDataURL(file);
+        compressImageFile(file, 1600, 0.84).then((compressedUrl) => {
+          uploadedDataUrl = compressedUrl;
+          showToast('图片已自动高清压缩');
+        });
       });
       document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
       document.getElementById('image-form').addEventListener('submit', (e) => {
@@ -2855,6 +2932,8 @@
         statusBox.classList.remove('hidden');
 
         try {
+          statusBox.textContent = `正在自动优化压缩大图并生成 ${filePath}...`;
+          await compressAppDataImages();
           const jsonOut = JSON.stringify(appData, null, 2) + '\n';
           const base64Content = utf8ToBase64(jsonOut);
           const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath.split('/').map(encodeURIComponent).join('/')}`;
@@ -4761,9 +4840,7 @@
           };
 
           if (file) {
-            const reader = new FileReader();
-            reader.onload = (r) => commitHonor(r.target.result);
-            reader.readAsDataURL(file);
+            compressImageFile(file, 1600, 0.84).then((compressedUrl) => commitHonor(compressedUrl));
           } else {
             commitHonor(null);
           }
