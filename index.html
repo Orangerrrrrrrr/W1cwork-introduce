@@ -938,6 +938,7 @@
         </button>
         <button id="bgm-custom-btn" type="button" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-medium bg-stone-900 text-white hover:bg-stone-800 transition-colors">换音频</button>
       </div>
+      <p class="text-[10px] text-stone-400 leading-tight">如手机端无声，请关闭侧边静音开关或调高媒体音量</p>
     </div>
 
     <!-- Random Speech Bubble Prompt -->
@@ -2953,7 +2954,7 @@
           if (!Ctx) return null;
           audioCtx = new Ctx();
           masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0.14;
+          masterGain.gain.value = 0.30;
           const filter = audioCtx.createBiquadFilter();
           filter.type = 'lowpass';
           filter.frequency.value = 1350;
@@ -3009,8 +3010,11 @@
           if (customAudioEl.src !== cfg.customUrl) {
             customAudioEl.src = cfg.customUrl;
           }
-          customAudioEl.play().catch(() => {});
           isPlaying = true;
+          customAudioEl.play().catch(() => {
+            isPlaying = false;
+            updateBgmUI();
+          });
           const sb = document.getElementById('bgm-speech-bubble');
           if (sb) sb.classList.add('hidden');
           updateBgmUI();
@@ -3141,6 +3145,9 @@
           e.stopImmediatePropagation();
           return;
         }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
         if (!isPlaying && !isPanelOpen) {
           startPlayback();
         }
@@ -3250,16 +3257,28 @@
         }
       } catch (e) {}
 
-      // Auto-start softly on first user interaction if enabled (browsers block audio before first gesture)
+      // Auto-start softly on first valid iOS/browser gesture (click / touchend)
       function tryAutoStartOnFirstTap(e) {
         if (e.target && e.target.closest('#bgm-corner-widget')) return;
         const cfg = getBgmCfg();
-        if (cfg.enabled && !isPlaying) {
-          startPlayback();
+        if (!cfg.enabled) {
+          document.removeEventListener('touchend', tryAutoStartOnFirstTap);
+          document.removeEventListener('click', tryAutoStartOnFirstTap);
+          return;
         }
-        document.removeEventListener('pointerdown', tryAutoStartOnFirstTap);
+        if (!isPlaying) {
+          startPlayback();
+        } else if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        // Only remove once AudioContext is actually running (or custom audio is playing)
+        if ((cfg.trackIndex === 3 && cfg.customUrl && customAudioEl && !customAudioEl.paused) || (audioCtx && audioCtx.state === 'running')) {
+          document.removeEventListener('touchend', tryAutoStartOnFirstTap);
+          document.removeEventListener('click', tryAutoStartOnFirstTap);
+        }
       }
-      document.addEventListener('pointerdown', tryAutoStartOnFirstTap, { passive: true });
+      document.addEventListener('touchend', tryAutoStartOnFirstTap, { passive: true });
+      document.addEventListener('click', tryAutoStartOnFirstTap, { passive: true });
 
       updateBgmUI();
     })();
