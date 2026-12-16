@@ -2616,11 +2616,16 @@
             <input name="role" type="text" placeholder="例如：编导 · 拍摄 · 剪辑" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-stone-700 mb-1">选择本地视频预览（MP4 / WebM）</label>
+            <label class="block text-xs font-medium text-stone-700 mb-1">MP4 仓库路径 / 视频直链（推荐：网页内直接播放，不暴露外平台点赞量）</label>
+            <input name="videoUrl" type="text" placeholder="例如：./showreel.mp4 或 https://.../video.mp4" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm font-mono" />
+            <p class="text-[11px] text-stone-400 mt-1">把压缩好的 MP4 上传到 GitHub 仓库后填 ./文件名.mp4，首页秒开且访客可直接播放</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">或选择本地视频临时预览（仅当前浏览器预览）</label>
             <input id="local-vid-input" type="file" accept="video/*" class="w-full text-sm text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-stone-700 mb-1">或填写外部视频平台链接（B站 / 视频号 / 小红书等）</label>
+            <label class="block text-xs font-medium text-stone-700 mb-1">或填写外部跳转链接（可选，不填则只保留网页内播放）</label>
             <input name="externalUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
           </div>
           <div>
@@ -2642,12 +2647,13 @@
       document.getElementById('video-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
+        const typedVideoUrl = (fd.get('videoUrl') || '').trim();
         appData.videos.unshift({
           id: 'vid-' + Date.now(),
           title: fd.get('title'),
           duration: fd.get('duration'),
           role: fd.get('role'),
-          videoUrl: localVideoObjUrl,
+          videoUrl: typedVideoUrl || localVideoObjUrl,
           externalUrl: fd.get('externalUrl'),
           description: fd.get('description')
         });
