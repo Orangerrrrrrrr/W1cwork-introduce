@@ -548,13 +548,13 @@
       </div>
 
       <!-- Desktop Nav -->
-      <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-stone-600">
-        <button type="button" data-page="home" data-i18n="nav_home" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">主页</button>
-        <button type="button" data-page="videos" data-i18n="nav_videos" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">视频作品</button>
-        <button type="button" data-page="gallery" data-i18n="nav_gallery" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">图片作品</button>
-        <button type="button" data-page="resume" data-i18n="nav_resume" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">个人经历</button>
-        <button type="button" data-page="social" data-i18n="nav_social" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">自媒体链接</button>
-        <button type="button" data-page="full-resume" data-i18n="nav_full_resume" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors">完整简历</button>
+      <nav class="hidden md:flex items-center gap-3 lg:gap-4 text-sm font-medium text-stone-600">
+        <button type="button" data-page="home" data-i18n="nav_home" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors whitespace-nowrap">主页</button>
+        <button type="button" data-page="videos" data-i18n="nav_videos" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors whitespace-nowrap">视频作品</button>
+        <button type="button" data-page="gallery" data-i18n="nav_gallery" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors whitespace-nowrap">图片作品</button>
+        <button type="button" data-page="resume" data-i18n="nav_resume" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors whitespace-nowrap">个人经历</button>
+        <button type="button" data-page="full-resume" data-i18n="nav_full_resume" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors whitespace-nowrap">完整简历</button>
+        <button id="desktop-creator-btn" type="button" data-i18n="nav_creator" class="px-2 py-1 rounded-lg hover:text-orange-600 transition-colors whitespace-nowrap">制作人声明</button>
       </nav>
 
       <!-- Action Buttons -->
@@ -3994,6 +3994,10 @@
       }
     }
 
+    const desktopCreatorBtn = document.getElementById('desktop-creator-btn');
+    if (desktopCreatorBtn) {
+      desktopCreatorBtn.addEventListener('click', openCreatorModal);
+    }
     const mobileCreatorBtn = document.getElementById('mobile-creator-btn');
     if (mobileCreatorBtn) {
       mobileCreatorBtn.addEventListener('click', () => {
