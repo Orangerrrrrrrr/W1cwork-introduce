@@ -6097,16 +6097,31 @@
         const pdf = appData.resumePdf || {};
         const src = pdf.dataUrl || pdf.externalUrl;
         if (!src) return;
-        openModal(pdf.name || 'PDF 简历预览', `
+        const fileName = pdf.name || '个人简历.pdf';
+        const isAndroid = /Android/i.test(navigator.userAgent || '');
+        const iframeSrc = (src.startsWith('data:') || src.includes('#'))
+          ? src
+          : `${src}#toolbar=0&navpanes=0&scrollbar=1`;
+        openModal(fileName, `
           <div class="space-y-4">
-            <div class="w-full h-[65vh] rounded-xl overflow-hidden border border-stone-200 bg-stone-100">
-              <iframe src="${escapeHtml(src)}" title="PDF 简历预览" class="w-full h-full"></iframe>
-            </div>
-            <div class="flex justify-end">
-              ${pdf.dataUrl
-                ? `<a href="${escapeHtml(src)}" download="${escapeHtml(pdf.name || '个人简历.pdf')}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-orange-600 text-white hover:bg-orange-700"><i data-lucide="download" class="w-4 h-4"></i><span>下载 PDF</span></a>`
-                : `<a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-orange-600 text-white hover:bg-orange-700"><i data-lucide="external-link" class="w-4 h-4"></i><span>新窗口打开</span></a>`
+            ${isAndroid
+              ? `<div class="w-full rounded-xl border border-orange-100 bg-orange-50/70 p-6 sm:p-8 text-center space-y-3">
+                   <span class="w-12 h-12 mx-auto rounded-2xl bg-white border border-orange-200 text-orange-600 flex items-center justify-center shadow-sm">
+                     <i data-lucide="file-text" class="w-6 h-6"></i>
+                   </span>
+                   <p class="text-sm font-semibold text-stone-900 break-all">${escapeHtml(fileName)}</p>
+                   <p class="text-xs text-stone-500 leading-relaxed">安卓浏览器不支持在弹窗内直接嵌入 PDF 预览，为避免自动强制下载，请点击下方按钮选择打开或下载。</p>
+                 </div>`
+              : `<div class="w-full h-[68vh] rounded-xl overflow-hidden border border-stone-200 bg-stone-100">
+                   <iframe src="${escapeHtml(iframeSrc)}" title="PDF 简历预览" class="w-full h-full"></iframe>
+                 </div>`
+            }
+            <div class="flex flex-wrap justify-end gap-2">
+              ${!src.startsWith('data:')
+                ? `<a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white border border-orange-200 text-orange-700 hover:bg-orange-50"><i data-lucide="external-link" class="w-4 h-4"></i><span>新窗口打开</span></a>`
+                : ''
               }
+              <a href="${escapeHtml(src)}" download="${escapeHtml(fileName)}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-orange-600 text-white hover:bg-orange-700"><i data-lucide="download" class="w-4 h-4"></i><span>下载 PDF</span></a>
             </div>
           </div>
         `);
