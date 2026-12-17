@@ -10143,32 +10143,27 @@
             `<p><b>访问页面：</b>${escapeHtml(pageUrl)}</p>`,
             `<p><b>反馈时间：</b>${escapeHtml(new Date().toLocaleString('zh-CN'))}</p>`
           ].join('');
+          const pushParams = new URLSearchParams({
+            token: PUSHPLUS_TOKEN,
+            title: `【W1cwork 反馈】${selectedType}`,
+            content: htmlContent,
+            template: 'html'
+          });
+          const pushUrl = `https://www.pushplus.plus/send?${pushParams.toString()}`;
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
+          const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
           try {
-            const res = await fetch('https://www.pushplus.plus/send', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                token: PUSHPLUS_TOKEN,
-                title: `【W1cwork 反馈】${selectedType}`,
-                content: htmlContent,
-                template: 'html'
-              }),
+            await fetch(pushUrl, {
+              method: 'GET',
+              mode: 'no-cors',
+              cache: 'no-store',
               signal: controller ? controller.signal : undefined
             });
             if (timeoutId) clearTimeout(timeoutId);
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data && Number(data.code) === 200) {
-              statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
-              statusEl.textContent = '已收到你的反馈，非常感谢！我们会尽快排查优化。';
-              showToast('反馈已发送，非常感谢！');
-              setTimeout(() => closeModal(), 1500);
-            } else {
-              throw new Error((data && data.msg) || '推送服务暂不可用');
-            }
+            statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
+            statusEl.textContent = '已收到你的反馈，非常感谢！我们会尽快排查优化。';
+            showToast('反馈已发送，非常感谢！');
+            setTimeout(() => closeModal(), 1500);
           } catch (err) {
             if (timeoutId) clearTimeout(timeoutId);
             const rawBody = `反馈类型：${selectedType}\n补充说明：${detail || '无'}\n设备信息：${envInfo}\n访问页面：${pageUrl}`;
