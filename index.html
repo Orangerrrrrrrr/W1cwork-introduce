@@ -3877,20 +3877,48 @@
     }
 
     async function loadRemoteData() {
+      let remote = null;
+      const urls = [`./data.json?t=${Date.now()}`];
+      // Fallback to raw.githubusercontent.com if Pages CDN is lagging or returns 404
+      if (/github\.io$/i.test(location.hostname)) {
+        const owner = location.hostname.split('.')[0];
+        const seg = location.pathname.split('/').filter(Boolean)[0] || '';
+        if (owner && seg) {
+          urls.push(`https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(seg)}/main/data.json?t=${Date.now()}`);
+        }
+      }
+      for (const u of urls) {
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const json = await res.json();
+          if (json && json.profile) {
+            remote = json;
+            break;
+          }
+        } catch (err) {
+          // try next URL
+        }
+      }
       try {
-        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const remote = await res.json();
-        if (!remote || !remote.profile) return;
+        if (!remote) return;
         remoteBaselineData = remote;
-        const isDirty = localStorage.getItem('job_portfolio_dirty_v1') === '1';
+        let isDirty = false;
+        try {
+          isDirty = localStorage.getItem('job_portfolio_dirty_v1') === '1' && !!localStorage.getItem('job_portfolio_data_v1');
+        } catch (e) {
+          isDirty = false;
+        }
         if (!isDirty) {
           appData = JSON.parse(JSON.stringify(remote));
           try { localStorage.setItem('job_portfolio_data_v1', JSON.stringify(appData)); } catch (e) {}
-          applyLanguage(currentLang, true);
+          try { renderAll(); } catch (e) { console.warn('[W1cwork] renderAll after remote load:', e); }
+          try {
+            if (typeof currentLang !== 'undefined' && currentLang !== 'zh') {
+              applyLanguage(currentLang, true);
+            }
+          } catch (e) { console.warn('[W1cwork] applyLanguage after remote load:', e); }
         }
-      } catch (e) {
-        // Fallback silently to embedded DEFAULT_DATA (e.g. local file:// or preview)
       } finally {
         remoteDataSettled = true;
       }
