@@ -6477,16 +6477,37 @@
       let isPanelOpen = false;
 
       function getBgmCfg() {
-        if (!appData.bgm) appData.bgm = { enabled: true, trackIndex: 0, customName: '', customUrl: '' };
-        return appData.bgm;
+        if (!appData.bgm) appData.bgm = { enabled: true, trackIndex: 0, customTracks: [], hiddenBuiltins: [] };
+        const cfg = appData.bgm;
+        if (!Array.isArray(cfg.customTracks)) cfg.customTracks = [];
+        if (!Array.isArray(cfg.hiddenBuiltins)) cfg.hiddenBuiltins = [];
+        // Migrate legacy single customUrl cleanly into customTracks
+        if (cfg.customUrl && !cfg.customTracks.some(t => t.url === cfg.customUrl)) {
+          cfg.customTracks.push({
+            id: 'bgm-legacy-1',
+            name: cfg.customName || '自定义背景音乐',
+            url: cfg.customUrl
+          });
+          cfg.customUrl = '';
+          cfg.customName = '';
+          if (cfg.trackIndex === 3) cfg.trackIndex = 'bgm-legacy-1';
+        }
+        return cfg;
       }
 
       function getAllTracks() {
         const cfg = getBgmCfg();
-        const list = BUILTIN_BGM_TRACKS.map((t, idx) => ({ idx, name: t.name, isCustom: false }));
-        if (cfg.customUrl) {
-          list.push({ idx: 3, name: cfg.customName || '自定义背景音乐', isCustom: true });
-        }
+        const list = [];
+        BUILTIN_BGM_TRACKS.forEach((t, idx) => {
+          if (!cfg.hiddenBuiltins.includes(idx)) {
+            list.push({ idx: String(idx), builtinIdx: idx, name: t.name, isCustom: false });
+          }
+        });
+        cfg.customTracks.forEach(ct => {
+          if (ct && ct.url) {
+            list.push({ idx: String(ct.id), name: ct.name || '自定义背景音乐', url: ct.url, isCustom: true });
+          }
+        });
         return list;
       }
 
@@ -6540,17 +6561,26 @@
 
       function startPlayback() {
         const cfg = getBgmCfg();
+        const tracks = getAllTracks();
         stopSynthLoop();
         stopCustomAudio();
 
-        if (cfg.trackIndex === 3 && cfg.customUrl) {
+        if (tracks.length === 0) {
+          isPlaying = false;
+          updateBgmUI();
+          return;
+        }
+        const active = tracks.find(t => String(t.idx) === String(cfg.trackIndex)) || tracks[0];
+        cfg.trackIndex = active.idx;
+
+        if (active.isCustom && active.url) {
           if (!customAudioEl) {
             customAudioEl = new Audio();
             customAudioEl.loop = true;
             customAudioEl.volume = 0.45;
           }
-          if (customAudioEl.src !== cfg.customUrl) {
-            customAudioEl.src = cfg.customUrl;
+          if (customAudioEl.src !== active.url) {
+            customAudioEl.src = active.url;
           }
           isPlaying = true;
           customAudioEl.play().catch(() => {
@@ -6565,7 +6595,7 @@
 
         const ctx = ensureAudioCtx();
         if (!ctx) return;
-        const track = BUILTIN_BGM_TRACKS[cfg.trackIndex] || BUILTIN_BGM_TRACKS[0];
+        const track = BUILTIN_BGM_TRACKS[active.builtinIdx] || BUILTIN_BGM_TRACKS[0];
         const stepMs = Math.round((60 / track.bpm) * 1000);
         stepCounter = 0;
 
@@ -6634,7 +6664,7 @@
       function updateBgmUI() {
         const cfg = getBgmCfg();
         const tracks = getAllTracks();
-        const activeTrack = tracks.find(t => t.idx === cfg.trackIndex) || tracks[0];
+        const activeTrack = tracks.find(t => String(t.idx) === String(cfg.trackIndex)) || tracks[0] || { idx: '', name: '暂无音乐' };
 
         const orangeSvg = document.getElementById('bgm-orange-svg');
         const eqBars = document.getElementById('bgm-eq-bars');
@@ -6662,13 +6692,20 @@
           customBtn.classList.toggle('hidden', !isEditMode);
         }
         if (trackList) {
-          trackList.innerHTML = tracks.map(t => {
-            const active = t.idx === activeTrack.idx;
-            return `<button type="button" data-bgm-track="${t.idx}" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center justify-between transition-colors ${active ? 'bg-orange-50 text-orange-700 border border-orange-200' : 'text-stone-600 hover:bg-stone-50'}">
-              <span class="truncate">${escapeHtml(t.name)}</span>
-              ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span>' : ''}
-            </button>`;
-          }).join('');
+          if (tracks.length === 0) {
+            trackList.innerHTML = `<p class="text-[11px] text-stone-400 text-center py-2">暂无曲目，可在编辑模式下添加</p>`;
+          } else {
+            trackList.innerHTML = tracks.map(t => {
+              const active = String(t.idx) === String(activeTrack.idx);
+              return `<div class="flex items-center gap-1">
+                <button type="button" data-bgm-track="${escapeHtml(t.idx)}" class="flex-1 min-w-0 text-left px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center justify-between transition-colors ${active ? 'bg-orange-50 text-orange-700 border border-orange-200' : 'text-stone-600 hover:bg-stone-50'}">
+                  <span class="truncate">${escapeHtml(t.name)}</span>
+                  ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0 ml-1"></span>' : ''}
+                </button>
+                ${isEditMode ? `<button type="button" data-bgm-delete="${escapeHtml(t.idx)}" data-bgm-custom="${t.isCustom ? '1' : '0'}" title="删除此曲目" class="shrink-0 w-6 h-6 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center text-sm leading-none">×</button>` : ''}
+              </div>`;
+            }).join('');
+          }
         }
         if (window.lucide) window.lucide.createIcons();
       }
@@ -6757,9 +6794,36 @@
       });
 
       trackListEl.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-bgm-delete]');
+        if (delBtn) {
+          e.stopPropagation();
+          const delId = delBtn.getAttribute('data-bgm-delete');
+          const isCustom = delBtn.getAttribute('data-bgm-custom') === '1';
+          const cfg = getBgmCfg();
+          if (isCustom) {
+            cfg.customTracks = cfg.customTracks.filter(ct => String(ct.id) !== String(delId));
+          } else {
+            const bIdx = Number(delId);
+            if (!cfg.hiddenBuiltins.includes(bIdx)) cfg.hiddenBuiltins.push(bIdx);
+          }
+          const wasActive = String(cfg.trackIndex) === String(delId);
+          saveState();
+          const remaining = getAllTracks();
+          if (wasActive) {
+            stopSynthLoop();
+            stopCustomAudio();
+            isPlaying = false;
+            if (remaining.length > 0) {
+              cfg.trackIndex = remaining[0].idx;
+            }
+          }
+          updateBgmUI();
+          showToast('已删除曲目，记得点「一键发布同步」');
+          return;
+        }
         const btn = e.target.closest('[data-bgm-track]');
         if (!btn) return;
-        const idx = Number(btn.getAttribute('data-bgm-track'));
+        const idx = btn.getAttribute('data-bgm-track');
         const cfg = getBgmCfg();
         cfg.trackIndex = idx;
         cfg.enabled = true;
@@ -6770,46 +6834,56 @@
 
       customBtn.addEventListener('click', () => {
         const cfg = getBgmCfg();
-        openModal('设置自定义背景音乐', `
+        openModal('添加背景音乐（支持多首）', `
           <form id="bgm-custom-form" class="space-y-4">
             <div class="p-3 rounded-xl bg-orange-50 border border-orange-100 text-xs text-orange-900">
-              <p>你可以上传本地 MP3/音频（建议 3MB 以内）或粘贴音频外链；保存后点「一键发布同步」即可让访客也听到。</p>
+              <p>可多次添加 MP3/音频（本地建议 3MB 以内）或粘贴腾讯云 COS 音频直链；歌单里任意曲目（含自带曲目）都可在编辑模式下点 <strong>×</strong> 删除。</p>
             </div>
             <div>
               <label class="block text-xs font-medium text-stone-700 mb-1">音乐名称</label>
-              <input name="customName" type="text" value="${escapeHtml(cfg.customName)}" placeholder="例如：我的纯音乐" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+              <input name="customName" type="text" placeholder="例如：海边午后 · 纯音乐" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-medium text-stone-700 mb-1">选择本地音频文件</label>
               <input name="audioFile" type="file" accept="audio/*" class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-orange-50 file:text-orange-700" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-stone-700 mb-1">或填写音频外链 URL</label>
-              <input name="customUrl" type="url" value="${escapeHtml(cfg.customUrl && !cfg.customUrl.startsWith('data:') ? cfg.customUrl : '')}" placeholder="https://example.com/music.mp3" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+              <label class="block text-xs font-medium text-stone-700 mb-1">或填写音频外链 URL（推荐 COS 直链）</label>
+              <input name="customUrl" type="url" placeholder="https://example.com/music.mp3" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
             </div>
-            <div class="flex justify-end gap-2 pt-2">
-              <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
-              <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">保存并播放</button>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              ${cfg.hiddenBuiltins.length > 0 ? '<button type="button" id="restore-builtin-bgm-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-orange-600 border border-orange-200 hover:bg-orange-50">恢复自带曲目</button>' : '<span></span>'}
+              <div class="flex items-center gap-2">
+                <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+                <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white hover:bg-orange-700">添加到歌单并播放</button>
+              </div>
             </div>
           </form>
         `);
         document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('restore-builtin-bgm-btn')?.addEventListener('click', () => {
+          cfg.hiddenBuiltins = [];
+          saveState();
+          updateBgmUI();
+          closeModal();
+          showToast('已恢复全部自带曲目');
+        });
         document.getElementById('bgm-custom-form').addEventListener('submit', (ev) => {
           ev.preventDefault();
           const fd = new FormData(ev.target);
-          const name = (fd.get('customName') || '').trim() || '自定义背景音乐';
+          const name = (fd.get('customName') || '').trim() || `自定义音乐 ${cfg.customTracks.length + 1}`;
           const extUrl = (fd.get('customUrl') || '').trim();
           const file = ev.target.querySelector('input[name="audioFile"]').files[0];
 
           const applyCustom = (url) => {
-            cfg.customName = name;
-            cfg.customUrl = url;
-            cfg.trackIndex = 3;
+            const newId = 'bgm-' + Date.now();
+            cfg.customTracks.push({ id: newId, name, url });
+            cfg.trackIndex = newId;
             cfg.enabled = true;
             saveState();
             closeModal();
             startPlayback();
-            showToast('自定义音乐已加载，记得点「一键发布同步」');
+            showToast('已添加到背景音乐歌单，记得点「一键发布同步」');
           };
 
           if (file) {
