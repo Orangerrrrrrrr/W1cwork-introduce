@@ -6240,7 +6240,7 @@
       openModal('一键发布同步到 GitHub', `
         <form id="gh-publish-form" class="space-y-4">
           <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-100 text-xs text-orange-900 space-y-1">
-            <p><strong>工作原理（数据分离架构）：</strong>只把你当前编辑好的个人数据生成 <code class="px-1 py-0.5 bg-orange-100 rounded">data.json</code> 推送到 GitHub 仓库，线上 <code class="px-1 py-0.5 bg-orange-100 rounded">index.html</code> 会自动读取最新数据。以后升级网页功能也不用担心覆盖你的个人资料。</p>
+            <p><strong>工作原理（图文分离同步）：</strong>自动把你上传的图片分离存进仓库 <code class="px-1 py-0.5 bg-orange-100 rounded">images/</code> 文件夹，<code class="px-1 py-0.5 bg-orange-100 rounded">data.json</code> 只保留文字、路径和腾讯云音视频外链（精简到十几 KB），所有新设备打开即可秒同步。</p>
             <p class="text-orange-700">安全说明：Token 仅保存在你当前设备的浏览器本地，绝不会写入公开文件中。</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -6265,6 +6265,13 @@
             <label class="block text-xs font-medium text-stone-700 mb-1">GitHub Personal Access Token（需仓库 Contents 读写权限）</label>
             <input name="token" type="password" required value="${escapeHtml(ghCfg.token)}" placeholder="github_pat_... 或 ghp_..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm font-mono" />
           </div>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer select-none">
+            <input name="splitImages" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-orange-600 rounded" />
+            <span class="text-xs text-stone-700 leading-relaxed">
+              <strong class="text-stone-900">自动分离上传图片到 images/ 文件夹（推荐）</strong><br />
+              避免 <code class="px-1 py-0.5 bg-stone-200/70 rounded">data.json</code> 过大导致新设备一直加载。未改动的图片会自动跳过，不会重复上传。
+            </span>
+          </label>
           <div id="gh-status-box" class="hidden p-3 rounded-xl text-xs"></div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
@@ -6282,8 +6289,9 @@
         const owner = (fd.get('owner') || '').trim();
         const repo = (fd.get('repo') || '').trim();
         const branch = (fd.get('branch') || 'main').trim();
-        const filePath = (fd.get('dataPath') || 'data.json').trim();
+        const filePath = (fd.get('dataPath') || 'data.json').trim().replace(/^\/+/, '');
         const token = (fd.get('token') || '').trim();
+        const splitImages = fd.get('splitImages') === 'on';
 
         try {
           localStorage.setItem('job_portfolio_gh_config_v1', JSON.stringify({ owner, repo, branch, dataPath: filePath, token }));
@@ -6298,69 +6306,183 @@
         statusBox.classList.remove('hidden');
 
         try {
-          statusBox.textContent = `正在自动优化压缩大图并生成 ${filePath}...`;
+          statusBox.textContent = `正在自动优化压缩大图...`;
           await compressAppDataImages();
-          const jsonOut = JSON.stringify(appData, null, 2) + '\n';
-          const base64Content = utf8ToBase64(jsonOut);
-          const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath.split('/').map(encodeURIComponent).join('/')}`;
+
+          const beforeJson = JSON.stringify(appData, null, 2) + '\n';
+          const beforeBytes = beforeJson.length;
+          const payloadData = JSON.parse(beforeJson);
+
           const headers = {
             'Authorization': 'Bearer ' + token,
             'Accept': 'application/vnd.github+json',
             'Content-Type': 'application/json'
           };
 
-          async function fetchLatestSha() {
-            const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, {
-              headers,
-              cache: 'no-store'
-            });
+          const repoApiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/`;
+          const encodeRepoPath = (p) => p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+
+          async function fetchShaForPath(repoPath) {
+            const url = `${repoApiBase}${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
+            const getRes = await fetch(url, { headers, cache: 'no-store' });
             if (getRes.ok) {
               const getData = await getRes.json();
               return getData.sha;
             }
             if (getRes.status === 404) return undefined;
             const errBody = await getRes.json().catch(() => ({}));
-            throw new Error(errBody.message || `读取仓库失败 (${getRes.status})`);
+            throw new Error(errBody.message || `读取仓库文件失败 (${getRes.status}): ${repoPath}`);
           }
 
-          let sha = await fetchLatestSha();
-          let putBody = {
-            message: `Update ${filePath} via web editor`,
-            content: base64Content,
-            branch
-          };
-          if (sha) putBody.sha = sha;
-
-          let putRes = await fetch(apiUrl, {
-            method: 'PUT',
-            headers,
-            body: JSON.stringify(putBody)
-          });
-
-          if (putRes.status === 409) {
-            sha = await fetchLatestSha();
+          async function putFileToGithub(repoPath, base64Content, message, skipIfExists = false) {
+            let sha = await fetchShaForPath(repoPath);
+            if (skipIfExists && sha) {
+              return { skipped: true, sha };
+            }
+            const url = `${repoApiBase}${encodeRepoPath(repoPath)}`;
+            let putBody = { message, content: base64Content, branch };
             if (sha) putBody.sha = sha;
-            putRes = await fetch(apiUrl, {
+
+            let putRes = await fetch(url, {
               method: 'PUT',
               headers,
               body: JSON.stringify(putBody)
             });
+
+            if (putRes.status === 409) {
+              sha = await fetchShaForPath(repoPath);
+              if (skipIfExists && sha) return { skipped: true, sha };
+              if (sha) putBody.sha = sha;
+              putRes = await fetch(url, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify(putBody)
+              });
+            }
+
+            if (!putRes.ok) {
+              const errBody = await putRes.json().catch(() => ({}));
+              throw new Error(errBody.message || `推送失败 (${putRes.status}): ${repoPath}`);
+            }
+            return { skipped: false };
           }
 
-          if (!putRes.ok) {
-            const errBody = await putRes.json().catch(() => ({}));
-            throw new Error(errBody.message || `推送失败 (${putRes.status})`);
+          function shortHashHex(str) {
+            let h = 0x811c9dc5;
+            for (let i = 0; i < str.length; i++) {
+              h ^= str.charCodeAt(i);
+              h = Math.imul(h, 0x01000193);
+            }
+            return (h >>> 0).toString(16).padStart(8, '0');
           }
+
+          function parseImageDataUrl(val) {
+            if (typeof val !== 'string' || !val.startsWith('data:image/')) return null;
+            const m = val.match(/^data:image\/([a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
+            if (!m) return null;
+            const sub = m[1].toLowerCase();
+            let ext = 'jpg';
+            if (sub.includes('png')) ext = 'png';
+            else if (sub.includes('webp')) ext = 'webp';
+            else if (sub.includes('gif')) ext = 'gif';
+            else if (sub.includes('svg')) ext = 'svg';
+            const cleanBase64 = m[2].replace(/\s+/g, '');
+            if (!cleanBase64) return null;
+            return { ext, cleanBase64 };
+          }
+
+          function formatSize(bytes) {
+            if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+            return (bytes / 1024).toFixed(1) + ' KB';
+          }
+
+          let uploadedCount = 0;
+          let skippedCount = 0;
+          let totalImageRefs = 0;
+
+          if (splitImages) {
+            const baseDir = filePath.includes('/') ? filePath.slice(0, filePath.lastIndexOf('/') + 1) : '';
+            const imageTasks = [];
+
+            function collectImages(node, pathParts) {
+              if (!node || typeof node !== 'object') return;
+              if (Array.isArray(node)) {
+                node.forEach((item, idx) => collectImages(item, pathParts.concat(String(idx))));
+                return;
+              }
+              Object.keys(node).forEach((key) => {
+                const val = node[key];
+                if (typeof val === 'string') {
+                  const parsed = parseImageDataUrl(val);
+                  if (parsed) {
+                    const slugRaw = pathParts.concat(key).join('-').replace(/[^a-zA-Z0-9_-]/g, '');
+                    const prefix = (slugRaw || 'img').toLowerCase().slice(0, 28);
+                    imageTasks.push({ container: node, key, prefix, parsed });
+                  }
+                } else if (val && typeof val === 'object') {
+                  collectImages(val, pathParts.concat(key));
+                }
+              });
+            }
+
+            collectImages(payloadData, []);
+            totalImageRefs = imageTasks.length;
+
+            if (totalImageRefs > 0) {
+              const hashToRelUrl = new Map();
+              const uniqueUploads = [];
+              for (const task of imageTasks) {
+                const hash = shortHashHex(task.parsed.cleanBase64);
+                if (!hashToRelUrl.has(hash)) {
+                  const filename = `${task.prefix}-${hash}.${task.parsed.ext}`;
+                  const repoPath = `${baseDir}images/${filename}`;
+                  const relUrl = `./images/${filename}`;
+                  hashToRelUrl.set(hash, relUrl);
+                  uniqueUploads.push({ repoPath, relUrl, base64: task.parsed.cleanBase64 });
+                }
+                task.container[task.key] = hashToRelUrl.get(hash);
+              }
+
+              for (let i = 0; i < uniqueUploads.length; i++) {
+                const item = uniqueUploads[i];
+                statusBox.textContent = `正在分离并同步图片 (${i + 1}/${uniqueUploads.length})：${item.repoPath}...`;
+                const res = await putFileToGithub(
+                  item.repoPath,
+                  item.base64,
+                  `Upload image ${item.repoPath} via web editor`,
+                  true
+                );
+                if (res.skipped) skippedCount += 1;
+                else uploadedCount += 1;
+              }
+            }
+          }
+
+          statusBox.textContent = `正在推送精简版 ${filePath}...`;
+          const jsonOut = JSON.stringify(payloadData, null, 2) + '\n';
+          const afterBytes = jsonOut.length;
+          const base64Content = utf8ToBase64(jsonOut);
+
+          await putFileToGithub(filePath, base64Content, `Update ${filePath} via web editor`, false);
 
           try {
             localStorage.removeItem('job_portfolio_dirty_v1');
-            localStorage.setItem('job_portfolio_data_v1', jsonOut);
+            if (location.protocol === 'http:' || location.protocol === 'https:') {
+              localStorage.setItem('job_portfolio_data_v1', jsonOut);
+            }
             remoteBaselineData = JSON.parse(jsonOut);
           } catch (err) {}
 
           statusBox.className = 'p-3 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
-          statusBox.textContent = `同步成功！${filePath} 已更新，GitHub Pages 将在十几秒内自动刷新，所有访客打开链接即可看到最新内容。`;
-          showToast('已成功同步数据到 GitHub');
+          if (splitImages && totalImageRefs > 0) {
+            const parts = [];
+            if (uploadedCount > 0) parts.push(`新上传 ${uploadedCount} 张`);
+            if (skippedCount > 0) parts.push(`复用已存在 ${skippedCount} 张`);
+            statusBox.textContent = `同步成功！已分离图片到 images/（${parts.join('，')}），${filePath} 从 ${formatSize(beforeBytes)} 精简至 ${formatSize(afterBytes)}。GitHub Pages 将在十几秒内刷新，所有新设备打开即可秒同步！`;
+          } else {
+            statusBox.textContent = `同步成功！${filePath} 已更新（当前大小 ${formatSize(afterBytes)}），GitHub Pages 将在十几秒内自动刷新，所有访客打开链接即可看到最新内容。`;
+          }
+          showToast('已成功同步图文数据到 GitHub');
         } catch (err) {
           statusBox.className = 'p-3 rounded-xl text-xs bg-rose-50 text-rose-700 border border-rose-200';
           statusBox.textContent = '同步失败：' + (err.message || '请检查仓库名、分支和 Token 权限');
