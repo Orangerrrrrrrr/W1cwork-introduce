@@ -5265,13 +5265,30 @@
                 return `
                   <div class="video-free-node" style="left:${pos.x.toFixed(1)}px;top:${pos.y.toFixed(1)}px;">
                     <div class="video-float-bubble ${swimClass} group" data-video-card-id="${escapeHtml(vid.id)}" role="button" tabindex="0" aria-label="${escapeHtml(trData(vid.title))}" style="border-color:${pal.border};box-shadow:0 20px 42px -16px ${pal.shadow}, 0 8px 18px -6px rgba(28,25,23,0.18), inset 0 2px 10px rgba(255,255,255,0.42);">
-                      ${vid.videoUrl
-                        ? `<video src="${escapeHtml(vid.videoUrl)}" class="w-full h-full object-cover opacity-94 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500 pointer-events-none" muted playsinline preload="metadata"></video>`
-                        : `<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-white p-6 text-center bg-gradient-to-br ${pal.grad} pointer-events-none">
+                      ${(() => {
+                        const cover = (vid.coverUrl || '').trim();
+                        if (cover) {
+                          return `<img src="${escapeHtml(cover)}" alt="${escapeHtml(trData(vid.title))}" loading="lazy" class="w-full h-full object-cover opacity-94 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500 pointer-events-none" />`;
+                        }
+                        if (vid.videoUrl) {
+                          const rawSrc = String(vid.videoUrl).trim();
+                          const previewSrc = (rawSrc.startsWith('blob:') || rawSrc.startsWith('data:') || rawSrc.includes('#'))
+                            ? rawSrc
+                            : (rawSrc + '#t=0.1');
+                          return `
+                            <div class="w-full h-full relative bg-gradient-to-br ${pal.grad} pointer-events-none">
+                              <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/90 p-6 text-center pointer-events-none">
+                                <i data-lucide="film" class="w-9 h-9 stroke-[1.5] text-white/90"></i>
+                              </div>
+                              <video src="${escapeHtml(previewSrc)}" class="relative z-[1] w-full h-full object-cover opacity-0 group-hover:scale-105 transition-all duration-500 pointer-events-none" muted playsinline webkit-playsinline x5-video-player-type="h5" preload="metadata" onloadeddata="this.classList.remove('opacity-0');this.classList.add('opacity-94');try{if(this.currentTime<0.05)this.currentTime=0.1;}catch(e){}"></video>
+                            </div>
+                          `;
+                        }
+                        return `<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-white p-6 text-center bg-gradient-to-br ${pal.grad} pointer-events-none">
                              <i data-lucide="film" class="w-9 h-9 stroke-[1.5] text-white/95"></i>
                              <span class="text-xs text-white/95">点击预览或编辑添加视频</span>
-                           </div>`
-                      }
+                           </div>`;
+                      })()}
                       <div class="absolute inset-0 bg-gradient-to-t from-black/72 via-black/14 to-black/8 pointer-events-none"></div>
                       <div class="video-orb-gloss" aria-hidden="true"></div>
                       <div class="video-orb-spec" aria-hidden="true"></div>
@@ -5947,6 +5964,12 @@
             <label class="block text-xs font-medium text-stone-700 mb-1">或选择本地视频临时预览（仅当前浏览器预览）</label>
             <input id="local-vid-input" type="file" accept="video/*" class="w-full text-sm text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" />
           </div>
+          <div class="space-y-2 p-3 rounded-xl bg-stone-50 border border-stone-200">
+            <label class="block text-xs font-medium text-stone-700">视频封面图（可选，上传后手机端 100% 秒显示封面、不黑屏）</label>
+            <input name="coverUrl" type="text" value="${escapeHtml((vid.coverUrl || '').startsWith('data:') ? '' : (vid.coverUrl || ''))}" placeholder="${(vid.coverUrl || '').startsWith('data:') ? '当前已上传本地封面（留空保留）' : '例如：./images/cover.jpg 或腾讯云图片链接'}" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm font-mono bg-white" />
+            <input id="local-vid-cover-input" type="file" accept="image/*" class="w-full text-xs text-stone-600 file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" />
+            <p id="local-vid-cover-status" class="text-[11px] text-stone-400">不填封面时，网页也会自动尝试读取视频首帧并显示配色渐变兜底。</p>
+          </div>
           <div>
             <label class="block text-xs font-medium text-stone-700 mb-1">或填写外部跳转链接（可选，不填则只保留网页内播放）</label>
             <input name="externalUrl" type="url" value="${escapeHtml(vid.externalUrl || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
@@ -5962,21 +5985,36 @@
         </form>
       `);
       let localVideoObjUrl = '';
+      let localCoverDataUrl = '';
       document.getElementById('local-vid-input').addEventListener('change', (ev) => {
         const file = ev.target.files[0];
         if (file) localVideoObjUrl = URL.createObjectURL(file);
+      });
+      document.getElementById('local-vid-cover-input').addEventListener('change', async (ev) => {
+        const file = ev.target.files[0];
+        const statusEl = document.getElementById('local-vid-cover-status');
+        if (!file) return;
+        try {
+          localCoverDataUrl = await compressImageFile(file, 960, 0.78);
+          if (statusEl) statusEl.textContent = `已加载封面：${file.name}（点击「一键发布同步」会自动存入 images/）`;
+        } catch (err) {
+          if (statusEl) statusEl.textContent = '封面读取失败，请换一张图片重试';
+        }
       });
       document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
       document.getElementById('video-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         const typedVideoUrl = (fd.get('videoUrl') || '').trim();
+        const typedCoverUrl = (fd.get('coverUrl') || '').trim();
         const finalVidUrl = localVideoObjUrl || typedVideoUrl || (isEditing ? (existingItem.videoUrl || '') : '');
+        const finalCoverUrl = localCoverDataUrl || typedCoverUrl || (isEditing ? (existingItem.coverUrl || '') : '');
         if (isEditing) {
           existingItem.title = fd.get('title');
           existingItem.duration = fd.get('duration');
           existingItem.role = fd.get('role');
           existingItem.videoUrl = finalVidUrl;
+          existingItem.coverUrl = finalCoverUrl;
           existingItem.externalUrl = fd.get('externalUrl');
           existingItem.description = fd.get('description');
         } else {
@@ -5992,6 +6030,7 @@
             duration: fd.get('duration'),
             role: fd.get('role'),
             videoUrl: finalVidUrl,
+            coverUrl: finalCoverUrl,
             externalUrl: fd.get('externalUrl'),
             description: fd.get('description')
           });
@@ -6115,7 +6154,7 @@
           <div class="space-y-4">
             <div class="rounded-xl bg-stone-900 overflow-hidden aspect-video flex items-center justify-center">
               ${vid.videoUrl
-                ? `<video src="${escapeHtml(vid.videoUrl)}" controls autoplay class="w-full h-full"></video>`
+                ? `<video src="${escapeHtml(vid.videoUrl)}"${vid.coverUrl ? ` poster="${escapeHtml(vid.coverUrl)}"` : ''} controls autoplay playsinline webkit-playsinline class="w-full h-full"></video>`
                 : `<div class="p-8 text-center text-stone-300 space-y-3">
                      <i data-lucide="film" class="w-12 h-12 mx-auto text-orange-400"></i>
                      <p class="text-sm">当前暂无本地视频文件。</p>
@@ -6240,7 +6279,7 @@
       openModal('一键发布同步到 GitHub', `
         <form id="gh-publish-form" class="space-y-4">
           <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-100 text-xs text-orange-900 space-y-1">
-            <p><strong>工作原理（图文分离同步）：</strong>自动把你上传的图片分离存进仓库 <code class="px-1 py-0.5 bg-orange-100 rounded">images/</code> 文件夹，<code class="px-1 py-0.5 bg-orange-100 rounded">data.json</code> 只保留文字、路径和腾讯云音视频外链（精简到十几 KB），所有新设备打开即可秒同步。</p>
+            <p><strong>工作原理（资源分离同步）：</strong>自动把上传的图片存进仓库 <code class="px-1 py-0.5 bg-orange-100 rounded">images/</code>，把 PDF / DOCX / PPTX 等文档存进 <code class="px-1 py-0.5 bg-orange-100 rounded">files/</code>，<code class="px-1 py-0.5 bg-orange-100 rounded">data.json</code> 只保留文字、路径和腾讯云音视频外链（精简到几十 KB），新设备打开即可秒同步。</p>
             <p class="text-orange-700">安全说明：Token 仅保存在你当前设备的浏览器本地，绝不会写入公开文件中。</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -6268,8 +6307,8 @@
           <label class="flex items-start gap-2.5 p-3 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer select-none">
             <input name="splitImages" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-orange-600 rounded" />
             <span class="text-xs text-stone-700 leading-relaxed">
-              <strong class="text-stone-900">自动分离上传图片到 images/ 文件夹（推荐）</strong><br />
-              避免 <code class="px-1 py-0.5 bg-stone-200/70 rounded">data.json</code> 过大导致新设备一直加载。未改动的图片会自动跳过，不会重复上传。
+              <strong class="text-stone-900">自动分离图片到 images/、文档到 files/（推荐）</strong><br />
+              图片及 PDF / DOCX 等文件都会自动拆出，避免 <code class="px-1 py-0.5 bg-stone-200/70 rounded">data.json</code> 过大卡顿。未改动的文件会自动跳过，不会重复上传。
             </span>
           </label>
           <div id="gh-status-box" class="hidden p-3 rounded-xl text-xs"></div>
@@ -6376,19 +6415,54 @@
             return (h >>> 0).toString(16).padStart(8, '0');
           }
 
-          function parseImageDataUrl(val) {
-            if (typeof val !== 'string' || !val.startsWith('data:image/')) return null;
-            const m = val.match(/^data:image\/([a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
+          function parseEmbeddedDataUrl(val, hintObj) {
+            if (typeof val !== 'string' || !val.startsWith('data:')) return null;
+            const m = val.match(/^data:([a-zA-Z0-9.+\/-]+);base64,([\s\S]+)$/);
             if (!m) return null;
-            const sub = m[1].toLowerCase();
-            let ext = 'jpg';
-            if (sub.includes('png')) ext = 'png';
-            else if (sub.includes('webp')) ext = 'webp';
-            else if (sub.includes('gif')) ext = 'gif';
-            else if (sub.includes('svg')) ext = 'svg';
+            const mime = m[1].toLowerCase();
             const cleanBase64 = m[2].replace(/\s+/g, '');
             if (!cleanBase64) return null;
-            return { ext, cleanBase64 };
+
+            if (mime.startsWith('image/')) {
+              const sub = mime.slice(6);
+              let ext = 'jpg';
+              if (sub.includes('png')) ext = 'png';
+              else if (sub.includes('webp')) ext = 'webp';
+              else if (sub.includes('gif')) ext = 'gif';
+              else if (sub.includes('svg')) ext = 'svg';
+              return { folder: 'images', kind: 'image', ext, cleanBase64 };
+            }
+
+            if (mime.startsWith('application/') || mime.startsWith('text/')) {
+              const mimeMap = {
+                'application/pdf': 'pdf',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+                'application/msword': 'doc',
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+                'application/vnd.ms-powerpoint': 'ppt',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+                'application/vnd.ms-excel': 'xls',
+                'application/zip': 'zip',
+                'application/x-zip-compressed': 'zip',
+                'application/x-rar-compressed': 'rar',
+                'application/vnd.rar': 'rar',
+                'application/x-7z-compressed': '7z',
+                'text/plain': 'txt',
+                'text/csv': 'csv',
+                'text/markdown': 'md'
+              };
+              let ext = mimeMap[mime] || '';
+              if (!ext && hintObj && typeof hintObj === 'object') {
+                const nameCand = [hintObj.fileName, hintObj.filename, hintObj.name, hintObj.title].find(v => typeof v === 'string' && /\.[a-zA-Z0-9]{2,5}$/.test(v.trim()));
+                if (nameCand) {
+                  ext = nameCand.trim().split('.').pop().toLowerCase();
+                }
+              }
+              if (!ext) ext = 'bin';
+              return { folder: 'files', kind: 'file', ext, cleanBase64 };
+            }
+
+            return null;
           }
 
           function formatSize(bytes) {
@@ -6396,64 +6470,69 @@
             return (bytes / 1024).toFixed(1) + ' KB';
           }
 
-          let uploadedCount = 0;
+          let uploadedImgCount = 0;
+          let uploadedFileCount = 0;
           let skippedCount = 0;
-          let totalImageRefs = 0;
+          let totalAssetRefs = 0;
 
           if (splitImages) {
             const baseDir = filePath.includes('/') ? filePath.slice(0, filePath.lastIndexOf('/') + 1) : '';
-            const imageTasks = [];
+            const assetTasks = [];
 
-            function collectImages(node, pathParts) {
+            function collectAssets(node, pathParts) {
               if (!node || typeof node !== 'object') return;
               if (Array.isArray(node)) {
-                node.forEach((item, idx) => collectImages(item, pathParts.concat(String(idx))));
+                node.forEach((item, idx) => collectAssets(item, pathParts.concat(String(idx))));
                 return;
               }
               Object.keys(node).forEach((key) => {
                 const val = node[key];
                 if (typeof val === 'string') {
-                  const parsed = parseImageDataUrl(val);
+                  const parsed = parseEmbeddedDataUrl(val, node);
                   if (parsed) {
                     const slugRaw = pathParts.concat(key).join('-').replace(/[^a-zA-Z0-9_-]/g, '');
-                    const prefix = (slugRaw || 'img').toLowerCase().slice(0, 28);
-                    imageTasks.push({ container: node, key, prefix, parsed });
+                    const defaultPrefix = parsed.folder === 'files' ? 'doc' : 'img';
+                    const prefix = (slugRaw || defaultPrefix).toLowerCase().slice(0, 28);
+                    assetTasks.push({ container: node, key, prefix, parsed });
                   }
                 } else if (val && typeof val === 'object') {
-                  collectImages(val, pathParts.concat(key));
+                  collectAssets(val, pathParts.concat(key));
                 }
               });
             }
 
-            collectImages(payloadData, []);
-            totalImageRefs = imageTasks.length;
+            collectAssets(payloadData, []);
+            totalAssetRefs = assetTasks.length;
 
-            if (totalImageRefs > 0) {
+            if (totalAssetRefs > 0) {
               const hashToRelUrl = new Map();
               const uniqueUploads = [];
-              for (const task of imageTasks) {
-                const hash = shortHashHex(task.parsed.cleanBase64);
-                if (!hashToRelUrl.has(hash)) {
+              for (const task of assetTasks) {
+                const keyId = `${task.parsed.folder}:${shortHashHex(task.parsed.cleanBase64)}`;
+                if (!hashToRelUrl.has(keyId)) {
+                  const hash = shortHashHex(task.parsed.cleanBase64);
                   const filename = `${task.prefix}-${hash}.${task.parsed.ext}`;
-                  const repoPath = `${baseDir}images/${filename}`;
-                  const relUrl = `./images/${filename}`;
-                  hashToRelUrl.set(hash, relUrl);
-                  uniqueUploads.push({ repoPath, relUrl, base64: task.parsed.cleanBase64 });
+                  const repoPath = `${baseDir}${task.parsed.folder}/${filename}`;
+                  const relUrl = `./${task.parsed.folder}/${filename}`;
+                  hashToRelUrl.set(keyId, relUrl);
+                  uniqueUploads.push({ repoPath, relUrl, kind: task.parsed.kind, base64: task.parsed.cleanBase64 });
                 }
-                task.container[task.key] = hashToRelUrl.get(hash);
+                task.container[task.key] = hashToRelUrl.get(keyId);
               }
 
               for (let i = 0; i < uniqueUploads.length; i++) {
                 const item = uniqueUploads[i];
-                statusBox.textContent = `正在分离并同步图片 (${i + 1}/${uniqueUploads.length})：${item.repoPath}...`;
+                const label = item.kind === 'file' ? '文档' : '图片';
+                statusBox.textContent = `正在分离并同步${label} (${i + 1}/${uniqueUploads.length})：${item.repoPath}...`;
                 const res = await putFileToGithub(
                   item.repoPath,
                   item.base64,
-                  `Upload image ${item.repoPath} via web editor`,
+                  `Upload ${item.kind} ${item.repoPath} via web editor`,
                   true
                 );
                 if (res.skipped) skippedCount += 1;
-                else uploadedCount += 1;
+                else if (item.kind === 'file') uploadedFileCount += 1;
+                else uploadedImgCount += 1;
               }
             }
           }
@@ -6474,11 +6553,12 @@
           } catch (err) {}
 
           statusBox.className = 'p-3 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
-          if (splitImages && totalImageRefs > 0) {
+          if (splitImages && totalAssetRefs > 0) {
             const parts = [];
-            if (uploadedCount > 0) parts.push(`新上传 ${uploadedCount} 张`);
-            if (skippedCount > 0) parts.push(`复用已存在 ${skippedCount} 张`);
-            statusBox.textContent = `同步成功！已分离图片到 images/（${parts.join('，')}），${filePath} 从 ${formatSize(beforeBytes)} 精简至 ${formatSize(afterBytes)}。GitHub Pages 将在十几秒内刷新，所有新设备打开即可秒同步！`;
+            if (uploadedImgCount > 0) parts.push(`新上传图片 ${uploadedImgCount} 张`);
+            if (uploadedFileCount > 0) parts.push(`新上传文档 ${uploadedFileCount} 个`);
+            if (skippedCount > 0) parts.push(`复用已存在 ${skippedCount} 个`);
+            statusBox.textContent = `同步成功！已分离资源到 images/ 和 files/（${parts.join('，')}），${filePath} 从 ${formatSize(beforeBytes)} 精简至 ${formatSize(afterBytes)}。更新将在几十秒内自动生效！`;
           } else {
             statusBox.textContent = `同步成功！${filePath} 已更新（当前大小 ${formatSize(afterBytes)}），GitHub Pages 将在十几秒内自动刷新，所有访客打开链接即可看到最新内容。`;
           }
