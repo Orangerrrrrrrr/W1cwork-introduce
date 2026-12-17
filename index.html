@@ -10132,38 +10132,31 @@
 
           sendBtn.disabled = true;
           statusEl.className = 'p-3 rounded-xl text-xs bg-stone-100 text-stone-700';
-          statusEl.textContent = '正在发送反馈...';
+          statusEl.textContent = '正在发送反馈，请稍候（通常需几秒）…';
           statusEl.classList.remove('hidden');
 
-          const PUSHPLUS_TOKEN = '7c50150c703147279785c6ee72241793';
-          const htmlContent = [
-            `<p><b>反馈类型：</b>${escapeHtml(selectedType)}</p>`,
-            `<p><b>补充说明：</b>${escapeHtml(detail || '（未填写）')}</p>`,
-            `<p><b>设备与浏览器：</b>${escapeHtml(envInfo)}</p>`,
-            `<p><b>访问页面：</b>${escapeHtml(pageUrl)}</p>`,
-            `<p><b>反馈时间：</b>${escapeHtml(new Date().toLocaleString('zh-CN'))}</p>`
-          ].join('');
-          const pushParams = new URLSearchParams({
-            token: PUSHPLUS_TOKEN,
-            title: `【W1cwork 反馈】${selectedType}`,
-            content: htmlContent,
-            template: 'html'
-          });
-          const pushUrl = `https://www.pushplus.plus/send?${pushParams.toString()}`;
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+          const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
           try {
-            await fetch(pushUrl, {
-              method: 'GET',
-              mode: 'no-cors',
-              cache: 'no-store',
+            const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify(payload),
               signal: controller ? controller.signal : undefined
             });
             if (timeoutId) clearTimeout(timeoutId);
-            statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
-            statusEl.textContent = '已收到你的反馈，非常感谢！我们会尽快排查优化。';
-            showToast('反馈已发送，非常感谢！');
-            setTimeout(() => closeModal(), 1500);
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && String(data.success).toLowerCase() !== 'false') {
+              statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
+              statusEl.textContent = '已收到你的反馈，非常感谢！我们会尽快排查优化。';
+              showToast('反馈已发送，非常感谢！');
+              setTimeout(() => closeModal(), 1500);
+            } else {
+              throw new Error(data.message || '发送服务暂不可用');
+            }
           } catch (err) {
             if (timeoutId) clearTimeout(timeoutId);
             const rawBody = `反馈类型：${selectedType}\n补充说明：${detail || '无'}\n设备信息：${envInfo}\n访问页面：${pageUrl}`;
@@ -10171,7 +10164,7 @@
             const body = encodeURIComponent(rawBody);
             statusEl.className = 'p-3.5 rounded-xl text-xs bg-amber-50 text-amber-900 border border-amber-200 space-y-2.5';
             statusEl.innerHTML = `
-              <p>当前网络暂未发出通知，你可以一键用邮箱发送或直接复制反馈内容：</p>
+              <p>发送超时或当前网络受限，你可以一键用邮箱发送或直接复制反馈内容：</p>
               <div class="flex flex-wrap gap-2">
                 <a href="mailto:${escapeHtml(targetEmail)}?subject=${subject}&body=${body}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-600 text-white font-medium hover:bg-orange-700">打开邮箱发送</a>
                 <button type="button" id="fb-copy-detail-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-medium hover:bg-amber-100">复制反馈内容</button>
