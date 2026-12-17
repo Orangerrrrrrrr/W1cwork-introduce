@@ -2806,6 +2806,254 @@
         align-items: center !important;
       }
     }
+
+    /* === Apple / iPhone Motion & Tactile Polish Layer === */
+    :root {
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --apple-shadow-soft:
+        0 1px 2px rgba(28, 25, 23, 0.03),
+        0 8px 24px -10px rgba(120, 53, 15, 0.08),
+        0 20px 44px -22px rgba(234, 88, 12, 0.09);
+      --apple-shadow-lift:
+        0 2px 6px rgba(28, 25, 23, 0.04),
+        0 14px 32px -12px rgba(120, 53, 15, 0.13),
+        0 28px 56px -22px rgba(234, 88, 12, 0.14);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Unified silky transitions on interactive elements */
+    a, button, .editorial-card, .nav-page-btn, .video-float-bubble, #bgm-orange-btn, #back-to-top-btn {
+      transition-timing-function: var(--ease-apple);
+    }
+
+    /* iPhone-like tactile tap press feedback */
+    button:not(:disabled):active,
+    .nav-page-btn:active,
+    #bgm-orange-btn:active,
+    #back-to-top-btn:active {
+      transform: scale(0.965);
+      transition-duration: 120ms !important;
+      transition-timing-function: var(--ease-spring) !important;
+    }
+
+    /* Warm diffused elevation & subtle glass hairline (light mode) */
+    html:not(.dark-theme) .editorial-card,
+    html:not(.dark-theme) #home-hero-card,
+    html:not(.dark-theme) #resume-paper {
+      box-shadow: var(--apple-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      html:not(.dark-theme) .editorial-card {
+        transition: transform 0.42s var(--ease-apple), box-shadow 0.42s var(--ease-apple), border-color 0.35s var(--ease-apple);
+      }
+      html:not(.dark-theme) .editorial-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--apple-shadow-lift), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      }
+    }
+
+    /* Refined frosted glass for header & floating controls */
+    header.sticky,
+    header {
+      backdrop-filter: saturate(165%) blur(18px);
+      -webkit-backdrop-filter: saturate(165%) blur(18px);
+    }
+
+    /* Silky iOS Sheet Modal entrance */
+    #modal-backdrop {
+      backdrop-filter: blur(10px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      animation: appleFadeIn 0.28s var(--ease-apple) both;
+    }
+    #modal-panel {
+      will-change: transform, opacity;
+      animation: appleSheetIn 0.42s var(--ease-spring) both;
+    }
+    @keyframes appleFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes appleSheetIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.965);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* Subtle page-section cross-fade on tab switches */
+    .page-section:not(.hidden) {
+      animation: applePageReveal 0.46s var(--ease-apple) both;
+    }
+    @keyframes applePageReveal {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    /* GPU-composited Scroll Reveal */
+    .apple-reveal {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0) scale(0.992);
+      transition:
+        opacity 0.62s var(--ease-apple),
+        transform 0.62s var(--ease-apple);
+      transition-delay: var(--apple-delay, 0ms);
+      will-change: transform, opacity;
+    }
+    .apple-reveal.is-revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      will-change: auto;
+    }
+
+    /* Crisp thin scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 108, 0.24);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(234, 88, 12, 0.42);
+    }
+
+    /* Respect accessibility reduced-motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .apple-reveal,
+      .apple-reveal.is-revealed,
+      #modal-panel,
+      #modal-backdrop,
+      .page-section:not(.hidden) {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    /* === Card Glass Spotlight (Desktop Hover) === */
+    @media (hover: hover) and (pointer: fine) {
+      .apple-spotlight-card {
+        position: relative;
+        overflow: hidden;
+      }
+      .apple-spotlight-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.42s var(--ease-apple);
+        background: radial-gradient(
+          340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+          rgba(255, 255, 255, 0.50),
+          rgba(251, 146, 60, 0.08) 40%,
+          transparent 72%
+        );
+        z-index: 2;
+      }
+      html.dark-theme .apple-spotlight-card::after {
+        background: radial-gradient(
+          340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+          rgba(255, 255, 255, 0.11),
+          rgba(251, 146, 60, 0.06) 42%,
+          transparent 72%
+        );
+      }
+      .apple-spotlight-card.is-spotlit::after {
+        opacity: 1;
+      }
+    }
+
+    /* === Apple Spring Copy Micro-interaction === */
+    #copy-email-btn,
+    #copy-wechat-btn {
+      position: relative;
+      transition: transform 0.28s var(--ease-spring), background-color 0.28s var(--ease-apple), border-color 0.28s var(--ease-apple), box-shadow 0.28s var(--ease-apple);
+    }
+    #copy-email-btn.is-copied,
+    #copy-wechat-btn.is-copied {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22), 0 8px 18px -8px rgba(16, 185, 129, 0.35) !important;
+      border-color: rgba(16, 185, 129, 0.55) !important;
+    }
+    .copy-check-svg {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      flex-shrink: 0;
+      color: #10b981;
+      transform-origin: center;
+      animation: copyCheckPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .copy-check-svg path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      animation: copyCheckDraw 0.32s 0.06s var(--ease-apple) forwards;
+    }
+    @keyframes copyCheckPop {
+      0% { opacity: 0; transform: scale(0.45) rotate(-14deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes copyCheckDraw {
+      to { stroke-dashoffset: 0; }
+    }
+    .copy-pop-badge {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+      pointer-events: none;
+      background: #18181b;
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.24);
+      animation: copyBadgeFloat 1.55s var(--ease-apple) both;
+      z-index: 30;
+    }
+    html.dark-theme .copy-pop-badge {
+      background: #fafafa;
+      color: #09090b;
+    }
+    @keyframes copyBadgeFloat {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.92); }
+      16% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      80% { opacity: 1; transform: translate(-50%, -2px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -8px) scale(0.96); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .apple-spotlight-card::after { display: none !important; }
+      .copy-check-svg, .copy-check-svg path, .copy-pop-badge { animation: none !important; stroke-dashoffset: 0 !important; }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-orange-100 selection:text-orange-900 min-h-screen flex flex-col is-home-page">
@@ -2913,6 +3161,7 @@
         <button type="button" data-page="resume" data-i18n="nav_resume" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors whitespace-nowrap">个人经历</button>
         <button type="button" data-page="full-resume" data-i18n="nav_full_resume" class="nav-page-btn px-2 py-1 rounded-lg hover:text-orange-600 transition-colors whitespace-nowrap">完整简历</button>
         <button id="desktop-creator-btn" type="button" data-i18n="nav_creator" class="px-2 py-1 rounded-lg hover:text-orange-600 transition-colors whitespace-nowrap">制作人声明</button>
+        <button id="desktop-feedback-btn" type="button" class="px-2 py-1 rounded-lg hover:text-orange-600 transition-colors whitespace-nowrap">发送反馈</button>
       </nav>
 
       <!-- Action Buttons -->
@@ -2955,6 +3204,7 @@
       <button type="button" data-page="full-resume" data-i18n="nav_full_resume" class="nav-page-btn mobile-nav-link block w-full text-left py-1.5 hover:text-orange-600">完整简历</button>
       <button id="mobile-poster-btn" type="button" class="mobile-nav-link flex items-center justify-between w-full text-left py-1.5 hover:text-orange-600"><span data-i18n="share_poster">生成分享海报</span><i data-lucide="qr-code" class="w-3.5 h-3.5 text-orange-500"></i></button>
       <button id="mobile-creator-btn" type="button" class="mobile-nav-link flex items-center justify-between w-full text-left py-1.5 hover:text-orange-600"><span data-i18n="nav_creator">制作人声明</span><i data-lucide="sparkles" class="w-3.5 h-3.5 text-orange-500"></i></button>
+      <button id="mobile-feedback-btn" type="button" class="mobile-nav-link flex items-center justify-between w-full text-left py-1.5 hover:text-orange-600"><span>发送反馈</span><i data-lucide="message-square-heart" class="w-3.5 h-3.5 text-orange-500"></i></button>
       <!-- Language Switcher (6 Languages) -->
       <div class="pt-2.5 pb-1 border-t border-orange-100">
         <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-2 flex items-center gap-1.5">
@@ -5605,8 +5855,14 @@
     });
 
     // Contact & Print
-    document.getElementById('copy-email-btn').addEventListener('click', () => copyText(appData.profile.email, '邮箱'));
-    document.getElementById('copy-wechat-btn').addEventListener('click', () => copyText(appData.profile.wechat, '微信号'));
+    document.getElementById('copy-email-btn').addEventListener('click', function () {
+      copyText(appData.profile.email, '邮箱');
+      if (typeof animateCopyButton === 'function') animateCopyButton(this, '已复制邮箱');
+    });
+    document.getElementById('copy-wechat-btn').addEventListener('click', function () {
+      copyText(appData.profile.wechat, '微信号');
+      if (typeof animateCopyButton === 'function') animateCopyButton(this, '已复制微信号');
+    });
     document.getElementById('print-resume-btn').addEventListener('click', () => window.print());
 
     // Avatar Upload
@@ -9581,6 +9837,347 @@
 
     renderHeroTags();
     initHomeKineticAndAmbient();
+
+    // === Apple / iPhone Motion Layer (Scroll Reveal + Dynamic Re-observe) ===
+    (function initAppleMotionLayer() {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const SELECTOR = [
+        '.editorial-card',
+        '#experience-list > *',
+        '#education-list > *',
+        '#gallery-grid > *',
+        '#social-grid > *',
+        '#pdf-card-slot > *'
+      ].join(', ');
+
+      if (reduced || !('IntersectionObserver' in window)) {
+        document.querySelectorAll(SELECTOR).forEach(el => el.classList.add('is-revealed'));
+        return;
+      }
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+
+      function registerReveals() {
+        const nodes = document.querySelectorAll(SELECTOR);
+        const vh = window.innerHeight || 800;
+        let staggerIdx = 0;
+        nodes.forEach(el => {
+          if (el.dataset.appleObserved === '1') return;
+          el.dataset.appleObserved = '1';
+          const rect = el.getBoundingClientRect();
+          // Reveal elements already in viewport immediately without waiting
+          if (rect.top < vh * 0.96 && rect.bottom > 0) {
+            el.classList.add('apple-reveal', 'is-revealed');
+          } else {
+            const delay = Math.min(staggerIdx * 55, 275);
+            el.style.setProperty('--apple-delay', delay + 'ms');
+            el.classList.add('apple-reveal');
+            io.observe(el);
+            staggerIdx = (staggerIdx + 1) % 6;
+          }
+        });
+      }
+
+      // Observe initial DOM & re-scan gently after dynamic renders or page switches
+      registerReveals();
+      let scanTimer = null;
+      const mo = new MutationObserver(() => {
+        clearTimeout(scanTimer);
+        scanTimer = setTimeout(registerReveals, 80);
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+
+      // Also ensure visible elements reveal smoothly when switching tabs
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.nav-page-btn')) {
+          setTimeout(registerReveals, 60);
+        }
+      });
+    })();
+
+    // === Pointer Glass Spotlight (Desktop Hover) ===
+    (function initCardGlassSpotlight() {
+      const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!canHover || reduced) return;
+
+      const CARD_SELECTOR = '#home-hero-card, .editorial-card, #resume-paper, #pdf-card-slot > div, #gallery-grid > div';
+      let activeCard = null;
+      let rafId = 0;
+      let lastEvent = null;
+
+      function tagSpotlightCards() {
+        document.querySelectorAll(CARD_SELECTOR).forEach(el => {
+          if (!el.classList.contains('apple-spotlight-card')) {
+            el.classList.add('apple-spotlight-card');
+          }
+        });
+      }
+
+      tagSpotlightCards();
+      const mo = new MutationObserver(() => tagSpotlightCards());
+      mo.observe(document.body, { childList: true, subtree: true });
+
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        lastEvent = e;
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          const ev = lastEvent;
+          if (!ev) return;
+          const card = ev.target && ev.target.closest ? ev.target.closest('.apple-spotlight-card') : null;
+          if (activeCard && activeCard !== card) {
+            activeCard.classList.remove('is-spotlit');
+          }
+          if (card) {
+            const rect = card.getBoundingClientRect();
+            const x = ev.clientX - rect.left;
+            const y = ev.clientY - rect.top;
+            card.style.setProperty('--spot-x', `${x.toFixed(1)}px`);
+            card.style.setProperty('--spot-y', `${y.toFixed(1)}px`);
+            card.classList.add('is-spotlit');
+          }
+          activeCard = card || null;
+        });
+      }, { passive: true });
+
+      document.addEventListener('pointerleave', () => {
+        if (activeCard) {
+          activeCard.classList.remove('is-spotlit');
+          activeCard = null;
+        }
+      });
+    })();
+
+    // === Apple Spring Copy Micro-interaction ===
+    function animateCopyButton(btn, badgeText) {
+      if (!btn) return;
+      if (btn._copyRestoreTimer) {
+        clearTimeout(btn._copyRestoreTimer);
+        btn._copyRestoreTimer = null;
+      }
+      const oldBadge = btn.querySelector('.copy-pop-badge');
+      if (oldBadge) oldBadge.remove();
+
+      const iconEl = btn.querySelector('svg:not(.copy-check-svg), i[data-lucide]');
+      if (iconEl && !btn._origIconEl) {
+        btn._origIconEl = iconEl;
+        btn._origIconDisplay = iconEl.style.display || '';
+      }
+      if (btn._origIconEl) {
+        btn._origIconEl.style.display = 'none';
+      }
+
+      let checkEl = btn.querySelector('.copy-check-svg');
+      if (checkEl) checkEl.remove();
+      checkEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      checkEl.setAttribute('viewBox', '0 0 24 24');
+      checkEl.setAttribute('fill', 'none');
+      checkEl.setAttribute('stroke', 'currentColor');
+      checkEl.setAttribute('stroke-width', '2.8');
+      checkEl.setAttribute('stroke-linecap', 'round');
+      checkEl.setAttribute('stroke-linejoin', 'round');
+      checkEl.setAttribute('class', 'copy-check-svg w-3.5 h-3.5 sm:w-4 sm:h-4');
+      checkEl.innerHTML = '<path d="M20 6L9 17l-5-5"></path>';
+      btn.insertBefore(checkEl, btn.firstChild);
+
+      btn.classList.add('is-copied');
+
+      const badge = document.createElement('span');
+      badge.className = 'copy-pop-badge';
+      badge.textContent = badgeText || '已复制';
+      btn.appendChild(badge);
+
+      btn._copyRestoreTimer = setTimeout(() => {
+        btn.classList.remove('is-copied');
+        const c = btn.querySelector('.copy-check-svg');
+        if (c) c.remove();
+        const b = btn.querySelector('.copy-pop-badge');
+        if (b) b.remove();
+        if (btn._origIconEl) {
+          btn._origIconEl.style.display = btn._origIconDisplay || '';
+        }
+        btn._copyRestoreTimer = null;
+      }, 1600);
+    }
+
+    // === Visitor Feedback Bubble (FormSubmit direct-to-email + mailto fallback) ===
+    (function initFeedbackFeature() {
+      function detectVisitorEnv() {
+        const ua = navigator.userAgent || '';
+        let device = '桌面端';
+        if (/iPad/i.test(ua)) device = 'iPad';
+        else if (/iPhone/i.test(ua)) device = 'iPhone';
+        else if (/Android/i.test(ua)) device = /Mobile/i.test(ua) ? '安卓手机' : '安卓平板';
+        else if (/Mobile/i.test(ua)) device = '手机端';
+
+        let browser = '其他浏览器';
+        if (/MicroMessenger/i.test(ua)) browser = '微信内置浏览器';
+        else if (/QQ\//i.test(ua)) browser = 'QQ 内置浏览器';
+        else if (/Edg/i.test(ua)) browser = 'Edge';
+        else if (/Chrome/i.test(ua)) browser = 'Chrome';
+        else if (/Safari/i.test(ua)) browser = 'Safari';
+        else if (/Firefox/i.test(ua)) browser = 'Firefox';
+
+        return `${device} · ${browser} · ${window.innerWidth}×${window.innerHeight}`;
+      }
+
+      function openFeedbackModal() {
+        const targetEmail = ((appData.creator && appData.creator.email) || (appData.profile && appData.profile.email) || 'wang1cheng04042@163.com').trim();
+        let selectedType = '';
+
+        openModal('发送反馈', `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-orange-50 via-amber-50/70 to-white border border-orange-200/80 text-sm text-stone-700 leading-relaxed">
+              如果遇到显示不流畅或加载错误 请点击按钮反馈 非常感谢！
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5" id="feedback-type-group">
+              <button type="button" data-fb-type="加载失败" class="fb-type-btn px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs sm:text-sm font-medium text-stone-700 hover:border-orange-300 hover:bg-orange-50/60 transition-all">
+                加载失败
+              </button>
+              <button type="button" data-fb-type="界面卡顿" class="fb-type-btn px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs sm:text-sm font-medium text-stone-700 hover:border-orange-300 hover:bg-orange-50/60 transition-all">
+                界面卡顿
+              </button>
+              <button type="button" data-fb-type="其他" class="fb-type-btn px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs sm:text-sm font-medium text-stone-700 hover:border-orange-300 hover:bg-orange-50/60 transition-all">
+                其他
+              </button>
+            </div>
+
+            <div id="feedback-other-wrap" class="hidden space-y-1.5">
+              <label for="feedback-other-input" class="block text-xs font-medium text-stone-600">补充说明（可选）</label>
+              <textarea id="feedback-other-input" rows="3" placeholder="请简单描述你遇到的问题或建议..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-orange-400"></textarea>
+            </div>
+
+            <div id="feedback-status" class="hidden p-3 rounded-xl text-xs"></div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-[11px] text-stone-400 truncate">会自动附带设备与浏览器信息便于排查</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="feedback-cancel-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100">取消</button>
+                <button type="button" id="feedback-send-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-50 transition-colors">
+                  <span>发送反馈</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `);
+
+        const typeBtns = document.querySelectorAll('#feedback-type-group .fb-type-btn');
+        const otherWrap = document.getElementById('feedback-other-wrap');
+        const otherInput = document.getElementById('feedback-other-input');
+        const statusEl = document.getElementById('feedback-status');
+        const sendBtn = document.getElementById('feedback-send-btn');
+
+        function setSelected(type) {
+          selectedType = type;
+          typeBtns.forEach(b => {
+            const active = b.getAttribute('data-fb-type') === type;
+            b.className = active
+              ? 'fb-type-btn px-3 py-2.5 rounded-xl border-2 border-orange-500 bg-orange-50 text-xs sm:text-sm font-semibold text-orange-700 transition-all shadow-sm'
+              : 'fb-type-btn px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs sm:text-sm font-medium text-stone-700 hover:border-orange-300 hover:bg-orange-50/60 transition-all';
+          });
+          if (type === '其他') {
+            otherWrap.classList.remove('hidden');
+            setTimeout(() => otherInput && otherInput.focus(), 60);
+          } else {
+            otherWrap.classList.add('hidden');
+          }
+        }
+
+        typeBtns.forEach(b => {
+          b.addEventListener('click', () => {
+            setSelected(b.getAttribute('data-fb-type'));
+            statusEl.classList.add('hidden');
+          });
+        });
+
+        document.getElementById('feedback-cancel-btn').addEventListener('click', closeModal);
+
+        sendBtn.addEventListener('click', async () => {
+          if (!selectedType) {
+            statusEl.className = 'p-3 rounded-xl text-xs bg-amber-50 text-amber-800 border border-amber-200';
+            statusEl.textContent = '请先点选一个反馈类型（加载失败 / 界面卡顿 / 其他）。';
+            statusEl.classList.remove('hidden');
+            return;
+          }
+          const detail = (otherInput ? otherInput.value : '').trim();
+          if (selectedType === '其他' && !detail) {
+            statusEl.className = 'p-3 rounded-xl text-xs bg-amber-50 text-amber-800 border border-amber-200';
+            statusEl.textContent = '请在输入框简单写一下你的问题或建议。';
+            statusEl.classList.remove('hidden');
+            return;
+          }
+
+          const envInfo = detectVisitorEnv();
+          const pageUrl = location.href;
+          const payload = {
+            _subject: `【W1cwork 反馈】${selectedType}`,
+            _template: 'table',
+            _captcha: 'false',
+            '反馈类型': selectedType,
+            '补充说明': detail || '（未填写）',
+            '设备与浏览器': envInfo,
+            '访问页面': pageUrl,
+            '反馈时间': new Date().toLocaleString('zh-CN')
+          };
+
+          sendBtn.disabled = true;
+          statusEl.className = 'p-3 rounded-xl text-xs bg-stone-100 text-stone-700';
+          statusEl.textContent = '正在发送反馈...';
+          statusEl.classList.remove('hidden');
+
+          try {
+            const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && String(data.success).toLowerCase() !== 'false') {
+              statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
+              statusEl.textContent = '已收到你的反馈，非常感谢！我们会尽快排查优化。';
+              showToast('反馈已发送，非常感谢！');
+              setTimeout(() => closeModal(), 1500);
+            } else {
+              throw new Error(data.message || '发送服务暂不可用');
+            }
+          } catch (err) {
+            const subject = encodeURIComponent(`【W1cwork 反馈】${selectedType}`);
+            const body = encodeURIComponent(`反馈类型：${selectedType}\n补充说明：${detail || '无'}\n设备信息：${envInfo}\n访问页面：${pageUrl}`);
+            statusEl.className = 'p-3 rounded-xl text-xs bg-amber-50 text-amber-900 border border-amber-200 space-y-2';
+            statusEl.innerHTML = `
+              <p>当前网络暂未直连上自动发信服务，你可以点击下面直接用邮箱发送（或复制邮箱地址）：</p>
+              <a href="mailto:${escapeHtml(targetEmail)}?subject=${subject}&body=${body}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-600 text-white font-medium hover:bg-orange-700">打开邮箱发送</a>
+            `;
+          } finally {
+            sendBtn.disabled = false;
+          }
+        });
+      }
+
+      const dBtn = document.getElementById('desktop-feedback-btn');
+      const mBtn = document.getElementById('mobile-feedback-btn');
+      if (dBtn) dBtn.addEventListener('click', openFeedbackModal);
+      if (mBtn) {
+        mBtn.addEventListener('click', () => {
+          const menu = document.getElementById('mobile-menu');
+          if (menu) menu.classList.add('hidden');
+          openFeedbackModal();
+        });
+      }
+    })();
   </script>
 </body>
 </html>
