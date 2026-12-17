@@ -10135,32 +10135,58 @@
           statusEl.textContent = '正在发送反馈...';
           statusEl.classList.remove('hidden');
 
+          const PUSHPLUS_TOKEN = '7c50150c703147279785c6ee72241793';
+          const htmlContent = [
+            `<p><b>反馈类型：</b>${escapeHtml(selectedType)}</p>`,
+            `<p><b>补充说明：</b>${escapeHtml(detail || '（未填写）')}</p>`,
+            `<p><b>设备与浏览器：</b>${escapeHtml(envInfo)}</p>`,
+            `<p><b>访问页面：</b>${escapeHtml(pageUrl)}</p>`,
+            `<p><b>反馈时间：</b>${escapeHtml(new Date().toLocaleString('zh-CN'))}</p>`
+          ].join('');
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
           try {
-            const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+            const res = await fetch('https://www.pushplus.plus/send', {
               method: 'POST',
               headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
+                'Content-Type': 'application/json'
               },
-              body: JSON.stringify(payload)
+              body: JSON.stringify({
+                token: PUSHPLUS_TOKEN,
+                title: `【W1cwork 反馈】${selectedType}`,
+                content: htmlContent,
+                template: 'html'
+              }),
+              signal: controller ? controller.signal : undefined
             });
+            if (timeoutId) clearTimeout(timeoutId);
             const data = await res.json().catch(() => ({}));
-            if (res.ok && String(data.success).toLowerCase() !== 'false') {
+            if (res.ok && data && Number(data.code) === 200) {
               statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
               statusEl.textContent = '已收到你的反馈，非常感谢！我们会尽快排查优化。';
               showToast('反馈已发送，非常感谢！');
               setTimeout(() => closeModal(), 1500);
             } else {
-              throw new Error(data.message || '发送服务暂不可用');
+              throw new Error((data && data.msg) || '推送服务暂不可用');
             }
           } catch (err) {
+            if (timeoutId) clearTimeout(timeoutId);
+            const rawBody = `反馈类型：${selectedType}\n补充说明：${detail || '无'}\n设备信息：${envInfo}\n访问页面：${pageUrl}`;
             const subject = encodeURIComponent(`【W1cwork 反馈】${selectedType}`);
-            const body = encodeURIComponent(`反馈类型：${selectedType}\n补充说明：${detail || '无'}\n设备信息：${envInfo}\n访问页面：${pageUrl}`);
-            statusEl.className = 'p-3 rounded-xl text-xs bg-amber-50 text-amber-900 border border-amber-200 space-y-2';
+            const body = encodeURIComponent(rawBody);
+            statusEl.className = 'p-3.5 rounded-xl text-xs bg-amber-50 text-amber-900 border border-amber-200 space-y-2.5';
             statusEl.innerHTML = `
-              <p>当前网络暂未直连上自动发信服务，你可以点击下面直接用邮箱发送（或复制邮箱地址）：</p>
-              <a href="mailto:${escapeHtml(targetEmail)}?subject=${subject}&body=${body}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-600 text-white font-medium hover:bg-orange-700">打开邮箱发送</a>
+              <p>当前网络暂未发出通知，你可以一键用邮箱发送或直接复制反馈内容：</p>
+              <div class="flex flex-wrap gap-2">
+                <a href="mailto:${escapeHtml(targetEmail)}?subject=${subject}&body=${body}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-600 text-white font-medium hover:bg-orange-700">打开邮箱发送</a>
+                <button type="button" id="fb-copy-detail-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-medium hover:bg-amber-100">复制反馈内容</button>
+                <button type="button" id="fb-copy-email-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-medium hover:bg-amber-100">复制邮箱地址</button>
+              </div>
             `;
+            const copyDetailBtn = document.getElementById('fb-copy-detail-btn');
+            const copyEmailBtn = document.getElementById('fb-copy-email-btn');
+            if (copyDetailBtn) copyDetailBtn.addEventListener('click', () => copyText(rawBody, '反馈内容'));
+            if (copyEmailBtn) copyEmailBtn.addEventListener('click', () => copyText(targetEmail, '邮箱'));
           } finally {
             sendBtn.disabled = false;
           }
