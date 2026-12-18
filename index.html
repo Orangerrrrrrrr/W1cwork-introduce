@@ -1655,21 +1655,22 @@
       pointer-events: none;
     }
     html.dark-theme .exp-node-anchor {
-      background: radial-gradient(circle, #ffffff 0%, #67e8f9 58%, #34d399 100%);
-      border-color: #090d16;
-      box-shadow: 0 0 18px 4px rgba(103, 232, 249, 0.55), 0 0 0 6px rgba(103, 232, 249, 0.12);
+      background: radial-gradient(circle, #ffffff 0%, #f1f5f9 52%, rgba(226, 232, 240, 0.65) 100%);
+      border-color: rgba(15, 23, 42, 0.85);
+      box-shadow: 0 0 16px 3px rgba(255, 255, 255, 0.72), 0 0 0 6px rgba(255, 255, 255, 0.12);
     }
 
     .exp-node-connector {
       position: absolute;
       width: 2px;
       transform: translateX(-50%);
-      background: linear-gradient(180deg, rgba(249, 115, 22, 0.55), rgba(251, 146, 60, 0.12));
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.55), rgba(251, 146, 60, 0.14));
       pointer-events: none;
       z-index: 2;
     }
     html.dark-theme .exp-node-connector {
-      background: linear-gradient(180deg, rgba(165, 243, 252, 0.55), rgba(167, 139, 250, 0.12));
+      width: 1.5px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.08));
     }
 
     .exp-bubble-slot {
@@ -1879,28 +1880,46 @@
       z-index: 3;
       overflow: visible;
     }
+    /* === Upgraded Orange Soda Fizz Bubbles (Light Mode) === */
     .tl-fizz-bubble {
       position: absolute;
       border-radius: 9999px;
-      background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 224, 178, 0.72) 48%, rgba(249, 115, 22, 0.36) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.22);
+      background:
+        radial-gradient(circle at 28% 26%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.72) 22%, rgba(255, 237, 213, 0.42) 52%, rgba(251, 146, 60, 0.28) 84%, rgba(234, 88, 12, 0.42) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        inset -2px -2px 4px rgba(249, 115, 22, 0.28),
+        inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.95),
+        0 2px 8px rgba(249, 115, 22, 0.18);
       transform: translate(-50%, -50%);
-      animation: tlFizzJump var(--f-dur, 2.8s) cubic-bezier(0.25, 0.9, 0.35, 1) infinite;
+      animation: tlFizzJump var(--f-dur, 2.8s) cubic-bezier(0.22, 0.85, 0.36, 1) infinite;
       animation-delay: var(--f-delay, 0s);
       will-change: transform, opacity;
     }
-    @keyframes tlFizzJump {
-      0% { transform: translate(-50%, -50%) translateY(4px) scale(0.4); opacity: 0; }
-      20% { opacity: 0.95; transform: translate(-50%, -50%) translateY(-6px) scale(1.05); }
-      55% { transform: translate(-50%, -50%) translateY(-28px) scale(1.18); opacity: 0.78; }
-      85% { transform: translate(-50%, -50%) translateY(-44px) scale(0.85); opacity: 0.25; }
-      100% { transform: translate(-50%, -50%) translateY(-54px) scale(0.2); opacity: 0; }
+    .tl-fizz-bubble::after {
+      content: "";
+      position: absolute;
+      top: 18%;
+      left: 22%;
+      width: 32%;
+      height: 22%;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.95);
+      transform: rotate(-28deg);
     }
+    @keyframes tlFizzJump {
+      0% { transform: translate(-50%, -50%) translate3d(0, 6px, 0) scale(0.32); opacity: 0; }
+      18% { opacity: 0.96; transform: translate(-50%, -50%) translate3d(var(--fx, 3px), -4px, 0) scale(1.02); }
+      58% { opacity: 0.84; transform: translate(-50%, -50%) translate3d(calc(var(--fx, 3px) * -1.1), -24px, 0) scale(1.14); }
+      88% { opacity: 0.32; transform: translate(-50%, -50%) translate3d(var(--fx, 3px), -40px, 0) scale(0.92); }
+      100% { transform: translate(-50%, -50%) translate3d(0, -48px, 0) scale(0.2); opacity: 0; }
+    }
+
+    /* === Upgraded Milky Way White Starband Dust & Glints (Dark Mode) === */
     .tl-star-mote {
       position: absolute;
       transform: translate(-50%, -50%);
-      animation: tlStarRadiate var(--m-dur, 3.6s) ease-in-out infinite;
+      animation: tlStarTwinkle var(--m-dur, 3.8s) ease-in-out infinite;
       animation-delay: var(--m-delay, 0s);
       will-change: transform, opacity;
     }
@@ -1910,20 +1929,54 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      background: var(--mc, #a5f3fc);
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.98) 50%, transparent 100%);
       border-radius: 9999px;
       transform: translate(-50%, -50%);
-      box-shadow: 0 0 10px var(--mc, #67e8f9), 0 0 18px rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85), 0 0 16px rgba(226, 232, 240, 0.55);
     }
-    .tl-star-mote::before { width: 100%; height: 2px; }
-    .tl-star-mote::after { width: 2px; height: 100%; }
-    @keyframes tlStarRadiate {
-      0% { transform: translate(-50%, -50%) translateY(0px) scale(0.35) rotate(0deg); opacity: 0; }
-      35% { opacity: 0.95; transform: translate(-50%, -50%) translateY(var(--my, -18px)) scale(1.12) rotate(45deg); }
-      75% { opacity: 0.55; transform: translate(-50%, -50%) translateY(calc(var(--my, -18px) * 1.45)) scale(0.85) rotate(90deg); }
-      100% { transform: translate(-50%, -50%) translateY(calc(var(--my, -18px) * 1.7)) scale(0.2) rotate(120deg); opacity: 0; }
+    .tl-star-mote::before { width: 100%; height: 1.2px; }
+    .tl-star-mote::after { width: 1.2px; height: 100%; background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.98) 50%, transparent 100%); }
+    .tl-star-dust {
+      position: absolute;
+      border-radius: 9999px;
+      background: var(--mc, #ffffff);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 12px rgba(226, 232, 240, 0.45);
+      transform: translate(-50%, -50%);
+      animation: tlDustPulse var(--d-dur, 4.2s) ease-in-out infinite;
+      animation-delay: var(--d-delay, 0s);
+      will-change: transform, opacity;
     }
-    html:not(.dark-theme) .tl-star-mote { display: none; }
+    @keyframes tlStarTwinkle {
+      0%, 100% { transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.38); opacity: 0.12; }
+      45% { transform: translate(-50%, -50%) translate3d(0, var(--my, -8px), 0) scale(1.12); opacity: 0.98; }
+      75% { transform: translate(-50%, -50%) translate3d(0, calc(var(--my, -8px) * 1.25), 0) scale(0.68); opacity: 0.48; }
+    }
+    @keyframes tlDustPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.65); opacity: 0.22; }
+      50% { transform: translate(-50%, -50%) scale(1.25); opacity: 0.95; }
+    }
+    .tl-soda-bubbles-flow {
+      stroke-dasharray: 1.2 12 2.4 17 0.9 9;
+      animation: tlFlow 14s linear infinite;
+    }
+    .tl-soda-shimmer-flow {
+      stroke-dasharray: 38 46;
+      animation: tlFlow 11s linear infinite;
+    }
+    .tl-milky-dust-a {
+      stroke-dasharray: 0.8 11 1.6 19 0.7 13;
+      animation: tlFlow 26s linear infinite;
+    }
+    .tl-milky-dust-b {
+      stroke-dasharray: 1.1 17 0.6 9 1.9 27;
+      animation: tlFlowRev 34s linear infinite;
+    }
+    @keyframes tlFlowRev {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 240; }
+    }
+    html:not(.dark-theme) .tl-star-mote,
+    html:not(.dark-theme) .tl-star-dust { display: none; }
     html.dark-theme .tl-fizz-bubble { display: none; }
 
     /* Refine Experience Bubble z-index & clickability */
@@ -3121,6 +3174,357 @@
       color: #f5f5f4 !important;
       background: #231f1c !important;
       border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+
+    /* === 5-in-1 Apple / Editorial Upgrade Suite === */
+
+    /* 1. Adaptive Ambient Aura (Apple Music-like page mood glow) */
+    #adaptive-ambient-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.85;
+      transition: opacity 0.8s var(--ease-apple);
+    }
+    #adaptive-ambient-aura .aura-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(88px);
+      will-change: transform, background;
+      transition: background 1.15s var(--ease-apple), opacity 0.9s var(--ease-apple), transform 1.2s var(--ease-apple);
+    }
+    #adaptive-ambient-aura .aura-orb-1 {
+      width: 46vw;
+      height: 46vw;
+      max-width: 620px;
+      max-height: 620px;
+      top: -14vw;
+      right: -10vw;
+      background: radial-gradient(circle, rgba(251, 146, 60, 0.16) 0%, rgba(254, 215, 170, 0.08) 52%, transparent 74%);
+      animation: auraDriftA 18s ease-in-out infinite alternate;
+    }
+    #adaptive-ambient-aura .aura-orb-2 {
+      width: 42vw;
+      height: 42vw;
+      max-width: 560px;
+      max-height: 560px;
+      bottom: -14vw;
+      left: -10vw;
+      background: radial-gradient(circle, rgba(253, 186, 116, 0.15) 0%, rgba(255, 237, 213, 0.07) 55%, transparent 76%);
+      animation: auraDriftB 22s ease-in-out infinite alternate;
+    }
+    body[data-active-page="videos"] #adaptive-ambient-aura .aura-orb-1 {
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.19) 0%, rgba(244, 63, 94, 0.09) 52%, transparent 74%);
+    }
+    body[data-active-page="videos"] #adaptive-ambient-aura .aura-orb-2 {
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, rgba(251, 146, 60, 0.08) 54%, transparent 76%);
+    }
+    body[data-active-page="gallery"] #adaptive-ambient-aura .aura-orb-1 {
+      background: radial-gradient(circle, rgba(251, 113, 133, 0.15) 0%, rgba(253, 186, 116, 0.09) 52%, transparent 74%);
+    }
+    body[data-active-page="gallery"] #adaptive-ambient-aura .aura-orb-2 {
+      background: radial-gradient(circle, rgba(254, 205, 211, 0.18) 0%, rgba(255, 237, 213, 0.08) 54%, transparent 76%);
+    }
+    body[data-active-page="resume"] #adaptive-ambient-aura .aura-orb-1,
+    body[data-active-page="social"] #adaptive-ambient-aura .aura-orb-1 {
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.14) 0%, rgba(254, 243, 199, 0.08) 54%, transparent 74%);
+    }
+    body[data-active-page="full-resume"] #adaptive-ambient-aura {
+      opacity: 0.35;
+    }
+    html.dark-theme #adaptive-ambient-aura .aura-orb-1 {
+      background: radial-gradient(circle, rgba(234, 88, 12, 0.14) 0%, rgba(180, 83, 9, 0.05) 54%, transparent 75%);
+    }
+    html.dark-theme #adaptive-ambient-aura .aura-orb-2 {
+      background: radial-gradient(circle, rgba(251, 146, 60, 0.10) 0%, rgba(124, 45, 18, 0.04) 55%, transparent 76%);
+    }
+    @keyframes auraDriftA {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-28px, 22px, 0) scale(1.08); }
+    }
+    @keyframes auraDriftB {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(26px, -20px, 0) scale(1.06); }
+    }
+
+    /* 2. Desktop iOS Sliding Pill Nav */
+    header nav {
+      position: relative;
+    }
+    #desktop-nav-pill {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 32px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(255, 237, 213, 0.92), rgba(254, 215, 170, 0.72));
+      border: 1px solid rgba(251, 146, 60, 0.28);
+      box-shadow: 0 2px 10px -3px rgba(234, 88, 12, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transform: translate3d(0, -50%, 0);
+      transition: transform 0.42s var(--ease-spring), width 0.42s var(--ease-spring), opacity 0.28s var(--ease-apple);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+    }
+    html.dark-theme #desktop-nav-pill {
+      background: rgba(251, 146, 60, 0.18);
+      border-color: rgba(251, 146, 60, 0.32);
+      box-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.5);
+    }
+    header nav > button {
+      position: relative;
+      z-index: 1;
+    }
+    header nav .nav-page-btn.is-pill-active {
+      background-color: transparent !important;
+      color: #c2410c !important;
+      font-weight: 600;
+    }
+    html.dark-theme header nav .nav-page-btn.is-pill-active {
+      color: #fdba74 !important;
+    }
+
+    /* 3. iPhone Dynamic Island (Live BGM Sync) */
+    #ios-dynamic-island {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translate3d(-50%, -18px, 0) scale(0.86);
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 6px 8px;
+      border-radius: 9999px;
+      background: rgba(24, 24, 27, 0.88);
+      color: #fafafa;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.5s var(--ease-spring), opacity 0.34s var(--ease-apple), box-shadow 0.3s ease;
+      max-width: min(88vw, 310px);
+    }
+    #ios-dynamic-island.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+    #ios-dynamic-island:hover {
+      box-shadow: 0 16px 38px -10px rgba(234, 88, 12, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .island-disc {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: conic-gradient(from 0deg, #fb923c, #f97316, #fbbf24, #fb923c);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      animation: spinSlow 6s linear infinite;
+      box-shadow: 0 0 10px rgba(251, 146, 60, 0.45);
+    }
+    .island-disc::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #18181b;
+    }
+    .island-wave {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+    .island-wave span {
+      width: 2.5px;
+      border-radius: 9999px;
+      background: #fb923c;
+      animation: islandEq 0.9s ease-in-out infinite;
+    }
+    .island-wave span:nth-child(1) { height: 5px; animation-delay: 0s; }
+    .island-wave span:nth-child(2) { height: 11px; animation-delay: 0.18s; }
+    .island-wave span:nth-child(3) { height: 7px; animation-delay: 0.34s; }
+    .island-wave span:nth-child(4) { height: 10px; animation-delay: 0.1s; }
+    @keyframes islandEq {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+
+    /* 4. Live Hover Reel badge on Video Bubbles */
+    .video-live-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: rgba(24, 24, 27, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      opacity: 0;
+      transform: translateY(-4px) scale(0.95);
+      transition: opacity 0.28s var(--ease-apple), transform 0.28s var(--ease-apple);
+      pointer-events: none;
+    }
+    .video-float-bubble.is-hover-playing .video-live-badge {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .video-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #fb923c;
+      box-shadow: 0 0 8px #fb923c;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    .video-hover-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.36s var(--ease-apple);
+      pointer-events: none;
+    }
+    .video-float-bubble.is-hover-playing .video-hover-layer {
+      opacity: 1;
+    }
+
+    /* 5. Editorial Mask Reveal for Page Titles */
+    .editorial-mask-in {
+      animation: editorialMaskReveal 0.68s var(--ease-apple) both;
+      will-change: transform, opacity, clip-path;
+    }
+    @keyframes editorialMaskReveal {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+        clip-path: inset(0 0 100% 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        clip-path: inset(0 0 0% 0);
+      }
+    }
+
+    /* 6. Museum Editorial Lightbox */
+    #museum-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(12, 10, 9, 0.88);
+      backdrop-filter: saturate(150%) blur(24px);
+      -webkit-backdrop-filter: saturate(150%) blur(24px);
+      animation: appleFadeIn 0.28s var(--ease-apple) both;
+    }
+    #museum-lightbox .lb-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #museum-lightbox .lb-img {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: 16px;
+      object-fit: contain;
+      box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.72);
+      transition: transform 0.38s var(--ease-spring), opacity 0.26s var(--ease-apple);
+      cursor: zoom-in;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    #museum-lightbox .lb-img.is-zoomed {
+      transform: scale(1.75);
+      cursor: zoom-out;
+    }
+    #museum-lightbox .lb-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(12px);
+      transition: background 0.24s ease, transform 0.24s var(--ease-spring);
+      z-index: 5;
+    }
+    #museum-lightbox .lb-nav-btn:hover {
+      background: rgba(251, 146, 60, 0.35);
+      transform: translateY(-50%) scale(1.06);
+    }
+    #museum-lightbox .lb-plaque {
+      width: 100%;
+      max-width: 780px;
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(28, 25, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f5f5f4;
+      backdrop-filter: blur(16px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #adaptive-ambient-aura .aura-orb,
+      .island-disc,
+      .island-wave span,
+      .editorial-mask-in {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* === High-DPI Photorealistic Experience Timeline Canvas === */
+    .exp-timeline-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+      display: block;
+    }
+    .exp-timeline-track.has-hi-canvas .exp-timeline-svg,
+    .exp-timeline-track.has-hi-canvas .tl-particles-layer {
+      opacity: 0;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -4622,24 +5026,36 @@
         }
 
         let particlesHtml = '';
-        const pCount = Math.min(80, Math.max(24, Math.round(trackW / 58)));
-        const starCols = ['#a5f3fc', '#6ee7b7', '#c4b5fd', '#ffffff', '#fde68a'];
+        const pCount = Math.min(110, Math.max(36, Math.round(trackW / 34)));
+        const milkyCols = ['#ffffff', '#f8fafc', '#e2e8f0', '#f1f5f9', '#fefce8'];
         for (let i = 0; i < pCount; i++) {
-          const xPx = trackW * (0.02 + (0.96 * i) / (pCount - 1));
+          const xPx = trackW * (0.015 + (0.97 * i) / Math.max(1, pCount - 1));
           const xPct = ((xPx / trackW) * 100).toFixed(2);
           const yBase = waveYAt(xPx);
-          const yTop = (yBase + ((i % 3) - 1) * 10).toFixed(1);
-          const bSize = (6 + (i % 4) * 3.2).toFixed(1);
-          const fDur = (2.2 + (i % 5) * 0.45).toFixed(2);
-          const fDelay = ((i * 0.37) % 3.2).toFixed(2);
-          particlesHtml += `<span class="tl-fizz-bubble" style="left:${xPct}%;top:${yTop}px;width:${bSize}px;height:${bSize}px;--f-dur:${fDur}s;--f-delay:-${fDelay}s"></span>`;
 
-          const sSize = (8 + (i % 4) * 3.5).toFixed(1);
-          const mDur = (2.8 + (i % 4) * 0.65).toFixed(2);
-          const mDelay = ((i * 0.43) % 3.6).toFixed(2);
-          const mDir = i % 2 === 0 ? -1 : 1;
-          const my = (mDir * (14 + (i % 3) * 8)).toFixed(0);
-          particlesHtml += `<span class="tl-star-mote" style="left:${xPct}%;top:${yTop}px;width:${sSize}px;height:${sSize}px;--mc:${starCols[i % starCols.length]};--m-dur:${mDur}s;--m-delay:-${mDelay}s;--my:${my}px"></span>`;
+          // Light mode: layered glossy orange-soda fizz bubbles
+          const yBubble = (yBase + (((i * 7) % 5) - 2) * 5.2).toFixed(1);
+          const bSize = (i % 3 === 0 ? (4.2 + (i % 4) * 1.4) : (7.2 + (i % 5) * 2.1)).toFixed(1);
+          const fDur = (2.1 + (i % 6) * 0.42).toFixed(2);
+          const fDelay = ((i * 0.31) % 3.6).toFixed(2);
+          const fx = ((i % 2 === 0 ? 1 : -1) * (2.5 + (i % 3) * 2.2)).toFixed(1);
+          particlesHtml += `<span class="tl-fizz-bubble" style="left:${xPct}%;top:${yBubble}px;width:${bSize}px;height:${bSize}px;--f-dur:${fDur}s;--f-delay:-${fDelay}s;--fx:${fx}px"></span>`;
+
+          // Dark mode: fine Milky Way white stardust + occasional 4-point starlight glints
+          const yDust = (yBase + (((i * 11) % 9) - 4) * 4.8).toFixed(1);
+          const dSize = (1.6 + (i % 4) * 0.85).toFixed(1);
+          const dDur = (2.8 + (i % 5) * 0.72).toFixed(2);
+          const dDelay = ((i * 0.29) % 4.1).toFixed(2);
+          particlesHtml += `<span class="tl-star-dust" style="left:${xPct}%;top:${yDust}px;width:${dSize}px;height:${dSize}px;--mc:${milkyCols[i % milkyCols.length]};--d-dur:${dDur}s;--d-delay:-${dDelay}s"></span>`;
+
+          if (i % 3 === 0) {
+            const yGlint = (yBase + (((i * 5) % 7) - 3) * 6.5).toFixed(1);
+            const sSize = (9 + (i % 4) * 3.8).toFixed(1);
+            const mDur = (3.0 + (i % 4) * 0.75).toFixed(2);
+            const mDelay = ((i * 0.47) % 3.8).toFixed(2);
+            const my = ((i % 2 === 0 ? -1 : 1) * (6 + (i % 3) * 4)).toFixed(0);
+            particlesHtml += `<span class="tl-star-mote" style="left:${xPct}%;top:${yGlint}px;width:${sSize}px;height:${sSize}px;--m-dur:${mDur}s;--m-delay:-${mDelay}s;--my:${my}px"></span>`;
+          }
         }
 
         const nodesHtml = exps.map((exp, idx) => {
@@ -4675,49 +5091,82 @@
 
         expContainer.innerHTML = `
           <div id="exp-timeline-viewport" class="exp-timeline-viewport">
-            <div id="exp-timeline-track" class="exp-timeline-track" style="width:${trackW}px">
+            <div id="exp-timeline-track" class="exp-timeline-track has-hi-canvas" style="width:${trackW}px">
+              <canvas id="exp-timeline-canvas" class="exp-timeline-canvas" aria-hidden="true"></canvas>
               <svg class="exp-timeline-svg" viewBox="0 0 ${trackW} 400" preserveAspectRatio="none">
                 <defs>
+                  <!-- Light mode: Translucent sparkling orange-soda liquid gradients -->
                   <linearGradient id="juiceGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#fed7aa" />
-                    <stop offset="28%" stop-color="#fb923c" />
-                    <stop offset="56%" stop-color="#fbbf24" />
-                    <stop offset="82%" stop-color="#f97316" />
-                    <stop offset="100%" stop-color="#fb7185" />
+                    <stop offset="0%" stop-color="#fdba74" stop-opacity="0.88" />
+                    <stop offset="22%" stop-color="#fb923c" stop-opacity="0.94" />
+                    <stop offset="50%" stop-color="#f97316" stop-opacity="0.92" />
+                    <stop offset="76%" stop-color="#fbbf24" stop-opacity="0.93" />
+                    <stop offset="100%" stop-color="#fb923c" stop-opacity="0.88" />
+                  </linearGradient>
+                  <linearGradient id="juiceCoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ffedd5" stop-opacity="0.72" />
+                    <stop offset="35%" stop-color="#fde68a" stop-opacity="0.82" />
+                    <stop offset="68%" stop-color="#fed7aa" stop-opacity="0.78" />
+                    <stop offset="100%" stop-color="#fff7ed" stop-opacity="0.72" />
                   </linearGradient>
                   <linearGradient id="juiceGloss" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35" />
-                    <stop offset="50%" stop-color="#fff7ed" stop-opacity="0.95" />
-                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.4" />
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+                    <stop offset="50%" stop-color="#ffffff" stop-opacity="0.96" />
+                    <stop offset="100%" stop-color="#fff7ed" stop-opacity="0.55" />
                   </linearGradient>
-                  <linearGradient id="galaxyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#34d399" stop-opacity="0.9" />
-                    <stop offset="32%" stop-color="#67e8f9" stop-opacity="1" />
-                    <stop offset="68%" stop-color="#a78bfa" stop-opacity="0.95" />
-                    <stop offset="100%" stop-color="#f472b6" stop-opacity="0.88" />
+                  <!-- Dark mode: Ethereal Milky Way pure white / silver stardust ribbon -->
+                  <linearGradient id="milkyVeilGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.16" />
+                    <stop offset="28%" stop-color="#ffffff" stop-opacity="0.34" />
+                    <stop offset="55%" stop-color="#f8fafc" stop-opacity="0.28" />
+                    <stop offset="82%" stop-color="#ffffff" stop-opacity="0.36" />
+                    <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.16" />
                   </linearGradient>
-                  <filter id="tlSoftGlow" x="-10%" y="-40%" width="120%" height="180%">
-                    <feGaussianBlur stdDeviation="5.5" result="blur" />
+                  <linearGradient id="milkyCoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.55" />
+                    <stop offset="25%" stop-color="#ffffff" stop-opacity="0.98" />
+                    <stop offset="52%" stop-color="#f1f5f9" stop-opacity="0.88" />
+                    <stop offset="78%" stop-color="#ffffff" stop-opacity="1" />
+                    <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0.55" />
+                  </linearGradient>
+                  <filter id="tlSoftGlow" x="-10%" y="-60%" width="120%" height="220%">
+                    <feGaussianBlur stdDeviation="6.5" result="blur" />
                     <feMerge>
                       <feMergeNode in="blur" />
                       <feMergeNode in="SourceGraphic" />
                     </feMerge>
                   </filter>
+                  <filter id="tlMilkyMist" x="-10%" y="-80%" width="120%" height="260%">
+                    <feGaussianBlur stdDeviation="11" />
+                  </filter>
+                  <filter id="tlStarSilk" x="-10%" y="-50%" width="120%" height="200%">
+                    <feGaussianBlur stdDeviation="3.2" result="silkBlur" />
+                    <feMerge>
+                      <feMergeNode in="silkBlur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
                 </defs>
+                <!-- Light mode: Sparkling Orange Soda Liquid Ribbon -->
                 <g class="tl-curve-light">
-                  <path d="${dPath}" fill="none" stroke="rgba(251, 146, 60, 0.16)" stroke-width="30" stroke-linecap="round" filter="url(#tlSoftGlow)" />
-                  <path d="${dPath}" fill="none" stroke="rgba(234, 88, 12, 0.18)" stroke-width="15" stroke-linecap="round" transform="translate(0, 3)" />
-                  <path d="${dPath}" fill="none" stroke="url(#juiceGrad)" stroke-width="12" stroke-linecap="round" opacity="0.94" />
-                  <path d="${dPath}" fill="none" stroke="url(#juiceGloss)" stroke-width="3.6" stroke-linecap="round" transform="translate(0, -2.8)" opacity="0.9" />
-                  <path d="${dPath}" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" transform="translate(0, -3.4)" opacity="0.92" />
-                  <path d="${dPath}" fill="none" stroke="rgba(255, 255, 255, 0.78)" stroke-width="1.8" stroke-linecap="round" class="tl-dash-flow" />
+                  <path d="${dPath}" fill="none" stroke="rgba(251, 146, 60, 0.22)" stroke-width="34" stroke-linecap="round" filter="url(#tlSoftGlow)" />
+                  <path d="${dPath}" fill="none" stroke="rgba(234, 88, 12, 0.18)" stroke-width="17" stroke-linecap="round" transform="translate(0, 3.5)" />
+                  <path d="${dPath}" fill="none" stroke="url(#juiceGrad)" stroke-width="15" stroke-linecap="round" />
+                  <path d="${dPath}" fill="none" stroke="url(#juiceCoreGrad)" stroke-width="7.5" stroke-linecap="round" transform="translate(0, -1)" opacity="0.72" />
+                  <path d="${dPath}" fill="none" stroke="rgba(255, 255, 255, 0.58)" stroke-width="4.2" stroke-linecap="round" transform="translate(0, -2.6)" class="tl-soda-shimmer-flow" />
+                  <path d="${dPath}" fill="none" stroke="url(#juiceGloss)" stroke-width="2.6" stroke-linecap="round" transform="translate(0, -4.1)" opacity="0.94" />
+                  <path d="${dPath}" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" transform="translate(0, -4.6)" opacity="0.95" />
+                  <path d="${dPath}" fill="none" stroke="rgba(255, 255, 255, 0.92)" stroke-width="2.6" stroke-linecap="round" transform="translate(0, 1.2)" class="tl-soda-bubbles-flow" />
                 </g>
+                <!-- Dark mode: Milky Way White Stardust Starband -->
                 <g class="tl-curve-dark">
-                  <path d="${dPath}" fill="none" stroke="url(#galaxyGrad)" stroke-width="28" stroke-linecap="round" opacity="0.14" filter="url(#tlSoftGlow)" />
-                  <path d="${dPath}" fill="none" stroke="url(#galaxyGrad)" stroke-width="11" stroke-linecap="round" opacity="0.34" filter="url(#tlSoftGlow)" />
-                  <path d="${dPath}" fill="none" stroke="url(#galaxyGrad)" stroke-width="3.6" stroke-linecap="round" opacity="0.98" />
-                  <path d="${dPath}" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" opacity="0.95" />
-                  <path d="${dPath}" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1.2" stroke-linecap="round" class="tl-dash-flow" />
+                  <path d="${dPath}" fill="none" stroke="url(#milkyVeilGrad)" stroke-width="46" stroke-linecap="round" filter="url(#tlMilkyMist)" />
+                  <path d="${dPath}" fill="none" stroke="url(#milkyVeilGrad)" stroke-width="22" stroke-linecap="round" transform="translate(0, -3)" opacity="0.65" filter="url(#tlSoftGlow)" />
+                  <path d="${dPath}" fill="none" stroke="rgba(255, 255, 255, 0.32)" stroke-width="10" stroke-linecap="round" filter="url(#tlStarSilk)" />
+                  <path d="${dPath}" fill="none" stroke="url(#milkyCoreGrad)" stroke-width="3.2" stroke-linecap="round" filter="url(#tlStarSilk)" />
+                  <path d="${dPath}" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" opacity="0.96" />
+                  <path d="${dPath}" fill="none" stroke="rgba(255, 255, 255, 0.95)" stroke-width="2.2" stroke-linecap="round" transform="translate(0, -5)" class="tl-milky-dust-a" />
+                  <path d="${dPath}" fill="none" stroke="rgba(226, 232, 240, 0.85)" stroke-width="1.7" stroke-linecap="round" transform="translate(0, 5.5)" class="tl-milky-dust-b" />
                 </g>
               </svg>
               <div class="tl-particles-layer" aria-hidden="true">${particlesHtml}</div>
@@ -4728,6 +5177,9 @@
 
         const vp = document.getElementById('exp-timeline-viewport');
         const track = document.getElementById('exp-timeline-track');
+        if (track && typeof window.mountExpTimelineCanvas === 'function') {
+          window.mountExpTimelineCanvas(track, trackW, waveYAt);
+        }
         if (vp && track) {
           let isDown = false, startX = 0, scrollL = 0, didDrag = false;
           let dragAnchorIdx = -1;
@@ -6463,6 +6915,10 @@
         if (!item) return;
         if (isEditMode) {
           openImageModal(item);
+          return;
+        }
+        if (typeof window.openMuseumLightbox === 'function') {
+          window.openMuseumLightbox(item.id);
           return;
         }
         openModal(item.title, `
@@ -10259,6 +10715,871 @@
           openFeedbackModal();
         });
       }
+    })();
+
+    // === 5-in-1 Apple / Editorial Upgrade Suite JS ===
+    (function initProExperienceSuite() {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      // 1. Mount Adaptive Ambient Aura
+      if (!document.getElementById('adaptive-ambient-aura')) {
+        const aura = document.createElement('div');
+        aura.id = 'adaptive-ambient-aura';
+        aura.className = 'no-print';
+        aura.setAttribute('aria-hidden', 'true');
+        aura.innerHTML = '<div class="aura-orb aura-orb-1"></div><div class="aura-orb aura-orb-2"></div>';
+        document.body.insertBefore(aura, document.body.firstChild);
+      }
+
+      // 2. Desktop iOS Sliding Pill Nav
+      const desktopNav = document.querySelector('header nav');
+      let navPill = null;
+      if (desktopNav && !document.getElementById('desktop-nav-pill')) {
+        navPill = document.createElement('span');
+        navPill.id = 'desktop-nav-pill';
+        navPill.setAttribute('aria-hidden', 'true');
+        desktopNav.insertBefore(navPill, desktopNav.firstChild);
+      } else {
+        navPill = document.getElementById('desktop-nav-pill');
+      }
+
+      function syncDesktopNavPill(pageId) {
+        if (!desktopNav || !navPill) return;
+        const btns = desktopNav.querySelectorAll('.nav-page-btn');
+        let activeBtn = null;
+        btns.forEach(btn => {
+          const isCur = btn.getAttribute('data-page') === pageId;
+          btn.classList.toggle('is-pill-active', isCur);
+          if (isCur) activeBtn = btn;
+        });
+        if (!activeBtn || activeBtn.offsetWidth === 0) {
+          navPill.style.opacity = '0';
+          return;
+        }
+        const x = activeBtn.offsetLeft;
+        const w = activeBtn.offsetWidth;
+        navPill.style.width = `${w}px`;
+        navPill.style.transform = `translate3d(${x}px, -50%, 0)`;
+        navPill.style.opacity = '1';
+      }
+
+      window.addEventListener('resize', () => {
+        if (typeof activePage === 'string') syncDesktopNavPill(activePage);
+      });
+
+      // 3. iPhone Dynamic Island (Live BGM Sync)
+      let island = document.getElementById('ios-dynamic-island');
+      if (!island) {
+        island = document.createElement('div');
+        island.id = 'ios-dynamic-island';
+        island.className = 'no-print';
+        island.innerHTML = `
+          <span class="island-disc" aria-hidden="true"></span>
+          <span class="island-wave" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          <button type="button" id="island-open-bgm" class="text-xs font-medium text-stone-100 truncate max-w-[140px] sm:max-w-[180px] text-left hover:text-orange-300 transition-colors">正在播放</button>
+          <button type="button" id="island-toggle-btn" title="暂停背景音乐" aria-label="暂停背景音乐" class="w-6 h-6 rounded-full bg-white/12 hover:bg-orange-500/80 text-white flex items-center justify-center transition-colors shrink-0">
+            <svg viewBox="0 0 24 24" class="w-3 h-3 fill-current"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+          </button>
+        `;
+        document.body.appendChild(island);
+
+        document.getElementById('island-toggle-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const btn = document.getElementById('bgm-toggle-play-btn');
+          if (btn) btn.click();
+        });
+        document.getElementById('island-open-bgm').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const panel = document.getElementById('bgm-panel');
+          if (panel) panel.classList.toggle('hidden');
+        });
+      }
+
+      function syncDynamicIsland() {
+        const eq = document.getElementById('bgm-eq-bars');
+        const label = document.getElementById('bgm-current-label');
+        const isBgmPlaying = eq && !eq.classList.contains('hidden');
+        const titleEl = document.getElementById('island-open-bgm');
+        if (titleEl && label) {
+          titleEl.textContent = (label.textContent || '正在播放').replace(/（已暂停）$/, '');
+        }
+        island.classList.toggle('is-visible', Boolean(isBgmPlaying));
+      }
+
+      // Hook into window.refreshBgmWidget & observe BGM indicator changes
+      const eqTarget = document.getElementById('bgm-eq-bars');
+      if (eqTarget) {
+        const bgmMo = new MutationObserver(syncDynamicIsland);
+        bgmMo.observe(eqTarget, { attributes: true, attributeFilter: ['class'] });
+      }
+      const labelTarget = document.getElementById('bgm-current-label');
+      if (labelTarget) {
+        const lblMo = new MutationObserver(syncDynamicIsland);
+        lblMo.observe(labelTarget, { childList: true, characterData: true, subtree: true });
+      }
+      syncDynamicIsland();
+
+      // 4. Hook switchPage for Aura Mood + Sliding Pill + Editorial Mask Reveal + Count-up
+      function animateNumericBadge(el) {
+        if (!el || reduced) return;
+        const txt = (el.textContent || '').trim();
+        const m = txt.match(/^(\d+)$/);
+        if (!m) return;
+        const targetVal = parseInt(m[1], 10);
+        if (targetVal <= 0 || targetVal > 9999) return;
+        const start = performance.now();
+        const dur = 520;
+        function step(now) {
+          const p = Math.min((now - start) / dur, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = String(Math.max(1, Math.round(targetVal * eased)));
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = String(targetVal);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function onPageSwitched(pageId) {
+        document.body.setAttribute('data-active-page', pageId || 'home');
+        requestAnimationFrame(() => syncDesktopNavPill(pageId));
+        const pageEl = document.getElementById('page-' + pageId);
+        if (pageEl && !reduced) {
+          const headings = pageEl.querySelectorAll('h1, h2');
+          headings.forEach((h, idx) => {
+            if (idx > 2) return;
+            h.classList.remove('editorial-mask-in');
+            void h.offsetWidth;
+            h.classList.add('editorial-mask-in');
+          });
+          if (pageId === 'home') {
+            ['#count-videos', '#count-gallery', '#count-exp'].forEach(sel => {
+              const el = document.querySelector(sel);
+              if (el) animateNumericBadge(el);
+            });
+          }
+        }
+      }
+
+      if (typeof window.switchPage === 'function' && !window.__proSwitchWrapped) {
+        window.__proSwitchWrapped = true;
+        const origSwitch = window.switchPage;
+        window.switchPage = function (pageId) {
+          const res = origSwitch.apply(this, arguments);
+          onPageSwitched(typeof activePage === 'string' ? activePage : pageId);
+          return res;
+        };
+      }
+      onPageSwitched(typeof activePage === 'string' ? activePage : 'home');
+
+      // 5. Video Bubble Live Hover Reel (Desktop Mouse Only)
+      if (canHover && !reduced) {
+        let activeHoverBubble = null;
+
+        function stopHoverReel(bubble) {
+          if (!bubble) return;
+          bubble.classList.remove('is-hover-playing');
+          const hoverVid = bubble.querySelector('video.video-hover-layer');
+          if (hoverVid) {
+            try { hoverVid.pause(); } catch (e) {}
+          } else {
+            const inlineVid = bubble.querySelector('video');
+            if (inlineVid) {
+              try {
+                inlineVid.pause();
+                inlineVid.currentTime = 0.1;
+              } catch (e) {}
+            }
+          }
+        }
+
+        document.addEventListener('pointerover', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const bubble = e.target && e.target.closest ? e.target.closest('.video-float-bubble') : null;
+          if (!bubble || bubble === activeHoverBubble) return;
+          if (activeHoverBubble) stopHoverReel(activeHoverBubble);
+          activeHoverBubble = bubble;
+
+          const vidId = bubble.getAttribute('data-video-card-id');
+          const vidObj = (appData && Array.isArray(appData.videos)) ? appData.videos.find(v => v.id === vidId) : null;
+          if (!vidObj || !vidObj.videoUrl) return;
+
+          if (!bubble.querySelector('.video-live-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'video-live-badge';
+            badge.innerHTML = '<span class="video-live-dot"></span><span>预览中</span>';
+            bubble.appendChild(badge);
+          }
+
+          let targetVid = bubble.querySelector('video');
+          if (!targetVid) {
+            targetVid = document.createElement('video');
+            targetVid.className = 'video-hover-layer';
+            targetVid.src = vidObj.videoUrl;
+            targetVid.muted = true;
+            targetVid.loop = true;
+            targetVid.playsInline = true;
+            targetVid.preload = 'metadata';
+            bubble.appendChild(targetVid);
+          } else {
+            targetVid.muted = true;
+            targetVid.loop = true;
+          }
+
+          const playPromise = targetVid.play();
+          bubble.classList.add('is-hover-playing');
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              bubble.classList.remove('is-hover-playing');
+            });
+          }
+        });
+
+        document.addEventListener('pointerout', (e) => {
+          if (!activeHoverBubble) return;
+          const related = e.relatedTarget;
+          if (related && activeHoverBubble.contains(related)) return;
+          stopHoverReel(activeHoverBubble);
+          activeHoverBubble = null;
+        });
+
+        document.addEventListener('click', () => {
+          if (activeHoverBubble) {
+            stopHoverReel(activeHoverBubble);
+            activeHoverBubble = null;
+          }
+        });
+      }
+
+      // 6. Museum Editorial Lightbox for Gallery Images
+      window.openMuseumLightbox = function openMuseumLightbox(startId) {
+        const list = (appData && Array.isArray(appData.gallery)) ? appData.gallery : [];
+        if (!list.length) return;
+        let curIdx = Math.max(0, list.findIndex(x => x.id === startId));
+
+        const existing = document.getElementById('museum-lightbox');
+        if (existing) existing.remove();
+
+        const lb = document.createElement('div');
+        lb.id = 'museum-lightbox';
+        lb.className = 'no-print';
+        lb.setAttribute('role', 'dialog');
+        lb.setAttribute('aria-modal', 'true');
+        lb.innerHTML = `
+          <div class="w-full max-w-[1040px] flex items-center justify-between text-stone-300 text-xs mb-3">
+            <span id="lb-counter" class="font-mono tracking-wider px-2.5 py-1 rounded-full bg-white/10 border border-white/10">01 / 01</span>
+            <div class="flex items-center gap-2">
+              <span class="hidden sm:inline text-stone-400">点击图片放大 · 方向键切换</span>
+              <button type="button" id="lb-close-btn" aria-label="关闭预览" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="lb-stage" id="lb-stage">
+            <button type="button" id="lb-prev-btn" class="lb-nav-btn left-2 sm:left-4" aria-label="上一张">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div id="lb-media-wrap" class="flex items-center justify-center w-full h-full px-12 sm:px-16"></div>
+            <button type="button" id="lb-next-btn" class="lb-nav-btn right-2 sm:right-4" aria-label="下一张">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="lb-plaque">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h3 id="lb-title" class="text-sm sm:text-base font-semibold text-white"></h3>
+              <span id="lb-cat" class="px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/35 text-orange-200 text-[11px] font-medium"></span>
+            </div>
+            <p id="lb-desc" class="text-xs sm:text-sm text-stone-300 leading-relaxed"></p>
+          </div>
+        `;
+        document.body.appendChild(lb);
+
+        const mediaWrap = document.getElementById('lb-media-wrap');
+        const counterEl = document.getElementById('lb-counter');
+        const titleEl = document.getElementById('lb-title');
+        const catEl = document.getElementById('lb-cat');
+        const descEl = document.getElementById('lb-desc');
+        const prevBtn = document.getElementById('lb-prev-btn');
+        const nextBtn = document.getElementById('lb-next-btn');
+
+        function renderSlide() {
+          const item = list[curIdx];
+          if (!item) return;
+          const pad = (n) => String(n).padStart(2, '0');
+          counterEl.textContent = `${pad(curIdx + 1)} / ${pad(list.length)}`;
+          titleEl.textContent = trData(item.title || '未命名作品');
+          catEl.textContent = trData(item.category || '作品展示');
+          descEl.textContent = trData(item.description || '');
+          descEl.classList.toggle('hidden', !descEl.textContent.trim());
+
+          prevBtn.classList.toggle('hidden', list.length <= 1);
+          nextBtn.classList.toggle('hidden', list.length <= 1);
+
+          if (item.imageUrl) {
+            mediaWrap.innerHTML = `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(trData(item.title || ''))}" class="lb-img" />`;
+            const imgEl = mediaWrap.querySelector('.lb-img');
+            imgEl.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              imgEl.classList.toggle('is-zoomed');
+            });
+          } else {
+            mediaWrap.innerHTML = `<div class="p-10 rounded-2xl bg-white/5 border border-white/10 text-center text-stone-300 text-sm">当前为占位卡片，开启编辑模式可上传真实作品图片。</div>`;
+          }
+        }
+
+        function step(delta) {
+          curIdx = (curIdx + delta + list.length) % list.length;
+          renderSlide();
+        }
+
+        function closeLb() {
+          document.removeEventListener('keydown', onKey);
+          lb.remove();
+        }
+
+        function onKey(ev) {
+          if (ev.key === 'Escape') closeLb();
+          else if (ev.key === 'ArrowLeft' && list.length > 1) step(-1);
+          else if (ev.key === 'ArrowRight' && list.length > 1) step(1);
+        }
+
+        document.addEventListener('keydown', onKey);
+        document.getElementById('lb-close-btn').addEventListener('click', closeLb);
+        prevBtn.addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+        nextBtn.addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+        lb.addEventListener('click', (e) => {
+          if (e.target === lb || e.target.id === 'lb-stage' || e.target.id === 'lb-media-wrap') closeLb();
+        });
+
+        // Mobile touch swipe support
+        let touchStartX = 0;
+        let touchStartY = 0;
+        lb.addEventListener('touchstart', (e) => {
+          if (!e.touches || !e.touches[0]) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        lb.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || !e.changedTouches[0] || list.length <= 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            step(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+
+        renderSlide();
+      };
+    })();
+
+    // === Photorealistic Hi-DPI Experience Curve Engine (Sparkling Orange Soda & Milky Way Starband) ===
+    (function initPhotorealisticTimelineEngine() {
+      let rafId = 0;
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function gaussRand(rng) {
+        let u = 0, v = 0;
+        while (u === 0) u = rng();
+        while (v === 0) v = rng();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      window.mountExpTimelineCanvas = function mountExpTimelineCanvas(trackEl, trackW, waveYAt) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        const canvas = trackEl ? trackEl.querySelector('#exp-timeline-canvas') : null;
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const H = 400;
+        const rawDpr = Math.min(window.devicePixelRatio || 1, 2);
+        // Keep backing buffer within safe GPU texture limits on mobile
+        const maxTexW = 4096;
+        const dpr = Math.min(rawDpr, maxTexW / Math.max(1, trackW));
+        canvas.width = Math.max(1, Math.round(trackW * dpr));
+        canvas.height = Math.round(H * dpr);
+
+        const rng = mulberry32(20261218);
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Precompute smooth spine samples
+        const sampleStep = 6;
+        const sampleCount = Math.ceil(trackW / sampleStep) + 1;
+        const spineX = new Float32Array(sampleCount);
+        const spineY = new Float32Array(sampleCount);
+        for (let i = 0; i < sampleCount; i++) {
+          const x = Math.min(trackW, i * sampleStep);
+          spineX[i] = x;
+          spineY[i] = waveYAt(x);
+        }
+
+        // --- Light Mode Data: Citrus Pulp + Micro Carbonation + Rising Glass Bubbles ---
+        const pulpCount = Math.min(140, Math.max(55, Math.round(trackW / 18)));
+        const pulps = [];
+        for (let i = 0; i < pulpCount; i++) {
+          pulps.push({
+            x: rng() * trackW,
+            yOff: (rng() - 0.5) * 14,
+            rx: 1.6 + rng() * 3.8,
+            ry: 0.7 + rng() * 1.4,
+            rot: (rng() - 0.5) * 0.7,
+            speed: 8 + rng() * 16,
+            alpha: 0.16 + rng() * 0.28
+          });
+        }
+
+        const microCount = Math.min(180, Math.max(70, Math.round(trackW / 14)));
+        const microFizz = [];
+        for (let i = 0; i < microCount; i++) {
+          microFizz.push({
+            x: rng() * trackW,
+            yOff: (rng() - 0.5) * 15,
+            r: 0.9 + rng() * 1.7,
+            speedX: 10 + rng() * 20,
+            phase: rng() * Math.PI * 2
+          });
+        }
+
+        const bubbleCount = Math.min(130, Math.max(48, Math.round(trackW / 20)));
+        const bubbles = [];
+        for (let i = 0; i < bubbleCount; i++) {
+          const big = rng() > 0.72;
+          bubbles.push({
+            x: 16 + rng() * (trackW - 32),
+            life: rng(),
+            speed: 0.16 + rng() * 0.28,
+            maxRise: big ? (38 + rng() * 44) : (18 + rng() * 32),
+            r: big ? (4.6 + rng() * 5.2) : (1.8 + rng() * 2.9),
+            wobbleAmp: 2.2 + rng() * 4.5,
+            wobbleFreq: 2.0 + rng() * 3.2,
+            phase: rng() * Math.PI * 2,
+            yStartOff: (rng() - 0.3) * 10
+          });
+        }
+
+        // --- Dark Mode Data: Volumetric Nebula Clouds + Dust Rift + 500+ Multi-depth Stars ---
+        const nebulaCount = Math.min(150, Math.max(60, Math.round(trackW / 18)));
+        const nebulae = [];
+        for (let i = 0; i < nebulaCount; i++) {
+          const x = (i / Math.max(1, nebulaCount - 1)) * trackW + (rng() - 0.5) * 28;
+          const isOuter = rng() > 0.48;
+          nebulae.push({
+            x,
+            yOff: gaussRand(rng) * (isOuter ? 16 : 7.5),
+            rad: isOuter ? (26 + rng() * 36) : (12 + rng() * 18),
+            alpha: isOuter ? (0.028 + rng() * 0.042) : (0.055 + rng() * 0.075),
+            phase: rng() * Math.PI * 2,
+            speed: 0.35 + rng() * 0.5
+          });
+        }
+
+        const dustRiftCount = Math.min(65, Math.max(26, Math.round(trackW / 42)));
+        const dustRifts = [];
+        for (let i = 0; i < dustRiftCount; i++) {
+          const x = (i / Math.max(1, dustRiftCount - 1)) * trackW + (rng() - 0.5) * 20;
+          dustRifts.push({
+            x,
+            yOff: (rng() - 0.5) * 9,
+            rad: 9 + rng() * 14,
+            alpha: 0.14 + rng() * 0.16
+          });
+        }
+
+        const starCount = Math.min(540, Math.max(240, Math.round(trackW / 4.2)));
+        const stars = [];
+        const starTints = [
+          [255, 255, 255],
+          [248, 250, 252],
+          [241, 245, 249],
+          [226, 232, 240],
+          [254, 252, 232]
+        ];
+        for (let i = 0; i < starCount; i++) {
+          const x = rng() * trackW;
+          const tierRoll = rng();
+          const tier = tierRoll > 0.945 ? 2 : (tierRoll > 0.78 ? 1 : 0); // 2=hero 4-point star, 1=bright star, 0=stardust
+          const spread = tier === 0 ? 25 : (tier === 1 ? 18 : 14);
+          const yOff = Math.max(-72, Math.min(72, gaussRand(rng) * spread));
+          const tint = starTints[Math.floor(rng() * starTints.length)];
+          stars.push({
+            x,
+            yBase: waveYAt(x) + yOff,
+            tier,
+            r: tier === 2 ? (1.6 + rng() * 1.1) : (tier === 1 ? (1.0 + rng() * 0.95) : (0.45 + rng() * 0.78)),
+            spikeLen: tier === 2 ? (8 + rng() * 10) : 0,
+            baseAlpha: tier === 2 ? (0.72 + rng() * 0.28) : (tier === 1 ? (0.48 + rng() * 0.42) : (0.20 + rng() * 0.55)),
+            twinkleSpeed: 0.9 + rng() * 2.4,
+            phase: rng() * Math.PI * 2,
+            tint
+          });
+        }
+
+        const meteors = [
+          { prog: 0.15, speed: 0.085, yOff: -5 },
+          { prog: 0.68, speed: 0.068, yOff: 6 }
+        ];
+
+        function drawOrangeSoda(t) {
+          ctx.save();
+          // 1. Soft warm caustic ambient glow underneath
+          ctx.beginPath();
+          for (let i = 0; i < sampleCount; i++) {
+            const x = spineX[i], y = spineY[i] + 4;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = 'rgba(251, 146, 60, 0.17)';
+          ctx.lineWidth = 38;
+          ctx.filter = 'blur(12px)';
+          ctx.stroke();
+          ctx.filter = 'none';
+
+          // 2. Organic undulating translucent orange juice body (filled polygon ribbon)
+          ctx.beginPath();
+          for (let i = 0; i < sampleCount; i++) {
+            const x = spineX[i];
+            const halfH = 9.5 + Math.sin(x * 0.015 - t * 1.35) * 1.7 + Math.cos(x * 0.037 + t * 0.9) * 0.85;
+            const y = spineY[i] - halfH;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          for (let i = sampleCount - 1; i >= 0; i--) {
+            const x = spineX[i];
+            const halfH = 10.2 + Math.sin(x * 0.015 - t * 1.35 + 0.8) * 1.9 + Math.cos(x * 0.031 - t * 0.7) * 0.85;
+            const y = spineY[i] + halfH;
+            ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+
+          // Liquid drop shadow
+          ctx.save();
+          ctx.shadowColor = 'rgba(234, 88, 12, 0.24)';
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 5;
+          const bodyGrad = ctx.createLinearGradient(0, 140, 0, 260);
+          bodyGrad.addColorStop(0, 'rgba(254, 215, 170, 0.90)');
+          bodyGrad.addColorStop(0.28, 'rgba(251, 146, 60, 0.92)');
+          bodyGrad.addColorStop(0.62, 'rgba(249, 115, 22, 0.94)');
+          bodyGrad.addColorStop(1, 'rgba(234, 88, 12, 0.88)');
+          ctx.fillStyle = bodyGrad;
+          ctx.fill();
+          ctx.restore();
+
+          // Clip inside liquid ribbon for internal caustics, pulp & micro-carbonation
+          ctx.save();
+          ctx.clip();
+
+          // Warm sunlit golden inner core wave
+          ctx.beginPath();
+          for (let i = 0; i < sampleCount; i++) {
+            const x = spineX[i];
+            const y = spineY[i] - 1.5 + Math.sin(x * 0.025 - t * 2.1) * 2.2;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.48)';
+          ctx.lineWidth = 7.5;
+          ctx.stroke();
+
+          // Drifting translucent citrus pulp flecks
+          for (let i = 0; i < pulps.length; i++) {
+            const p = pulps[i];
+            const px = (p.x + t * p.speed) % trackW;
+            const py = waveYAt(px) + p.yOff;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(p.rot);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 247, 237, ${p.alpha.toFixed(2)})`;
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Teeming micro-carbonation pearls inside the soda
+          for (let i = 0; i < microFizz.length; i++) {
+            const mf = microFizz[i];
+            const mx = (mf.x + t * mf.speedX) % trackW;
+            const my = waveYAt(mx) + mf.yOff + Math.sin(t * 3 + mf.phase) * 1.4;
+            const a = 0.45 + 0.45 * Math.sin(t * 2.6 + mf.phase);
+            ctx.beginPath();
+            ctx.arc(mx, my, mf.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(2)})`;
+            ctx.fill();
+          }
+
+          // Bottom internal light bounce (refraction edge)
+          ctx.beginPath();
+          for (let i = 0; i < sampleCount; i++) {
+            const x = spineX[i];
+            const y = spineY[i] + 6.8 + Math.sin(x * 0.015 - t * 1.35 + 0.8) * 1.2;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = 'rgba(254, 215, 170, 0.52)';
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          ctx.restore(); // end liquid clip
+
+          // 3. Wet glossy specular meniscus along upper rim
+          ctx.beginPath();
+          for (let i = 0; i < sampleCount; i++) {
+            const x = spineX[i];
+            const y = spineY[i] - 5.6 - Math.sin(x * 0.015 - t * 1.35) * 1.1;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+
+          ctx.beginPath();
+          for (let i = 0; i < sampleCount; i++) {
+            const x = spineX[i];
+            const y = spineY[i] - 6.3 - Math.sin(x * 0.015 - t * 1.35) * 1.1;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          // 4. Photorealistic rising glass soda bubbles
+          for (let i = 0; i < bubbles.length; i++) {
+            const b = bubbles[i];
+            const prog = (b.life + t * b.speed) % 1;
+            const easeOut = 1 - Math.pow(1 - prog, 2.2);
+            const bx = b.x + Math.sin(prog * Math.PI * b.wobbleFreq + b.phase) * b.wobbleAmp;
+            const by = waveYAt(b.x) + b.yStartOff - easeOut * b.maxRise;
+            const scale = prog < 0.14 ? (0.35 + (prog / 0.14) * 0.65) : (prog > 0.86 ? Math.max(0.15, (1 - prog) / 0.14) : 1 + prog * 0.18);
+            const r = b.r * scale;
+            const alpha = prog < 0.12 ? (prog / 0.12) : (prog > 0.80 ? Math.max(0, (1 - prog) / 0.20) : 0.95);
+            if (r < 0.6 || alpha <= 0.02) continue;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            // Bubble glass sphere shading
+            const g = ctx.createRadialGradient(bx - r * 0.32, by - r * 0.34, r * 0.08, bx, by, r);
+            g.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            g.addColorStop(0.28, 'rgba(255, 247, 237, 0.56)');
+            g.addColorStop(0.72, 'rgba(251, 146, 60, 0.22)');
+            g.addColorStop(1, 'rgba(234, 88, 12, 0.52)');
+            ctx.beginPath();
+            ctx.arc(bx, by, r, 0, Math.PI * 2);
+            ctx.fillStyle = g;
+            ctx.fill();
+
+            // Fine white glass perimeter
+            ctx.lineWidth = 0.8;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.stroke();
+
+            // Crisp top-left specular crescent highlight
+            if (r >= 2.6) {
+              ctx.beginPath();
+              ctx.ellipse(bx - r * 0.32, by - r * 0.34, r * 0.26, r * 0.14, -Math.PI / 4, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        function drawMilkyWay(t) {
+          ctx.save();
+
+          // 1. Volumetric silver-white cosmic nebula puffs
+          ctx.globalCompositeOperation = 'screen';
+          for (let i = 0; i < nebulae.length; i++) {
+            const n = nebulae[i];
+            const driftY = Math.sin(t * n.speed + n.phase) * 2.2;
+            const nx = n.x;
+            const ny = waveYAt(nx) + n.yOff + driftY;
+            const pulse = 0.88 + 0.14 * Math.sin(t * n.speed * 0.8 + n.phase);
+            const g = ctx.createRadialGradient(nx, ny, 0, nx, ny, n.rad);
+            g.addColorStop(0, `rgba(255, 255, 255, ${(n.alpha * pulse).toFixed(3)})`);
+            g.addColorStop(0.45, `rgba(226, 232, 240, ${(n.alpha * 0.45 * pulse).toFixed(3)})`);
+            g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(nx, ny, n.rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 2. Subtle dark cosmic dust rift weaving inside the Milky Way core (adds real 3D astrophotography depth)
+          ctx.globalCompositeOperation = 'source-over';
+          for (let i = 0; i < dustRifts.length; i++) {
+            const d = dustRifts[i];
+            const dy = waveYAt(d.x) + d.yOff;
+            const g = ctx.createRadialGradient(d.x, dy, 0, d.x, dy, d.rad);
+            g.addColorStop(0, `rgba(10, 12, 18, ${d.alpha.toFixed(3)})`);
+            g.addColorStop(1, 'rgba(10, 12, 18, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(d.x, dy, d.rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 3. Soft gossamer white starlight spine filament
+          ctx.globalCompositeOperation = 'screen';
+          ctx.beginPath();
+          for (let i = 0; i < sampleCount; i++) {
+            const x = spineX[i], y = spineY[i];
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+          ctx.lineWidth = 7;
+          ctx.filter = 'blur(4px)';
+          ctx.stroke();
+          ctx.filter = 'none';
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+
+          // 4. 500+ multi-depth pure white & silver stars + optical 4-point diffraction spikes
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            const tw = 0.55 + 0.45 * Math.sin(t * s.twinkleSpeed + s.phase);
+            const alpha = Math.min(1, s.baseAlpha * tw);
+            if (alpha <= 0.04) continue;
+            const [rC, gC, bC] = s.tint;
+
+            if (s.tier === 0) {
+              ctx.fillStyle = `rgba(${rC},${gC},${bC},${alpha.toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(s.x, s.yBase, s.r, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (s.tier === 1) {
+              const halo = ctx.createRadialGradient(s.x, s.yBase, 0, s.x, s.yBase, s.r * 3.6);
+              halo.addColorStop(0, `rgba(255,255,255,${alpha.toFixed(2)})`);
+              halo.addColorStop(0.35, `rgba(${rC},${gC},${bC},${(alpha * 0.42).toFixed(2)})`);
+              halo.addColorStop(1, 'rgba(255,255,255,0)');
+              ctx.fillStyle = halo;
+              ctx.beginPath();
+              ctx.arc(s.x, s.yBase, s.r * 3.6, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Hero star with fine telescope 4-point diffraction spikes
+              const len = s.spikeLen * (0.82 + 0.25 * tw);
+              const coreHalo = ctx.createRadialGradient(s.x, s.yBase, 0, s.x, s.yBase, len * 0.65);
+              coreHalo.addColorStop(0, `rgba(255,255,255,${alpha.toFixed(2)})`);
+              coreHalo.addColorStop(0.32, `rgba(241,245,249,${(alpha * 0.35).toFixed(2)})`);
+              coreHalo.addColorStop(1, 'rgba(255,255,255,0)');
+              ctx.fillStyle = coreHalo;
+              ctx.beginPath();
+              ctx.arc(s.x, s.yBase, len * 0.65, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Horizontal spike
+              const hg = ctx.createLinearGradient(s.x - len, s.yBase, s.x + len, s.yBase);
+              hg.addColorStop(0, 'rgba(255,255,255,0)');
+              hg.addColorStop(0.5, `rgba(255,255,255,${(alpha * 0.92).toFixed(2)})`);
+              hg.addColorStop(1, 'rgba(255,255,255,0)');
+              ctx.strokeStyle = hg;
+              ctx.lineWidth = 1.0;
+              ctx.beginPath();
+              ctx.moveTo(s.x - len, s.yBase);
+              ctx.lineTo(s.x + len, s.yBase);
+              ctx.stroke();
+
+              // Vertical spike
+              const vg = ctx.createLinearGradient(s.x, s.yBase - len, s.x, s.yBase + len);
+              vg.addColorStop(0, 'rgba(255,255,255,0)');
+              vg.addColorStop(0.5, `rgba(255,255,255,${(alpha * 0.92).toFixed(2)})`);
+              vg.addColorStop(1, 'rgba(255,255,255,0)');
+              ctx.strokeStyle = vg;
+              ctx.beginPath();
+              ctx.moveTo(s.x, s.yBase - len);
+              ctx.lineTo(s.x, s.yBase + len);
+              ctx.stroke();
+
+              // Crisp pure white core
+              ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(s.x, s.yBase, s.r * 0.72, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // 5. Subtle shooting micro-glint gliding along the Milky Way river
+          for (let i = 0; i < meteors.length; i++) {
+            const m = meteors[i];
+            const p = (m.prog + t * m.speed) % 1;
+            const headX = p * trackW;
+            const tailLen = 78;
+            ctx.beginPath();
+            for (let k = 0; k <= 12; k++) {
+              const x = headX - (tailLen * k) / 12;
+              if (x < 0) break;
+              const y = waveYAt(x) + m.yOff;
+              if (k === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            const mg = ctx.createLinearGradient(headX, waveYAt(headX), Math.max(0, headX - tailLen), waveYAt(Math.max(0, headX - tailLen)));
+            mg.addColorStop(0, 'rgba(255,255,255,0.92)');
+            mg.addColorStop(0.35, 'rgba(226,232,240,0.35)');
+            mg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.strokeStyle = mg;
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.98)';
+            ctx.beginPath();
+            ctx.arc(headX, waveYAt(headX) + m.yOff, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        function renderFrame(now) {
+          if (!document.body.contains(canvas)) {
+            rafId = 0;
+            return;
+          }
+          const resumePage = document.getElementById('page-resume');
+          const isVisible = !document.hidden && resumePage && !resumePage.classList.contains('hidden');
+          if (isVisible) {
+            const t = reduced ? 0 : (now * 0.001);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, trackW, H);
+            const isDark = document.documentElement.classList.contains('dark-theme');
+            if (isDark) drawMilkyWay(t);
+            else drawOrangeSoda(t);
+          }
+          if (!reduced) {
+            rafId = requestAnimationFrame(renderFrame);
+          }
+        }
+
+        // Draw immediately once so there's zero blank frame
+        renderFrame(performance.now());
+        if (reduced) {
+          // Re-render once on theme toggle even when reduced-motion is enabled
+          const themeMo = new MutationObserver(() => renderFrame(0));
+          themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        }
+      };
     })();
   </script>
 </body>
