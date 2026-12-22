@@ -236,77 +236,7 @@
       "description": "5月21日，沈阳师范大学第十六届读书文化节主题讲座《AI时代我们还需要阅读吗？》在图书馆五楼报告厅举行，特邀鲁迅文学奖得主、辽宁省作协副主席鲍尔吉·原野担任主讲嘉宾。"
     }
   ],
-  "videos": [
-    {
-      "id": "vid-1797511212685",
-      "_paletteIdx": 1,
-      "title": "《研考宣传》mv",
-      "duration": "",
-      "role": "脚本写作，ai制作人，剪辑",
-      "videoUrl": "https://w1cheng-1562646115.cos.ap-beijing.myqcloud.com/%E3%80%8A%E7%A0%94%E8%80%83%E5%AE%A3%E4%BC%A0%E3%80%8Bmv_raw.mp4",
-      "externalUrl": "",
-      "description": ""
-    },
-    {
-      "id": "vid-1797510369795",
-      "_paletteIdx": 4,
-      "title": "《鸿门宴》mv",
-      "duration": "01:36",
-      "role": "ai制作人",
-      "videoUrl": "https://w1cheng-1562646115.cos.ap-beijing.myqcloud.com/%E3%80%8A%E9%B8%BF%E9%97%A8%E5%AE%B4%E3%80%8Bmv_raw.mp4",
-      "externalUrl": "",
-      "description": ""
-    },
-    {
-      "id": "vid-1797510331205",
-      "_paletteIdx": 3,
-      "title": "《看见理论》系列视频",
-      "duration": "00:40",
-      "role": "ai制作人，内容撰写",
-      "videoUrl": "https://w1cheng-1562646115.cos.ap-beijing.myqcloud.com/%E3%80%8A%E7%9C%8B%E8%A7%81%E7%90%86%E8%AE%BA%E3%80%8B%E7%B3%BB%E5%88%97%E4%BC%A0%E6%92%AD%E5%AD%A6_raw.mp4",
-      "externalUrl": "",
-      "description": ""
-    },
-    {
-      "id": "vid-1797510277910",
-      "_paletteIdx": 1,
-      "title": "《最佳歌手》mv",
-      "duration": "04:26",
-      "role": "ai制作人，代码审核",
-      "videoUrl": "https://w1cheng-1562646115.cos.ap-beijing.myqcloud.com/%E3%80%8A%E6%9C%80%E4%BD%B3%E6%AD%8C%E6%89%8B%E3%80%8B%E4%BB%A3%E7%A0%81%E5%83%8F%E7%B4%A0mv_raw.mp4",
-      "externalUrl": "",
-      "description": ""
-    },
-    {
-      "id": "vid-1797510232502",
-      "_paletteIdx": 5,
-      "title": "《我不难过》mv",
-      "duration": "00:59",
-      "role": "ai制作人",
-      "videoUrl": "https://w1cheng-1562646115.cos.ap-beijing.myqcloud.com/%E3%80%8A%E6%88%91%E4%B8%8D%E9%9A%BE%E8%BF%87%E3%80%8Bmv_raw.mp4",
-      "externalUrl": "",
-      "description": ""
-    },
-    {
-      "id": "vid-1797510065513",
-      "_paletteIdx": 2,
-      "title": "《乌梅子酱》mv",
-      "duration": "2:02",
-      "role": "ai制作人",
-      "videoUrl": "https://w1cheng-1562646115.cos.ap-beijing.myqcloud.com/%E3%80%8A%E4%B9%8C%E6%A2%85%E5%AD%90%E9%85%B1%E3%80%8Bmv_raw.mp4",
-      "externalUrl": "",
-      "description": ""
-    },
-    {
-      "id": "vid-1797410801883",
-      "title": "《主动》ai MV",
-      "duration": "2:45",
-      "role": "制作人",
-      "videoUrl": "https://w1cheng-1562646115.cos.ap-beijing.myqcloud.com/%E3%80%8A%E4%B8%BB%E5%8A%A8%E3%80%8Bmv_raw.mp4",
-      "externalUrl": "",
-      "description": ""
-    }
-  ],
+  "videos": [],
   "resumePdf": {
     "name": "王一丞_个人简历.pdf",
     "dataUrl": "./files/resumepdf-dataurl-cb0e6943.pdf",
