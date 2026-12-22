@@ -7029,6 +7029,7 @@
     async function embedLocalAssetsForStandalone(sourceData) {
       const cloned = JSON.parse(JSON.stringify(sourceData));
       const cache = new Map();
+      const tasks = [];
       let embeddedCount = 0;
       let skippedCount = 0;
 
@@ -7036,13 +7037,34 @@
         if (typeof val !== 'string') return false;
         const v = val.trim();
         if (!v || v.startsWith('data:') || v.startsWith('blob:') || /^https?:/i.test(v)) return false;
-        return /^(\.\/)?(images|files)\//i.test(v);
+        return /^(\.\/)?(images|files|audio)\//i.test(v);
       }
 
-      async function toDataUrl(relPath) {
+      function collectTasks(node) {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) {
+          node.forEach(item => collectTasks(item));
+          return;
+        }
+        Object.keys(node).forEach(k => {
+          const v = node[k];
+          if (typeof v === 'string' && isLocalAssetPath(v)) {
+            tasks.push({ obj: node, key: k, relPath: v.trim() });
+          } else if (v && typeof v === 'object') {
+            collectTasks(v);
+          }
+        });
+      }
+
+      async function toDataUrlWithTimeout(relPath, timeoutMs = 6000) {
         if (cache.has(relPath)) return cache.get(relPath);
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
         try {
-          const res = await fetch(relPath, { cache: 'no-store' });
+          const res = await fetch(relPath, {
+            cache: 'force-cache',
+            signal: controller ? controller.signal : undefined
+          });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const blob = await res.blob();
           const dataUrl = await new Promise((resolve, reject) => {
@@ -7058,31 +7080,24 @@
           skippedCount += 1;
           cache.set(relPath, null);
           return null;
-        }
-      }
-
-      async function walk(node) {
-        if (!node || typeof node !== 'object') return;
-        if (Array.isArray(node)) {
-          for (let i = 0; i < node.length; i++) {
-            await walk(node[i]);
-          }
-          return;
-        }
-        const keys = Object.keys(node);
-        for (const k of keys) {
-          const v = node[k];
-          if (typeof v === 'string' && isLocalAssetPath(v)) {
-            const inlined = await toDataUrl(v.trim());
-            if (inlined) node[k] = inlined;
-          } else if (v && typeof v === 'object') {
-            await walk(v);
-          }
+        } finally {
+          if (timer) clearTimeout(timer);
         }
       }
 
       if (location.protocol === 'http:' || location.protocol === 'https:') {
-        await walk(cloned);
+        collectTasks(cloned);
+        const uniquePaths = Array.from(new Set(tasks.map(t => t.relPath)));
+        let done = 0;
+        await Promise.all(uniquePaths.map(async (p) => {
+          await toDataUrlWithTimeout(p, 6000);
+          done += 1;
+          showToast(`正在打包图片与文件 (${done}/${uniquePaths.length})...`);
+        }));
+        tasks.forEach(t => {
+          const inlined = cache.get(t.relPath);
+          if (inlined) t.obj[t.key] = inlined;
+        });
       }
       return { data: cloned, embeddedCount, skippedCount };
     }
@@ -7102,24 +7117,32 @@
     }
 
     async function exportStandaloneHtml() {
-      showToast('正在打包图片与 PDF 到单个网页文件...');
-      const { data: embeddedData, embeddedCount, skippedCount } = await embedLocalAssetsForStandalone(appData);
-      const htmlOut = buildCleanStandaloneHtml(embeddedData);
-      const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = '王一丞_个人作品集.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      if (embeddedCount > 0 && skippedCount === 0) {
-        showToast(`已导出独立单文件网页（内嵌 ${embeddedCount} 项图片/文档）`);
-      } else if (skippedCount > 0) {
-        showToast(`已导出网页（内嵌 ${embeddedCount} 项，${skippedCount} 项未读取到）`);
-      } else {
-        showToast('已导出独立网页 王一丞_个人作品集.html');
+      const btn = document.getElementById('export-html-btn');
+      if (btn) btn.disabled = true;
+      try {
+        showToast('正在打包图片与文件，请稍候...');
+        const { data: embeddedData, embeddedCount, skippedCount } = await embedLocalAssetsForStandalone(appData);
+        const htmlOut = buildCleanStandaloneHtml(embeddedData);
+        const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '王一丞_个人作品集.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        if (embeddedCount > 0 && skippedCount === 0) {
+          showToast(`已导出独立单文件网页（内嵌 ${embeddedCount} 项图片/文档）`);
+        } else if (skippedCount > 0) {
+          showToast(`已导出网页（内嵌 ${embeddedCount} 项，${skippedCount} 项跳过）`);
+        } else {
+          showToast('已导出独立网页 王一丞_个人作品集.html');
+        }
+      } catch (err) {
+        showToast('导出失败：' + ((err && err.message) || '请刷新页面后重试'));
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
