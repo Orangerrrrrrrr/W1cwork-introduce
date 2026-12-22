@@ -7430,8 +7430,15 @@
           <label class="flex items-start gap-2.5 p-3 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer select-none">
             <input name="splitImages" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-orange-600 rounded" />
             <span class="text-xs text-stone-700 leading-relaxed">
-              <strong class="text-stone-900">自动分离图片到 images/、文档到 files/（推荐）</strong><br />
-              图片及 PDF / DOCX 等文件都会自动拆出，避免 <code class="px-1 py-0.5 bg-stone-200/70 rounded">data.json</code> 过大卡顿。未改动的文件会自动跳过，不会重复上传。
+              <strong class="text-stone-900">自动分离图片到 images/、文档到 files/、音频到 audio/（推荐）</strong><br />
+              按文件内容哈希去重命名，调整作品顺序也不会重复上传。
+            </span>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-orange-50/60 border border-orange-200/80 cursor-pointer select-none">
+            <input name="cleanupUnused" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-orange-600 rounded" />
+            <span class="text-xs text-stone-700 leading-relaxed">
+              <strong class="text-stone-900">自动清理仓库里不再使用的旧文件（防重复）</strong><br />
+              每次推送完 <code class="px-1 py-0.5 bg-white/80 rounded">data.json</code> 后，自动删除 <code class="px-1 py-0.5 bg-white/80 rounded">images/</code>、<code class="px-1 py-0.5 bg-white/80 rounded">files/</code>、<code class="px-1 py-0.5 bg-white/80 rounded">audio/</code> 中已无引用的重复/废弃文件。
             </span>
           </label>
           <div id="gh-status-box" class="hidden p-3 rounded-xl text-xs"></div>
@@ -7454,6 +7461,7 @@
         const filePath = (fd.get('dataPath') || 'data.json').trim().replace(/^\/+/, '');
         const token = (fd.get('token') || '').trim();
         const splitImages = fd.get('splitImages') === 'on';
+        const cleanupUnused = fd.get('cleanupUnused') === 'on';
 
         try {
           localStorage.setItem('job_portfolio_gh_config_v1', JSON.stringify({ owner, repo, branch, dataPath: filePath, token }));
@@ -7527,6 +7535,25 @@
               throw new Error(errBody.message || `推送失败 (${putRes.status}): ${repoPath}`);
             }
             return { skipped: false };
+          }
+
+          async function listRepoFolder(folderPath) {
+            const url = `${repoApiBase}${encodeRepoPath(folderPath)}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
+            const res = await fetch(url, { headers, cache: 'no-store' });
+            if (res.status === 404) return [];
+            if (!res.ok) return [];
+            const data = await res.json().catch(() => []);
+            return Array.isArray(data) ? data.filter(it => it && it.type === 'file') : [];
+          }
+
+          async function deleteFileFromGithub(repoPath, sha, message) {
+            const url = `${repoApiBase}${encodeRepoPath(repoPath)}`;
+            const res = await fetch(url, {
+              method: 'DELETE',
+              headers,
+              body: JSON.stringify({ message, sha, branch })
+            });
+            return res.ok;
           }
 
           function shortHashHex(str) {
@@ -7613,10 +7640,30 @@
           let uploadedImgCount = 0;
           let uploadedFileCount = 0;
           let skippedCount = 0;
+          let deletedCount = 0;
           let totalAssetRefs = 0;
+          const baseDir = filePath.includes('/') ? filePath.slice(0, filePath.lastIndexOf('/') + 1) : '';
+          const assetFolders = ['images', 'files', 'audio'];
+          const repoExistingFiles = [];
+          const existingHashToFile = new Map();
+
+          if (splitImages || cleanupUnused) {
+            statusBox.textContent = '正在扫描仓库已有文件以自动去重...';
+            for (const fld of assetFolders) {
+              const items = await listRepoFolder(`${baseDir}${fld}`);
+              for (const it of items) {
+                repoExistingFiles.push({ folder: fld, name: it.name, path: it.path, sha: it.sha });
+                // Match either legacy "<prefix>-<8hex>.<ext>" or new "<8hex>.<ext>"
+                const hm = String(it.name || '').match(/(?:^|-)([0-9a-f]{8})\.[a-z0-9]{2,5}$/i);
+                if (hm) {
+                  const key = `${fld}:${hm[1].toLowerCase()}`;
+                  if (!existingHashToFile.has(key)) existingHashToFile.set(key, it);
+                }
+              }
+            }
+          }
 
           if (splitImages) {
-            const baseDir = filePath.includes('/') ? filePath.slice(0, filePath.lastIndexOf('/') + 1) : '';
             const assetTasks = [];
 
             function collectAssets(node, pathParts) {
@@ -7630,10 +7677,7 @@
                 if (typeof val === 'string') {
                   const parsed = parseEmbeddedDataUrl(val, node);
                   if (parsed) {
-                    const slugRaw = pathParts.concat(key).join('-').replace(/[^a-zA-Z0-9_-]/g, '');
-                    const defaultPrefix = parsed.folder === 'files' ? 'doc' : 'img';
-                    const prefix = (slugRaw || defaultPrefix).toLowerCase().slice(0, 28);
-                    assetTasks.push({ container: node, key, prefix, parsed });
+                    assetTasks.push({ container: node, key, parsed });
                   }
                 } else if (val && typeof val === 'object') {
                   collectAssets(val, pathParts.concat(key));
@@ -7648,14 +7692,23 @@
               const hashToRelUrl = new Map();
               const uniqueUploads = [];
               for (const task of assetTasks) {
-                const keyId = `${task.parsed.folder}:${shortHashHex(task.parsed.cleanBase64)}`;
+                const hash = shortHashHex(task.parsed.cleanBase64).toLowerCase();
+                const keyId = `${task.parsed.folder}:${hash}`;
                 if (!hashToRelUrl.has(keyId)) {
-                  const hash = shortHashHex(task.parsed.cleanBase64);
-                  const filename = `${task.prefix}-${hash}.${task.parsed.ext}`;
-                  const repoPath = `${baseDir}${task.parsed.folder}/${filename}`;
-                  const relUrl = `./${task.parsed.folder}/${filename}`;
-                  hashToRelUrl.set(keyId, relUrl);
-                  uniqueUploads.push({ repoPath, relUrl, kind: task.parsed.kind, base64: task.parsed.cleanBase64 });
+                  // Reuse ANY existing file in the repo with the same content hash (even if it had an old index prefix)
+                  const existingHit = existingHashToFile.get(keyId);
+                  if (existingHit) {
+                    const relUrl = `./${task.parsed.folder}/${existingHit.name}`;
+                    hashToRelUrl.set(keyId, relUrl);
+                    skippedCount += 1;
+                  } else {
+                    // Content-addressed filename: purely hash.ext, never changes when reordering works
+                    const filename = `${hash}.${task.parsed.ext}`;
+                    const repoPath = `${baseDir}${task.parsed.folder}/${filename}`;
+                    const relUrl = `./${task.parsed.folder}/${filename}`;
+                    hashToRelUrl.set(keyId, relUrl);
+                    uniqueUploads.push({ repoPath, relUrl, kind: task.parsed.kind, base64: task.parsed.cleanBase64 });
+                  }
                 }
                 task.container[task.key] = hashToRelUrl.get(keyId);
               }
@@ -7663,7 +7716,7 @@
               for (let i = 0; i < uniqueUploads.length; i++) {
                 const item = uniqueUploads[i];
                 const label = item.kind === 'file' ? '文档' : '图片';
-                statusBox.textContent = `正在分离并同步${label} (${i + 1}/${uniqueUploads.length})：${item.repoPath}...`;
+                statusBox.textContent = `正在上传新${label} (${i + 1}/${uniqueUploads.length})：${item.repoPath}...`;
                 const res = await putFileToGithub(
                   item.repoPath,
                   item.base64,
@@ -7684,6 +7737,38 @@
 
           await putFileToGithub(filePath, base64Content, `Update ${filePath} via web editor`, false);
 
+          // Automatically remove orphaned/duplicate files from images/, files/, audio/ that are no longer referenced in data.json
+          if (cleanupUnused && repoExistingFiles.length > 0) {
+            const referencedSet = new Set();
+            function collectReferencedPaths(node) {
+              if (!node) return;
+              if (typeof node === 'string') {
+                const m = node.trim().match(/^(?:\.\/)?((images|files|audio)\/[^?#]+)/i);
+                if (m) {
+                  referencedSet.add(`${baseDir}${m[1]}`);
+                  try { referencedSet.add(`${baseDir}${decodeURIComponent(m[1])}`); } catch (e) {}
+                }
+                return;
+              }
+              if (Array.isArray(node)) {
+                node.forEach(collectReferencedPaths);
+                return;
+              }
+              if (typeof node === 'object') {
+                Object.keys(node).forEach(k => collectReferencedPaths(node[k]));
+              }
+            }
+            collectReferencedPaths(payloadData);
+
+            const orphans = repoExistingFiles.filter(f => !referencedSet.has(f.path));
+            for (let i = 0; i < orphans.length; i++) {
+              const orphan = orphans[i];
+              statusBox.textContent = `正在清理旧/重复文件 (${i + 1}/${orphans.length})：${orphan.path}...`;
+              const ok = await deleteFileFromGithub(orphan.path, orphan.sha, `Clean unused file ${orphan.path} via web editor`);
+              if (ok) deletedCount += 1;
+            }
+          }
+
           try {
             localStorage.removeItem('job_portfolio_dirty_v1');
             if (location.protocol === 'http:' || location.protocol === 'https:') {
@@ -7693,12 +7778,13 @@
           } catch (err) {}
 
           statusBox.className = 'p-3 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
-          if (splitImages && totalAssetRefs > 0) {
-            const parts = [];
-            if (uploadedImgCount > 0) parts.push(`新上传图片 ${uploadedImgCount} 张`);
-            if (uploadedFileCount > 0) parts.push(`新上传文档 ${uploadedFileCount} 个`);
-            if (skippedCount > 0) parts.push(`复用已存在 ${skippedCount} 个`);
-            statusBox.textContent = `同步成功！已分离资源到 images/ 和 files/（${parts.join('，')}），${filePath} 从 ${formatSize(beforeBytes)} 精简至 ${formatSize(afterBytes)}。更新将在几十秒内自动生效！`;
+          const parts = [];
+          if (uploadedImgCount > 0) parts.push(`新上传图片 ${uploadedImgCount} 张`);
+          if (uploadedFileCount > 0) parts.push(`新上传文档 ${uploadedFileCount} 个`);
+          if (skippedCount > 0) parts.push(`复用已存在 ${skippedCount} 个`);
+          if (deletedCount > 0) parts.push(`已清理旧/重复文件 ${deletedCount} 个`);
+          if (parts.length > 0) {
+            statusBox.textContent = `同步成功！（${parts.join('，')}），${filePath} 从 ${formatSize(beforeBytes)} 精简至 ${formatSize(afterBytes)}。更新将在几十秒内自动生效！`;
           } else {
             statusBox.textContent = `同步成功！${filePath} 已更新（当前大小 ${formatSize(afterBytes)}），GitHub Pages 将在十几秒内自动刷新，所有访客打开链接即可看到最新内容。`;
           }
