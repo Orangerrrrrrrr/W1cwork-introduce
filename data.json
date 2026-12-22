@@ -137,73 +137,80 @@
   ],
   "gallery": [
     {
+      "id": "img-1797929842085",
+      "title": "奥森摄影",
+      "category": "摄影作品",
+      "imageUrl": "./images/gallery-0-imageurl-361e7de9.jpg",
+      "description": ""
+    },
+    {
       "id": "img-1797513033245",
       "title": "“媒体师大”作品",
       "category": "新闻作品",
-      "imageUrl": "./images/gallery-0-imageurl-65594a75.jpg",
+      "imageUrl": "./images/gallery-1-imageurl-65594a75.jpg",
       "description": "作品示例"
     },
     {
       "id": "img-1797512954369",
       "title": "小红书内容排版",
       "category": "内容排版",
-      "imageUrl": "./images/gallery-1-imageurl-0e397943.jpg",
+      "imageUrl": "./images/gallery-2-imageurl-0e397943.jpg",
       "description": "内容示例与评论区"
     },
     {
       "id": "img-1797512906914",
       "title": "小红书封面设计",
       "category": "内容排版",
-      "imageUrl": "./images/gallery-2-imageurl-7b96eb27.jpg",
+      "imageUrl": "./images/gallery-3-imageurl-7b96eb27.jpg",
       "description": "爆款案例"
     },
     {
       "id": "img-1797512841060",
       "title": "校园简报",
       "category": "新闻作品",
-      "imageUrl": "./images/gallery-3-imageurl-5df3df2c.jpg",
+      "imageUrl": "./images/gallery-4-imageurl-5df3df2c.jpg",
       "description": "示例"
     },
     {
       "id": "img-1797512774859",
       "title": "动漫角色二创",
       "category": "视觉设计",
-      "imageUrl": "./images/gallery-4-imageurl-7477a830.jpg",
+      "imageUrl": "./images/gallery-5-imageurl-7477a830.jpg",
       "description": ""
     },
     {
       "id": "img-1797512757934",
       "title": "个人Q版形象设计",
       "category": "视觉设计",
-      "imageUrl": "./images/gallery-5-imageurl-1b841fb3.jpg",
+      "imageUrl": "./images/gallery-6-imageurl-1b841fb3.jpg",
       "description": ""
     },
     {
       "id": "img-1797512738293",
       "title": "虚拟形象绘画",
       "category": "视觉设计",
-      "imageUrl": "./images/gallery-6-imageurl-381f1abf.jpg",
+      "imageUrl": "./images/gallery-7-imageurl-381f1abf.jpg",
       "description": ""
     },
     {
       "id": "img-1797512720123",
       "title": "个人Q版形象设计",
       "category": "视觉设计",
-      "imageUrl": "./images/gallery-7-imageurl-20263331.jpg",
+      "imageUrl": "./images/gallery-8-imageurl-20263331.jpg",
       "description": ""
     },
     {
       "id": "img-1797512680987",
       "title": "个人Q版形象设计",
       "category": "视觉设计",
-      "imageUrl": "./images/gallery-8-imageurl-949547a7.jpg",
+      "imageUrl": "./images/gallery-9-imageurl-949547a7.jpg",
       "description": ""
     },
     {
       "id": "img-1797512647396",
       "title": "苹果乐形象二创",
       "category": "视觉设计",
-      "imageUrl": "./images/gallery-9-imageurl-1211503b.jpg",
+      "imageUrl": "./images/gallery-10-imageurl-1211503b.jpg",
       "description": ""
     }
   ],
@@ -244,7 +251,7 @@
   },
   "bgm": {
     "enabled": true,
-    "trackIndex": "bgm-1797928672478",
+    "trackIndex": "bgm-1797927710201",
     "customName": "",
     "customUrl": "",
     "customTracks": [
@@ -309,7 +316,7 @@
       "issuer": "工业和信息化部人才交流中心",
       "date": "2025.06",
       "note": "",
-      "imageUrl": "./images/honors-4-imageurl-b47fdf1c.jpg"
+      "imageUrl": "./images/honors-4-imageurl-047eb0ab.jpg"
     },
     {
       "id": "honor-1797512029235",
