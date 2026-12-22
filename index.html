@@ -7059,19 +7059,25 @@
       }
       const scripts = clone.querySelectorAll('script');
       scripts.forEach(sc => {
-        if (!sc.src && sc.textContent.includes('const DEFAULT_DATA =')) {
-          const safeSerialized = JSON.stringify(dataToEmbed, null, 2).replace(/<\/script/gi, '<\\/script');
-          if (/const DEFAULT_DATA = [\s\S]*?let remoteBaselineData = null;/.test(sc.textContent)) {
-            sc.textContent = sc.textContent.replace(
-              /const DEFAULT_DATA = [\s\S]*?let remoteBaselineData = null;/,
-              () => `const DEFAULT_DATA = ${safeSerialized};\n\n    let remoteBaselineData = null;`
-            );
-          } else {
-            sc.textContent = sc.textContent.replace(
-              /const DEFAULT_DATA = [\s\S]*?let appData =/,
-              () => `const DEFAULT_DATA = ${safeSerialized};\n\n    let remoteBaselineData = null;\n    let appData =`
-            );
-          }
+        if (sc.src) return;
+        const txt = sc.textContent;
+        const startMarker = 'const DEFAULT_DATA =';
+        const sIdx = txt.indexOf(startMarker);
+        if (sIdx === -1) return;
+        // Linear indexOf slicing avoids regex backtracking freezes on large Base64 payloads
+        const endMarkerA = 'let remoteBaselineData = null;';
+        const endMarkerB = 'let appData =';
+        const eIdxA = txt.indexOf(endMarkerA, sIdx);
+        const eIdxB = txt.indexOf(endMarkerB, sIdx);
+        const safeSerialized = JSON.stringify(dataToEmbed).replace(/<\/script/gi, '<\\/script');
+        if (eIdxA !== -1 && (eIdxB === -1 || eIdxA < eIdxB)) {
+          sc.textContent = txt.slice(0, sIdx)
+            + `const DEFAULT_DATA = ${safeSerialized};\n\n    let remoteBaselineData = null;`
+            + txt.slice(eIdxA + endMarkerA.length);
+        } else if (eIdxB !== -1) {
+          sc.textContent = txt.slice(0, sIdx)
+            + `const DEFAULT_DATA = ${safeSerialized};\n\n    let remoteBaselineData = null;\n    let appData =`
+            + txt.slice(eIdxB + endMarkerB.length);
         }
       });
       clone.setAttribute('data-standalone-export', String(Date.now()));
@@ -7086,6 +7092,9 @@
     }
 
     async function embedLocalAssetsForStandalone(sourceData, existingCache) {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+        return { data: sourceData, embeddedCount: 0, skippedCount: 0, skippedDetails: [], cache: new Map() };
+      }
       const cloned = JSON.parse(JSON.stringify(sourceData));
       const cache = existingCache instanceof Map ? existingCache : new Map();
       const tasks = [];
@@ -7318,6 +7327,7 @@
           }
         }
         showToast('正在完整打包图片与文件，请稍候...');
+        await new Promise(r => setTimeout(r, 30));
         const { data: embeddedData, embeddedCount, skippedCount, skippedDetails, cache } = await embedLocalAssetsForStandalone(appData, existingCache);
 
         if (skippedCount > 0 && Array.isArray(skippedDetails) && skippedDetails.length > 0) {
@@ -7348,7 +7358,10 @@
 
         triggerStandaloneDownload(embeddedData, embeddedCount, skippedCount);
       } catch (err) {
-        showToast('导出失败：' + ((err && err.message) || '请刷新页面后重试'));
+        console.error('[W1cwork] 导出失败:', err);
+        const msg = '导出失败：' + ((err && err.message) || '请刷新页面或换用 Chrome/Edge 重试');
+        showToast(msg);
+        try { alert(msg); } catch (e) {}
       } finally {
         if (btn) btn.disabled = false;
       }
