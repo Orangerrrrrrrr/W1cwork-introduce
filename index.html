@@ -7071,18 +7071,23 @@
       return htmlOut;
     }
 
-    async function embedLocalAssetsForStandalone(sourceData) {
+    async function embedLocalAssetsForStandalone(sourceData, existingCache) {
       const cloned = JSON.parse(JSON.stringify(sourceData));
-      const cache = new Map();
+      const cache = existingCache instanceof Map ? existingCache : new Map();
       const tasks = [];
       let embeddedCount = 0;
       let skippedCount = 0;
+      const skippedDetails = [];
 
       function isLocalAssetPath(val) {
         if (typeof val !== 'string') return false;
         const v = val.trim();
         if (!v || v.startsWith('data:') || v.startsWith('blob:') || /^https?:/i.test(v)) return false;
         return /^(\.\/)?(images|files|audio)\//i.test(v);
+      }
+
+      function isImagePath(val) {
+        return /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(val.split('?')[0]);
       }
 
       function collectTasks(node) {
@@ -7101,50 +7106,143 @@
         });
       }
 
-      async function toDataUrlWithTimeout(relPath, timeoutMs = 6000) {
-        if (cache.has(relPath)) return cache.get(relPath);
+      function buildCandidateAssetUrls(relPath) {
+        const clean = relPath.replace(/^\.\//, '').split('?')[0];
+        const urls = [relPath];
+        if (encodeURI(relPath) !== relPath) urls.push(encodeURI(relPath));
+        if (/github\.io$/i.test(location.hostname)) {
+          const owner = location.hostname.split('.')[0];
+          const seg = location.pathname.split('/').filter(Boolean)[0] || '';
+          if (owner && seg) {
+            const encoded = clean.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+            // jsDelivr CDN (usually much faster & more reliable than GitHub Pages)
+            urls.push(`https://cdn.jsdelivr.net/gh/${encodeURIComponent(owner)}/${encodeURIComponent(seg)}@main/${encoded}`);
+            urls.push(`https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(seg)}/main/${encoded}`);
+          }
+        }
+        return Array.from(new Set(urls));
+      }
+
+      async function fetchAsDataUrl(url, timeoutMs = 25000, cacheMode = 'default') {
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
         try {
-          const res = await fetch(relPath, {
-            cache: 'force-cache',
+          const res = await fetch(url, {
+            cache: cacheMode,
             signal: controller ? controller.signal : undefined
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const blob = await res.blob();
-          const dataUrl = await new Promise((resolve, reject) => {
+          if (!blob || blob.size === 0) throw new Error('空文件');
+          return await new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(reader.result);
             reader.onerror = () => reject(new Error('read failed'));
             reader.readAsDataURL(blob);
           });
-          cache.set(relPath, dataUrl);
-          embeddedCount += 1;
-          return dataUrl;
-        } catch (err) {
-          skippedCount += 1;
-          cache.set(relPath, null);
-          return null;
         } finally {
           if (timer) clearTimeout(timer);
         }
       }
 
+      // Fallback: grab already-rendered image straight from an <img> element via canvas
+      function tryCaptureFromDomImg(relPath) {
+        if (!isImagePath(relPath)) return null;
+        const clean = relPath.replace(/^\.\//, '').split('?')[0];
+        const fileName = clean.split('/').pop();
+        const imgs = Array.from(document.querySelectorAll('img'));
+        for (const img of imgs) {
+          if (!img.complete || img.naturalWidth <= 0) continue;
+          const attr = (img.getAttribute('src') || '').replace(/^\.\//, '').split('?')[0];
+          if (attr === clean || (fileName && attr.endsWith('/' + fileName))) {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth;
+              canvas.height = img.naturalHeight;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0);
+              const isPng = /\.png$/i.test(clean);
+              return canvas.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.90);
+            } catch (e) {
+              // Tainted canvas; continue trying
+            }
+          }
+        }
+        return null;
+      }
+
+      async function toDataUrlWithRetry(relPath, timeoutMs, cacheMode) {
+        if (cache.has(relPath) && cache.get(relPath)) return cache.get(relPath);
+        const candidates = buildCandidateAssetUrls(relPath);
+        let lastErr = null;
+        for (const u of candidates) {
+          try {
+            const dataUrl = await fetchAsDataUrl(u, timeoutMs, cacheMode);
+            cache.set(relPath, dataUrl);
+            return dataUrl;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        // Try pulling straight from loaded DOM <img> before giving up
+        const fromDom = tryCaptureFromDomImg(relPath);
+        if (fromDom) {
+          cache.set(relPath, fromDom);
+          return fromDom;
+        }
+        const reason = lastErr && lastErr.name === 'AbortError' ? '超时' : ((lastErr && lastErr.message) || '读取失败');
+        return { failed: true, reason };
+      }
+
       if (location.protocol === 'http:' || location.protocol === 'https:') {
         collectTasks(cloned);
         const uniquePaths = Array.from(new Set(tasks.map(t => t.relPath)));
-        let done = 0;
-        await Promise.all(uniquePaths.map(async (p) => {
-          await toDataUrlWithTimeout(p, 6000);
-          done += 1;
-          showToast(`正在打包图片与文件 (${done}/${uniquePaths.length})...`);
-        }));
+        const pending = uniquePaths.filter(p => !(cache.has(p) && cache.get(p)));
+        let done = uniquePaths.length - pending.length;
+
+        // Round 1: concurrency 3, 25s timeout
+        let failedRound1 = [];
+        let cursor = 0;
+        const CONCURRENCY = 3;
+        async function workerRound1() {
+          while (cursor < pending.length) {
+            const p = pending[cursor++];
+            const res = await toDataUrlWithRetry(p, 25000, 'default');
+            if (res && res.failed) {
+              failedRound1.push({ path: p, reason: res.reason });
+            } else {
+              done += 1;
+            }
+            showToast(`正在打包资源 (${done}/${uniquePaths.length})...`);
+          }
+        }
+        await Promise.all(Array.from({ length: Math.min(CONCURRENCY, pending.length) }, () => workerRound1()));
+
+        // Round 2: sequential retry with fresh no-store cache & 30s timeout for any failures
+        if (failedRound1.length > 0) {
+          await new Promise(r => setTimeout(r, 1200));
+          for (let i = 0; i < failedRound1.length; i++) {
+            const item = failedRound1[i];
+            showToast(`正在重试未下载成功的资源 (${i + 1}/${failedRound1.length})...`);
+            const res = await toDataUrlWithRetry(item.path, 30000, 'no-store');
+            if (res && res.failed) {
+              skippedDetails.push({ path: item.path, reason: res.reason });
+              console.warn('[W1cwork] 导出重试后仍失败:', item.path, res.reason);
+            } else {
+              done += 1;
+            }
+          }
+        }
+
+        embeddedCount = uniquePaths.filter(p => cache.has(p) && cache.get(p)).length;
+        skippedCount = skippedDetails.length;
+
         tasks.forEach(t => {
           const inlined = cache.get(t.relPath);
           if (inlined) t.obj[t.key] = inlined;
         });
       }
-      return { data: cloned, embeddedCount, skippedCount };
+      return { data: cloned, embeddedCount, skippedCount, skippedDetails, cache };
     }
 
     function exportDataJson() {
@@ -7161,11 +7259,42 @@
       showToast('已导出数据文件 data.json');
     }
 
-    async function exportStandaloneHtml() {
+    function triggerStandaloneDownload(embeddedData, embeddedCount, skippedCount) {
+      const htmlOut = buildCleanStandaloneHtml(embeddedData);
+      const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '王一丞_个人作品集.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      const expCount = Array.isArray(embeddedData.experiences) ? embeddedData.experiences.length : 0;
+      const workCount = Array.isArray(embeddedData.works) ? embeddedData.works.length : 0;
+      const customBgmCount = (embeddedData.bgm && Array.isArray(embeddedData.bgm.customTracks))
+        ? embeddedData.bgm.customTracks.filter(t => t && t.url).length
+        : 0;
+      const bgmText = customBgmCount > 0 ? `/${customBgmCount}首自定义音乐` : '';
+      const isStillTemplate = embeddedData && embeddedData.profile
+        && embeddedData.profile.role === '目标岗位'
+        && embeddedData.profile.status === '暂不求职'
+        && !remoteBaselineData;
+
+      if (isStillTemplate) {
+        showToast('提醒：当前导出的是空白底板，请在已同步 data.json 的网页中点击导出');
+      } else if (skippedCount > 0) {
+        showToast(`已导出（${expCount}段经历/${workCount}个作品${bgmText}，内嵌${embeddedCount}项，${skippedCount}项未完成）`);
+      } else {
+        showToast(`已完整导出（${expCount}段经历/${workCount}个作品${bgmText}，内嵌${embeddedCount}项资源，0项跳过）`);
+      }
+    }
+
+    async function exportStandaloneHtml(existingCache) {
       const btn = document.getElementById('export-html-btn');
       if (btn) btn.disabled = true;
       try {
-        // On http/https, if remote data.json hasn't loaded yet, fetch it first so we don't export the blank template
         if ((location.protocol === 'http:' || location.protocol === 'https:') && !remoteBaselineData) {
           let isDirtyNow = false;
           try { isDirtyNow = localStorage.getItem('job_portfolio_dirty_v1') === '1'; } catch (e) {}
@@ -7174,37 +7303,36 @@
             await loadRemoteData();
           }
         }
-        showToast('正在打包图片与文件，请稍候...');
-        const { data: embeddedData, embeddedCount, skippedCount } = await embedLocalAssetsForStandalone(appData);
-        const htmlOut = buildCleanStandaloneHtml(embeddedData);
-        const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = '王一丞_个人作品集.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('正在完整打包图片与文件，请稍候...');
+        const { data: embeddedData, embeddedCount, skippedCount, skippedDetails, cache } = await embedLocalAssetsForStandalone(appData, existingCache);
 
-        const expCount = Array.isArray(embeddedData.experiences) ? embeddedData.experiences.length : 0;
-        const workCount = Array.isArray(embeddedData.works) ? embeddedData.works.length : 0;
-        const customBgmCount = (embeddedData.bgm && Array.isArray(embeddedData.bgm.customTracks))
-          ? embeddedData.bgm.customTracks.filter(t => t && t.url).length
-          : 0;
-        const bgmText = customBgmCount > 0 ? `/${customBgmCount}首自定义音乐` : '';
-        const isStillTemplate = embeddedData && embeddedData.profile
-          && embeddedData.profile.role === '目标岗位'
-          && embeddedData.profile.status === '暂不求职'
-          && !remoteBaselineData;
-
-        if (isStillTemplate) {
-          showToast('提醒：当前导出的是空白底板，请在已同步 data.json 的网页中点击导出');
-        } else if (skippedCount > 0) {
-          showToast(`已导出（${expCount}段经历/${workCount}个作品${bgmText}，内嵌${embeddedCount}项，${skippedCount}项跳过）`);
-        } else {
-          showToast(`已导出独立网页（${expCount}段经历/${workCount}个作品${bgmText}，内嵌${embeddedCount}项资源）`);
+        if (skippedCount > 0 && Array.isArray(skippedDetails) && skippedDetails.length > 0) {
+          const previewList = skippedDetails.map(it =>
+            `<li class="flex items-start justify-between gap-2 py-1 border-b border-stone-100 last:border-0"><span class="break-all text-stone-700">${escapeHtml(it.path)}</span><span class="shrink-0 text-rose-600 font-medium">${escapeHtml(it.reason)}</span></li>`
+          ).join('');
+          openModal(`还有 ${skippedCount} 项资源未拉取成功`, `
+            <div class="space-y-3 text-xs text-stone-700">
+              <p>已成功内嵌 <strong>${embeddedCount}</strong> 项，下面这 <strong>${skippedCount}</strong> 项经过两轮重试 + 页面截图兜底后仍未下载成功（通常是网络中断或仓库里不存在该文件）：</p>
+              <ul class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 max-h-60 overflow-y-auto">${previewList}</ul>
+              <p class="text-[11px] text-stone-500">点「仅重试未完成项」会保留已成功的资源，只重新下载上面这几项。</p>
+              <div class="flex flex-wrap justify-end gap-2 pt-1">
+                <button type="button" id="force-export-btn" class="px-3.5 py-2 rounded-lg text-xs font-medium text-stone-600 border border-stone-200 hover:bg-stone-50">先导出当前版本</button>
+                <button type="button" id="retry-missing-export-btn" class="px-4 py-2 rounded-lg text-xs font-medium bg-orange-600 text-white hover:bg-orange-700">仅重试未完成项</button>
+              </div>
+            </div>
+          `);
+          document.getElementById('retry-missing-export-btn')?.addEventListener('click', () => {
+            closeModal();
+            exportStandaloneHtml(cache);
+          });
+          document.getElementById('force-export-btn')?.addEventListener('click', () => {
+            closeModal();
+            triggerStandaloneDownload(embeddedData, embeddedCount, skippedCount);
+          });
+          return;
         }
+
+        triggerStandaloneDownload(embeddedData, embeddedCount, skippedCount);
       } catch (err) {
         showToast('导出失败：' + ((err && err.message) || '请刷新页面后重试'));
       } finally {
