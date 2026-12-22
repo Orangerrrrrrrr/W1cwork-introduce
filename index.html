@@ -4588,8 +4588,21 @@
     let remoteBaselineData = null;
     let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
     try {
+      const exportTs = Number(document.documentElement.getAttribute('data-standalone-export') || '0');
       const saved = localStorage.getItem('job_portfolio_data_v1');
-      if (saved) {
+      const savedTs = Number(localStorage.getItem('job_portfolio_saved_ts_v1') || '0');
+      const isDirtyLocal = localStorage.getItem('job_portfolio_dirty_v1') === '1';
+      if (exportTs > 0) {
+        // Standalone exported HTML: always prefer the newly baked DEFAULT_DATA unless user edited THIS file later
+        if (saved && isDirtyLocal && savedTs > exportTs) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.profile) appData = parsed;
+        } else {
+          localStorage.removeItem('job_portfolio_dirty_v1');
+          localStorage.setItem('job_portfolio_data_v1', JSON.stringify(appData));
+          localStorage.setItem('job_portfolio_saved_ts_v1', String(exportTs));
+        }
+      } else if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.profile) appData = parsed;
       }
@@ -4605,8 +4618,12 @@
       if (typeof currentLang !== 'undefined' && currentLang !== 'zh' && typeof translateAppData === 'function') { setTimeout(() => translateAppData(currentLang), 60); }
       try {
         localStorage.setItem('job_portfolio_data_v1', JSON.stringify(appData));
+        localStorage.setItem('job_portfolio_saved_ts_v1', String(Date.now()));
         if (markDirty) localStorage.setItem('job_portfolio_dirty_v1', '1');
-      } catch (e) {}
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     async function loadRemoteData() {
@@ -6242,6 +6259,8 @@
         let savedOk = true;
         try {
           localStorage.setItem('job_portfolio_data_v1', JSON.stringify(appData));
+          localStorage.setItem('job_portfolio_saved_ts_v1', String(Date.now()));
+          localStorage.setItem('job_portfolio_dirty_v1', '1');
         } catch (err) {
           savedOk = false;
         }
@@ -6993,10 +7012,36 @@
       const pre = clone.querySelector('#preloader');
       if (pre) {
         pre.classList.remove('is-done');
+        const preBg = pre.querySelector('#preloader-bg');
+        const preGlow = pre.querySelector('#preloader-glow');
+        const preOrange = pre.querySelector('#preloader-orange-box');
+        const preProg = pre.querySelector('#preloader-progress-box');
         const bar = pre.querySelector('#preloader-bar');
         const pct = pre.querySelector('#preloader-percent');
+        if (preBg) preBg.style.opacity = '1';
+        if (preGlow) preGlow.style.opacity = '1';
+        if (preOrange) preOrange.removeAttribute('style');
+        if (preProg) preProg.style.opacity = '1';
         if (bar) bar.style.width = '0%';
         if (pct) pct.textContent = '0%';
+      }
+      // Restore pristine cover page (#home-screen-cover) so exported HTML opens with the full shutter cover!
+      const cloneCover = clone.querySelector('#home-screen-cover');
+      if (cloneCover) {
+        cloneCover.removeAttribute('data-shutter-bound');
+        cloneCover.removeAttribute('style');
+        cloneCover.classList.remove('is-shutter-up', 'is-dragging');
+        if (window.__W1C_ORIG_COVER_HTML__) {
+          cloneCover.innerHTML = window.__W1C_ORIG_COVER_HTML__;
+        }
+        const cloneHomePage = clone.querySelector('#page-home');
+        if (cloneHomePage && cloneCover.parentElement !== cloneHomePage) {
+          cloneHomePage.insertBefore(cloneCover, cloneHomePage.firstChild);
+        }
+      }
+      const cloneBody = clone.querySelector('body');
+      if (cloneBody) {
+        cloneBody.classList.add('is-home-page', 'cover-locked');
       }
       const scripts = clone.querySelectorAll('script');
       scripts.forEach(sc => {
@@ -7120,6 +7165,15 @@
       const btn = document.getElementById('export-html-btn');
       if (btn) btn.disabled = true;
       try {
+        // On http/https, if remote data.json hasn't loaded yet, fetch it first so we don't export the blank template
+        if ((location.protocol === 'http:' || location.protocol === 'https:') && !remoteBaselineData) {
+          let isDirtyNow = false;
+          try { isDirtyNow = localStorage.getItem('job_portfolio_dirty_v1') === '1'; } catch (e) {}
+          if (!isDirtyNow && typeof loadRemoteData === 'function') {
+            showToast('正在同步最新 data.json...');
+            await loadRemoteData();
+          }
+        }
         showToast('正在打包图片与文件，请稍候...');
         const { data: embeddedData, embeddedCount, skippedCount } = await embedLocalAssetsForStandalone(appData);
         const htmlOut = buildCleanStandaloneHtml(embeddedData);
@@ -7132,12 +7186,24 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        if (embeddedCount > 0 && skippedCount === 0) {
-          showToast(`已导出独立单文件网页（内嵌 ${embeddedCount} 项图片/文档）`);
+
+        const expCount = Array.isArray(embeddedData.experiences) ? embeddedData.experiences.length : 0;
+        const workCount = Array.isArray(embeddedData.works) ? embeddedData.works.length : 0;
+        const customBgmCount = (embeddedData.bgm && Array.isArray(embeddedData.bgm.customTracks))
+          ? embeddedData.bgm.customTracks.filter(t => t && t.url).length
+          : 0;
+        const bgmText = customBgmCount > 0 ? `/${customBgmCount}首自定义音乐` : '';
+        const isStillTemplate = embeddedData && embeddedData.profile
+          && embeddedData.profile.role === '目标岗位'
+          && embeddedData.profile.status === '暂不求职'
+          && !remoteBaselineData;
+
+        if (isStillTemplate) {
+          showToast('提醒：当前导出的是空白底板，请在已同步 data.json 的网页中点击导出');
         } else if (skippedCount > 0) {
-          showToast(`已导出网页（内嵌 ${embeddedCount} 项，${skippedCount} 项跳过）`);
+          showToast(`已导出（${expCount}段经历/${workCount}个作品${bgmText}，内嵌${embeddedCount}项，${skippedCount}项跳过）`);
         } else {
-          showToast('已导出独立网页 王一丞_个人作品集.html');
+          showToast(`已导出独立网页（${expCount}段经历/${workCount}个作品${bgmText}，内嵌${embeddedCount}项资源）`);
         }
       } catch (err) {
         showToast('导出失败：' + ((err && err.message) || '请刷新页面后重试'));
@@ -7357,6 +7423,23 @@
               }
               if (!ext) ext = 'bin';
               return { folder: 'files', kind: 'file', ext, cleanBase64 };
+            }
+
+            if (mime.startsWith('audio/')) {
+              const audioMap = {
+                'audio/mpeg': 'mp3',
+                'audio/mp3': 'mp3',
+                'audio/wav': 'wav',
+                'audio/x-wav': 'wav',
+                'audio/ogg': 'ogg',
+                'audio/mp4': 'm4a',
+                'audio/x-m4a': 'm4a',
+                'audio/aac': 'aac',
+                'audio/flac': 'flac',
+                'audio/webm': 'webm'
+              };
+              let ext = audioMap[mime] || 'mp3';
+              return { folder: 'audio', kind: 'file', ext, cleanBase64 };
             }
 
             return null;
@@ -8018,10 +8101,14 @@
             cfg.customTracks.push({ id: newId, name, url });
             cfg.trackIndex = newId;
             cfg.enabled = true;
-            saveState();
+            const savedOk = saveState();
             closeModal();
             startPlayback();
-            showToast('已添加到背景音乐歌单，记得点「一键发布同步」');
+            if (savedOk) {
+              showToast('已添加音乐到歌单，现在可直接点「导出网页」打包进单文件');
+            } else {
+              showToast('音频较大（超出浏览器缓存），请勿刷新，直接点「导出网页」即可完整打包');
+            }
           };
 
           if (file) {
@@ -8040,12 +8127,13 @@
         });
       });
 
-      // Restore local visitor preference if any
+      // Restore local visitor preference only on non-standalone pages (so exported HTML plays its baked-in MP3)
       try {
+        const exportTs = Number(document.documentElement.getAttribute('data-standalone-export') || '0');
         const pref = JSON.parse(localStorage.getItem('job_portfolio_bgm_pref_v1') || 'null');
-        if (pref) {
+        if (pref && !exportTs) {
           const cfg = getBgmCfg();
-          if (typeof pref.trackIndex === 'number') cfg.trackIndex = pref.trackIndex;
+          if (typeof pref.trackIndex === 'number' || typeof pref.trackIndex === 'string') cfg.trackIndex = pref.trackIndex;
           if (typeof pref.enabled === 'boolean') cfg.enabled = pref.enabled;
         }
       } catch (e) {}
@@ -8065,7 +8153,7 @@
           audioCtx.resume().catch(() => {});
         }
         // Only remove once AudioContext is actually running (or custom audio is playing)
-        if ((cfg.trackIndex === 3 && cfg.customUrl && customAudioEl && !customAudioEl.paused) || (audioCtx && audioCtx.state === 'running')) {
+        if ((customAudioEl && !customAudioEl.paused) || (audioCtx && audioCtx.state === 'running')) {
           document.removeEventListener('touchend', tryAutoStartOnFirstTap);
           document.removeEventListener('click', tryAutoStartOnFirstTap);
         }
@@ -9681,7 +9769,8 @@
 
         // Build 5 synchronized horizontal shutter slats carrying exact slices of bg + big type + glass bars!
         const SLAT_COUNT = 5;
-        const originalMarkup = coverEl.innerHTML;
+        const originalMarkup = window.__W1C_ORIG_COVER_HTML__ || coverEl.innerHTML;
+        window.__W1C_ORIG_COVER_HTML__ = originalMarkup;
         coverEl.innerHTML = '';
         const slats = [];
         for (let i = 0; i < SLAT_COUNT; i++) {
