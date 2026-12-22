@@ -7008,6 +7008,20 @@
       if (modalBd) modalBd.classList.add('hidden');
       const modalBody = clone.querySelector('#modal-body');
       if (modalBody) modalBody.innerHTML = '';
+      // Hide transient toast bubble & popovers so export progress never stays frozen in the downloaded HTML
+      const cloneToast = clone.querySelector('#toast');
+      if (cloneToast) {
+        cloneToast.classList.add('hidden');
+        cloneToast.removeAttribute('style');
+        const cloneToastMsg = cloneToast.querySelector('#toast-msg');
+        if (cloneToastMsg) cloneToastMsg.textContent = '已复制';
+      }
+      const cloneBtt = clone.querySelector('#back-to-top-btn');
+      if (cloneBtt) cloneBtt.classList.add('hidden');
+      const cloneBgmPop = clone.querySelector('#bgm-popover');
+      if (cloneBgmPop) cloneBgmPop.classList.add('hidden');
+      const cloneLightbox = clone.querySelector('#museum-lightbox');
+      if (cloneLightbox) cloneLightbox.classList.remove('is-open');
 
       const pre = clone.querySelector('#preloader');
       if (pre) {
