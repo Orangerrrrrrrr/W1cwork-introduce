@@ -7318,7 +7318,12 @@
       const btn = document.getElementById('export-html-btn');
       if (btn) btn.disabled = true;
       try {
-        if ((location.protocol === 'http:' || location.protocol === 'https:') && !remoteBaselineData) {
+        // On local file:// protocol, run synchronously with zero awaits so Chrome/Edge never drop user-gesture download permission!
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+          triggerStandaloneDownload(appData, 0, 0);
+          return;
+        }
+        if (!remoteBaselineData) {
           let isDirtyNow = false;
           try { isDirtyNow = localStorage.getItem('job_portfolio_dirty_v1') === '1'; } catch (e) {}
           if (!isDirtyNow && typeof loadRemoteData === 'function') {
