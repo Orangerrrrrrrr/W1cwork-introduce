@@ -4610,6 +4610,7 @@
     }
 
     async function loadRemoteData() {
+      if (location.protocol === 'file:') return;
       let remote = null;
       const urls = [`./data.json?t=${Date.now()}`];
       // Fallback to raw.githubusercontent.com if Pages CDN is lagging or returns 404
@@ -6973,7 +6974,8 @@
     // ==========================================
     // 5. Export Standalone HTML
     // ==========================================
-    function buildCleanStandaloneHtml() {
+    function buildCleanStandaloneHtml(overrideData) {
+      const dataToEmbed = overrideData || appData;
       const wasEdit = isEditMode;
       const wasUnlocked = isEditUnlocked;
       const prevPage = activePage;
@@ -6999,13 +7001,21 @@
       const scripts = clone.querySelectorAll('script');
       scripts.forEach(sc => {
         if (!sc.src && sc.textContent.includes('const DEFAULT_DATA =')) {
-          const serialized = JSON.stringify(appData, null, 2);
-          sc.textContent = sc.textContent.replace(
-            /const DEFAULT_DATA = [\s\S]*?let appData =/,
-            `const DEFAULT_DATA = ${serialized};\n\n    let appData =`
-          );
+          const safeSerialized = JSON.stringify(dataToEmbed, null, 2).replace(/<\/script/gi, '<\\/script');
+          if (/const DEFAULT_DATA = [\s\S]*?let remoteBaselineData = null;/.test(sc.textContent)) {
+            sc.textContent = sc.textContent.replace(
+              /const DEFAULT_DATA = [\s\S]*?let remoteBaselineData = null;/,
+              () => `const DEFAULT_DATA = ${safeSerialized};\n\n    let remoteBaselineData = null;`
+            );
+          } else {
+            sc.textContent = sc.textContent.replace(
+              /const DEFAULT_DATA = [\s\S]*?let appData =/,
+              () => `const DEFAULT_DATA = ${safeSerialized};\n\n    let remoteBaselineData = null;\n    let appData =`
+            );
+          }
         }
       });
+      clone.setAttribute('data-standalone-export', String(Date.now()));
 
       const htmlOut = '<!DOCTYPE html>\n' + clone.outerHTML;
 
@@ -7014,6 +7024,67 @@
       switchPage(prevPage);
       renderAll();
       return htmlOut;
+    }
+
+    async function embedLocalAssetsForStandalone(sourceData) {
+      const cloned = JSON.parse(JSON.stringify(sourceData));
+      const cache = new Map();
+      let embeddedCount = 0;
+      let skippedCount = 0;
+
+      function isLocalAssetPath(val) {
+        if (typeof val !== 'string') return false;
+        const v = val.trim();
+        if (!v || v.startsWith('data:') || v.startsWith('blob:') || /^https?:/i.test(v)) return false;
+        return /^(\.\/)?(images|files)\//i.test(v);
+      }
+
+      async function toDataUrl(relPath) {
+        if (cache.has(relPath)) return cache.get(relPath);
+        try {
+          const res = await fetch(relPath, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const blob = await res.blob();
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('read failed'));
+            reader.readAsDataURL(blob);
+          });
+          cache.set(relPath, dataUrl);
+          embeddedCount += 1;
+          return dataUrl;
+        } catch (err) {
+          skippedCount += 1;
+          cache.set(relPath, null);
+          return null;
+        }
+      }
+
+      async function walk(node) {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) {
+          for (let i = 0; i < node.length; i++) {
+            await walk(node[i]);
+          }
+          return;
+        }
+        const keys = Object.keys(node);
+        for (const k of keys) {
+          const v = node[k];
+          if (typeof v === 'string' && isLocalAssetPath(v)) {
+            const inlined = await toDataUrl(v.trim());
+            if (inlined) node[k] = inlined;
+          } else if (v && typeof v === 'object') {
+            await walk(v);
+          }
+        }
+      }
+
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        await walk(cloned);
+      }
+      return { data: cloned, embeddedCount, skippedCount };
     }
 
     function exportDataJson() {
@@ -7030,18 +7101,26 @@
       showToast('已导出数据文件 data.json');
     }
 
-    function exportStandaloneHtml() {
-      const htmlOut = buildCleanStandaloneHtml();
+    async function exportStandaloneHtml() {
+      showToast('正在打包图片与 PDF 到单个网页文件...');
+      const { data: embeddedData, embeddedCount, skippedCount } = await embedLocalAssetsForStandalone(appData);
+      const htmlOut = buildCleanStandaloneHtml(embeddedData);
       const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'index.html';
+      a.download = '王一丞_个人作品集.html';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('已导出独立网页 index.html');
+      if (embeddedCount > 0 && skippedCount === 0) {
+        showToast(`已导出独立单文件网页（内嵌 ${embeddedCount} 项图片/文档）`);
+      } else if (skippedCount > 0) {
+        showToast(`已导出网页（内嵌 ${embeddedCount} 项，${skippedCount} 项未读取到）`);
+      } else {
+        showToast('已导出独立网页 王一丞_个人作品集.html');
+      }
     }
 
     function utf8ToBase64(str) {
