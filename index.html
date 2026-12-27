@@ -8499,9 +8499,27 @@
   },
   "bgm": {
     "enabled": true,
-    "trackIndex": 0,
+    "trackIndex": "bgm-1797927710201",
     "customName": "",
-    "customUrl": ""
+    "customUrl": "",
+    "customTracks": [
+      {
+        "id": "bgm-1797927710201",
+        "name": "柑橘乌云",
+        "url": "./audio/bgm-customtracks-0-url-716783f2.mp3"
+      },
+      {
+        "id": "bgm-1797927720819",
+        "name": "浆果",
+        "url": "./audio/bgm-customtracks-1-url-3081a992.mp3"
+      },
+      {
+        "id": "bgm-1797928672478",
+        "name": "frozen heart",
+        "url": "./audio/bgm-customtracks-2-url-9992b8a9.mp3"
+      }
+    ],
+    "hiddenBuiltins": [0, 1, 2]
   },
   "specialThanks": "感谢每一位给予灵感、支持与鼓励的朋友。",
   "honors": [
@@ -9427,6 +9445,7 @@
       renderVideos();
       renderFullResume();
       updateEditModeUI();
+      if (window.refreshBgmWidget) window.refreshBgmWidget();
       if (window.lucide) {
         window.lucide.createIcons();
       }
@@ -10670,13 +10689,13 @@
             ? `<video id="vid-cinema-video" src="${escapeHtml(vid.videoUrl)}"${vid.coverUrl ? ` poster="${escapeHtml(vid.coverUrl)}"` : ''} controls autoplay playsinline webkit-playsinline class="w-full h-full"></video>`
             : `<div class="p-8 text-center text-zinc-300 space-y-3">
                  <i data-lucide="film" class="w-12 h-12 mx-auto" style="color:#F58A4B;"></i>
-                 <p class="text-sm">当前暂无本地视频文件。</p>
-                 ${vid.externalUrl
-                   ? `<a href="${escapeHtml(vid.externalUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium text-white v2-primary-btn">
-                        <span>前往外部平台观看</span>
-                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                 ${(vid.externalUrl && String(vid.externalUrl).trim())
+                   ? `<p class="text-sm text-zinc-100 leading-relaxed max-w-md mx-auto">${escapeHtml(t('video_ext_size_notice'))}</p>
+                      <a href="${escapeHtml(String(vid.externalUrl).trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium text-white v2-primary-btn">
+                        <span>${escapeHtml(t('video_ext_go_btn'))}</span>
                       </a>`
-                   : `<p class="text-xs text-zinc-400">开启右上角「编辑内容」可添加视频文件或外部平台链接。</p>`
+                   : `<p class="text-sm">当前暂无本地视频文件。</p>
+                      <p class="text-xs text-zinc-400">开启右上角「编辑内容」可添加视频文件或外部平台链接。</p>`
                  }
                </div>`
           }
@@ -10792,7 +10811,29 @@
       const fallbackDur = (current && current.duration) ? String(current.duration).trim() : '00:00';
 
       if (!video) {
-        if (playBtn) playBtn.addEventListener('click', () => openCinemaPlayerModal(current));
+        const extOverlay = document.getElementById('p5-ext-overlay');
+        if (extOverlay) {
+          const playOrb = stage ? stage.querySelector('.p5-play-orb') : null;
+          const showExtOverlay = () => {
+            extOverlay.classList.remove('hidden');
+            if (playOrb) playOrb.classList.add('hidden');
+          };
+          if (stage) {
+            stage.addEventListener('click', (ev) => {
+              if (ev.target && ev.target.closest && ev.target.closest('a')) return;
+              showExtOverlay();
+            });
+            stage.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                showExtOverlay();
+              }
+            });
+          }
+          if (playBtn) playBtn.addEventListener('click', showExtOverlay);
+        } else if (playBtn) {
+          playBtn.addEventListener('click', () => openCinemaPlayerModal(current));
+        }
         if (expandBtn) expandBtn.addEventListener('click', () => openCinemaPlayerModal(current));
         return;
       }
@@ -10988,12 +11029,14 @@
       const cover = (current.coverUrl || '').trim();
       const rawSrc = current.videoUrl ? String(current.videoUrl).trim() : '';
       const hasDirectVideo = Boolean(rawSrc);
+      const extUrl = current.externalUrl ? String(current.externalUrl).trim() : '';
+      const hasExternalOnly = !hasDirectVideo && Boolean(extUrl);
       const idxLabel = `${String(activeVideoIndex + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
       const durationLabel = (current.duration || '').trim() || '00:00';
 
       grid.innerHTML = `
         <div class="p5-player-shell">
-          <div class="p5-screen-stage${hasDirectVideo ? ' has-inline-video' : ''}"${hasDirectVideo ? '' : ` data-action="open-video" data-id="${escapeHtml(current.id)}"`} role="button" tabindex="0" aria-label="${escapeHtml(trData(current.title || '视频作品'))}">
+          <div class="p5-screen-stage${hasDirectVideo ? ' has-inline-video' : (hasExternalOnly ? ' has-external-video' : '')}"${(hasDirectVideo || hasExternalOnly) ? '' : ` data-action="open-video" data-id="${escapeHtml(current.id)}"`} role="button" tabindex="0" aria-label="${escapeHtml(trData(current.title || '视频作品'))}">
             ${hasDirectVideo
               ? `<video id="p5-inline-video" data-video-id="${escapeHtml(current.id)}" class="p5-screen-media" src="${escapeHtml(rawSrc)}"${cover ? ` poster="${escapeHtml(cover)}"` : ''} playsinline webkit-playsinline preload="metadata"></video>`
               : (cover
@@ -11010,6 +11053,14 @@
             <span class="p5-play-orb" aria-hidden="true">
               <i data-lucide="play" class="w-6 h-6 fill-current ml-0.5"></i>
             </span>
+            ${hasExternalOnly ? `
+            <div id="p5-ext-overlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 gap-3.5" style="background:rgba(9,11,16,0.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
+              <i data-lucide="film" class="w-10 h-10" style="color:#F58A4B;"></i>
+              <p class="text-xs sm:text-sm text-zinc-100 leading-relaxed max-w-md">${escapeHtml(t('video_ext_size_notice'))}</p>
+              <a href="${escapeHtml(extUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white v2-primary-btn" onclick="event.stopPropagation()">
+                <span>${escapeHtml(t('video_ext_go_btn'))}</span>
+              </a>
+            </div>` : ''}
           </div>
 
           <div class="p5-control-bar" aria-label="视频播放控制栏">
@@ -11775,10 +11826,12 @@
         activeGalleryFilter = target.getAttribute('data-cat');
         renderGallery();
         if (window.lucide) window.lucide.createIcons();
+        if (typeof window.__syncDynamicIsland === 'function') window.__syncDynamicIsland();
       } else if (action === 'filter-social') {
         activeSocialFilter = target.getAttribute('data-platform');
         renderSocial();
         if (window.lucide) window.lucide.createIcons();
+        if (typeof window.__syncDynamicIsland === 'function') window.__syncDynamicIsland();
       } else if (action === 'copy-account') {
         copyText(target.getAttribute('data-account'), '账号信息');
       } else if (action === 'delete-exp') {
@@ -11923,13 +11976,13 @@
                 ? `<video src="${escapeHtml(vid.videoUrl)}"${vid.coverUrl ? ` poster="${escapeHtml(vid.coverUrl)}"` : ''} controls autoplay playsinline webkit-playsinline class="w-full h-full"></video>`
                 : `<div class="p-8 text-center text-stone-300 space-y-3">
                      <i data-lucide="film" class="w-12 h-12 mx-auto text-orange-400"></i>
-                     <p class="text-sm">当前暂无本地视频文件。</p>
-                     ${vid.externalUrl
-                       ? `<a href="${escapeHtml(vid.externalUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-orange-600 text-white text-sm font-medium hover:bg-orange-700">
-                            <span>前往外部平台观看</span>
-                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                     ${(vid.externalUrl && String(vid.externalUrl).trim())
+                       ? `<p class="text-sm text-stone-100 leading-relaxed max-w-md mx-auto">${escapeHtml(t('video_ext_size_notice'))}</p>
+                          <a href="${escapeHtml(String(vid.externalUrl).trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-orange-600 text-white text-sm font-medium hover:bg-orange-700">
+                            <span>${escapeHtml(t('video_ext_go_btn'))}</span>
                           </a>`
-                       : `<p class="text-xs text-stone-400">开启右上角「编辑内容」可上传本地 MP4/WebM 视频或添加外部链接。</p>`
+                       : `<p class="text-sm">当前暂无本地视频文件。</p>
+                          <p class="text-xs text-stone-400">开启右上角「编辑内容」可上传本地 MP4/WebM 视频或添加外部链接。</p>`
                      }
                    </div>`
               }
@@ -12910,6 +12963,30 @@
       let stepCounter = 0;
       let isPlaying = false;
       let isPanelOpen = false;
+      let loadedAudioHref = '';
+      let playAttemptSeq = 0;
+      let currentCustomTrackId = '';
+      let currentFailedSet = null;
+      let currentFromAutoWake = false;
+      let userManuallyPaused = false;
+      let autoWakeArmed = false;
+
+      function normalizeAudioUrl(rawUrl) {
+        const url = String(rawUrl || '').trim();
+        if (!url) return '';
+        if (/^(data:|blob:)/i.test(url)) return url;
+        try { return encodeURI(decodeURI(url)); } catch (e) { return encodeURI(url); }
+      }
+
+      function resolveAudioHref(url) {
+        if (!url || /^(data:|blob:)/i.test(url)) return url;
+        try { return new URL(url, window.location.href).href; } catch (e) { return url; }
+      }
+
+      function hideSpeechBubble() {
+        const sb = document.getElementById('bgm-speech-bubble');
+        if (sb) sb.classList.add('hidden');
+      }
 
       function getBgmCfg() {
         if (!appData.bgm) appData.bgm = { enabled: true, trackIndex: 0, customTracks: [], hiddenBuiltins: [] };
@@ -12994,43 +13071,32 @@
         }
       }
 
-      function startPlayback() {
-        const cfg = getBgmCfg();
-        const tracks = getAllTracks();
-        stopSynthLoop();
-        stopCustomAudio();
-
-        if (tracks.length === 0) {
-          isPlaying = false;
-          updateBgmUI();
-          return;
-        }
-        const active = tracks.find(t => String(t.idx) === String(cfg.trackIndex)) || tracks[0];
-        cfg.trackIndex = active.idx;
-
-        if (active.isCustom && active.url) {
-          if (!customAudioEl) {
-            customAudioEl = new Audio();
-            customAudioEl.loop = true;
-            customAudioEl.volume = 0.45;
-          }
-          if (customAudioEl.src !== active.url) {
-            customAudioEl.src = active.url;
-          }
-          isPlaying = true;
-          customAudioEl.play().catch(() => {
-            isPlaying = false;
+      function ensureCustomAudioEl() {
+        if (!customAudioEl) {
+          customAudioEl = new Audio();
+          customAudioEl.loop = true;
+          customAudioEl.preload = 'auto';
+          customAudioEl.volume = 0.45;
+          customAudioEl.addEventListener('playing', () => {
+            isPlaying = true;
+            disarmAutoWake();
+            hideSpeechBubble();
             updateBgmUI();
           });
-          const sb = document.getElementById('bgm-speech-bubble');
-          if (sb) sb.classList.add('hidden');
-          updateBgmUI();
-          return;
+          customAudioEl.addEventListener('error', () => {
+            if (!isPlaying && !currentFromAutoWake) return;
+            const failed = currentFailedSet || new Set();
+            if (currentCustomTrackId) failed.add(String(currentCustomTrackId));
+            skipToNextPlayableTrack(currentCustomTrackId, failed, { fromAutoWake: currentFromAutoWake });
+          });
         }
+        return customAudioEl;
+      }
 
+      function startBuiltinSynth(builtinIdx) {
         const ctx = ensureAudioCtx();
         if (!ctx) return;
-        const track = BUILTIN_BGM_TRACKS[active.builtinIdx] || BUILTIN_BGM_TRACKS[0];
+        const track = BUILTIN_BGM_TRACKS[builtinIdx] || BUILTIN_BGM_TRACKS[0];
         const stepMs = Math.round((60 / track.bpm) * 1000);
         stepCounter = 0;
 
@@ -13052,11 +13118,94 @@
         }
 
         isPlaying = true;
-        const sb = document.getElementById('bgm-speech-bubble');
-        if (sb) sb.classList.add('hidden');
+        hideSpeechBubble();
         tick();
         synthTimer = setInterval(tick, stepMs);
+        if (ctx.state === 'running') disarmAutoWake();
         updateBgmUI();
+      }
+
+      function skipToNextPlayableTrack(failedIdx, failedSet, opts) {
+        const tracks = getAllTracks();
+        const cfg = getBgmCfg();
+        const nextTrack = tracks.find(t => String(t.idx) !== String(failedIdx) && !failedSet.has(String(t.idx)));
+        if (nextTrack) {
+          cfg.trackIndex = nextTrack.idx;
+          startPlayback({ failedSet, fromAutoWake: !!(opts && opts.fromAutoWake) });
+          return;
+        }
+        if (BUILTIN_BGM_TRACKS.length > 0) {
+          stopSynthLoop();
+          stopCustomAudio();
+          startBuiltinSynth(0);
+          return;
+        }
+        isPlaying = false;
+        updateBgmUI();
+      }
+
+      function startPlayback(opts) {
+        const cfg = getBgmCfg();
+        const tracks = getAllTracks();
+        const attemptId = ++playAttemptSeq;
+        const failedSet = (opts && opts.failedSet) ? opts.failedSet : new Set();
+        currentFailedSet = failedSet;
+        currentFromAutoWake = !!(opts && opts.fromAutoWake);
+        stopSynthLoop();
+        stopCustomAudio();
+
+        if (tracks.length === 0) {
+          isPlaying = false;
+          updateBgmUI();
+          return;
+        }
+        let active = tracks.find(t => String(t.idx) === String(cfg.trackIndex) && !failedSet.has(String(t.idx)));
+        if (!active) {
+          active = tracks.find(t => !failedSet.has(String(t.idx)));
+        }
+        if (!active) {
+          skipToNextPlayableTrack('', failedSet, opts);
+          return;
+        }
+        cfg.trackIndex = active.idx;
+
+        if (active.isCustom && active.url) {
+          const audio = ensureCustomAudioEl();
+          const normalizedUrl = normalizeAudioUrl(active.url);
+          const targetHref = resolveAudioHref(normalizedUrl);
+          currentCustomTrackId = String(active.idx);
+          if (loadedAudioHref !== targetHref) {
+            loadedAudioHref = targetHref;
+            audio.src = normalizedUrl;
+          }
+          isPlaying = true;
+          hideSpeechBubble();
+          updateBgmUI();
+          const p = audio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (attemptId !== playAttemptSeq) return;
+              isPlaying = true;
+              disarmAutoWake();
+              hideSpeechBubble();
+              updateBgmUI();
+            }).catch((err) => {
+              if (attemptId !== playAttemptSeq) return;
+              const errName = (err && err.name) || '';
+              if (errName === 'NotAllowedError') {
+                isPlaying = false;
+                updateBgmUI();
+                return;
+              }
+              if (errName === 'AbortError') return;
+              failedSet.add(String(active.idx));
+              skipToNextPlayableTrack(active.idx, failedSet, opts);
+            });
+          }
+          return;
+        }
+
+        startBuiltinSynth(active.builtinIdx);
       }
 
       let bgmPausedByVideo = false;
@@ -13143,6 +13292,7 @@
           }
         }
         if (window.lucide) window.lucide.createIcons();
+        if (typeof window.__syncDynamicIsland === 'function') window.__syncDynamicIsland();
       }
 
       // Expose refresh for renderAll / edit mode toggle
@@ -13192,7 +13342,9 @@
         if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume().catch(() => {});
         }
-        if (!isPlaying && !isPanelOpen) {
+        if (!isPlaying) {
+          userManuallyPaused = false;
+          getBgmCfg().enabled = true;
           startPlayback();
         }
         isPanelOpen = !isPanelOpen;
@@ -13217,10 +13369,13 @@
       togglePlayBtn.addEventListener('click', () => {
         const cfg = getBgmCfg();
         if (isPlaying) {
+          userManuallyPaused = true;
           cfg.enabled = false;
+          disarmAutoWake();
           stopPlayback();
           showToast('已暂停背景音乐');
         } else {
+          userManuallyPaused = false;
           cfg.enabled = true;
           startPlayback();
           showToast('已开启背景音乐');
@@ -13260,6 +13415,7 @@
         if (!btn) return;
         const idx = btn.getAttribute('data-bgm-track');
         const cfg = getBgmCfg();
+        userManuallyPaused = false;
         cfg.trackIndex = idx;
         cfg.enabled = true;
         if (isEditMode) saveState();
@@ -13348,32 +13504,49 @@
         if (pref && !exportTs) {
           const cfg = getBgmCfg();
           if (typeof pref.trackIndex === 'number' || typeof pref.trackIndex === 'string') cfg.trackIndex = pref.trackIndex;
-          if (typeof pref.enabled === 'boolean') cfg.enabled = pref.enabled;
+          if (typeof pref.enabled === 'boolean') {
+            cfg.enabled = pref.enabled;
+            if (pref.enabled === false) userManuallyPaused = true;
+          }
         }
       } catch (e) {}
 
-      // Auto-start softly on first valid iOS/browser gesture (click / touchend)
-      function tryAutoStartOnFirstTap(e) {
-        if (e.target && e.target.closest('#bgm-corner-widget')) return;
-        const cfg = getBgmCfg();
-        if (!cfg.enabled) {
-          document.removeEventListener('touchend', tryAutoStartOnFirstTap);
-          document.removeEventListener('click', tryAutoStartOnFirstTap);
+      // Capture-phase one-shot autoplay wake on first user gesture (survives stopPropagation on shutter cover)
+      function disarmAutoWake() {
+        if (!autoWakeArmed) return;
+        autoWakeArmed = false;
+        document.removeEventListener('pointerdown', wakeBgmOnFirstInteraction, { capture: true });
+        document.removeEventListener('click', wakeBgmOnFirstInteraction, { capture: true });
+        document.removeEventListener('touchend', wakeBgmOnFirstInteraction, { capture: true });
+        document.removeEventListener('keydown', wakeBgmOnFirstInteraction, { capture: true });
+      }
+
+      function wakeBgmOnFirstInteraction(e) {
+        if (userManuallyPaused || !getBgmCfg().enabled) {
+          disarmAutoWake();
           return;
         }
-        if (!isPlaying) {
-          startPlayback();
-        } else if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+        if (e && e.target && e.target.closest && e.target.closest('#bgm-corner-widget')) return;
+        if (isPlaying) {
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          if ((customAudioEl && !customAudioEl.paused) || (audioCtx && audioCtx.state === 'running')) {
+            disarmAutoWake();
+          }
+          return;
         }
-        // Only remove once AudioContext is actually running (or custom audio is playing)
-        if ((customAudioEl && !customAudioEl.paused) || (audioCtx && audioCtx.state === 'running')) {
-          document.removeEventListener('touchend', tryAutoStartOnFirstTap);
-          document.removeEventListener('click', tryAutoStartOnFirstTap);
-        }
+        startPlayback({ fromAutoWake: true });
       }
-      document.addEventListener('touchend', tryAutoStartOnFirstTap, { passive: true });
-      document.addEventListener('click', tryAutoStartOnFirstTap, { passive: true });
+
+      if (!userManuallyPaused && getBgmCfg().enabled) {
+        autoWakeArmed = true;
+        document.addEventListener('pointerdown', wakeBgmOnFirstInteraction, { capture: true, passive: true });
+        document.addEventListener('click', wakeBgmOnFirstInteraction, { capture: true, passive: true });
+        document.addEventListener('touchend', wakeBgmOnFirstInteraction, { capture: true, passive: true });
+        document.addEventListener('keydown', wakeBgmOnFirstInteraction, { capture: true, passive: true });
+      }
+      window.__wakeBgmOnInteraction = () => wakeBgmOnFirstInteraction(null);
 
       updateBgmUI();
     })();
@@ -13460,6 +13633,8 @@
         view_large: '查看大图',
         play_preview: '播放 / 预览',
         watch_platform: '原平台观看',
+        video_ext_size_notice: '因文件体量原因，请跳转至发布平台观看',
+        video_ext_go_btn: '前往发布平台观看 ↗',
         view_original: '查看原作品',
         copy_account: '复制账号名',
         work_data_showcase: '作品数据展示',
@@ -13551,6 +13726,8 @@
         view_large: 'View Image',
         play_preview: 'Play / Preview',
         watch_platform: 'Watch Original',
+        video_ext_size_notice: 'Due to file size, please watch on the original platform',
+        video_ext_go_btn: 'Watch on Platform ↗',
         view_original: 'Open Link',
         copy_account: 'Copy Account',
         work_data_showcase: 'Performance Record',
@@ -13642,6 +13819,8 @@
         view_large: '크게 보기',
         play_preview: '재생 / 미리보기',
         watch_platform: '원본 보기',
+        video_ext_size_notice: '파일 용량으로 인해 게시 플랫폼에서 시청해 주세요',
+        video_ext_go_btn: '게시 플랫폼에서 보기 ↗',
         view_original: '원본 링크',
         copy_account: '계정 복사',
         work_data_showcase: '성과 기록',
@@ -13733,6 +13912,8 @@
         view_large: '拡大表示',
         play_preview: '再生・プレビュー',
         watch_platform: '元サイトで見る',
+        video_ext_size_notice: 'ファイル容量の都合上、公開プラットフォームにてご覧ください',
+        video_ext_go_btn: '公開プラットフォームで見る ↗',
         view_original: '作品を見る',
         copy_account: 'アカウントコピー',
         work_data_showcase: '実績データ',
@@ -13824,6 +14005,8 @@
         view_large: 'Открыть',
         play_preview: 'Смотреть',
         watch_platform: 'Оригинал',
+        video_ext_size_notice: 'Из-за большого размера файла, пожалуйста, посмотрите на исходной платформе',
+        video_ext_go_btn: 'Смотреть на платформе ↗',
         view_original: 'Открыть ссылку',
         copy_account: 'Копировать аккаунт',
         work_data_showcase: 'Показатели',
@@ -13915,6 +14098,8 @@
         view_large: 'Agrandir',
         play_preview: 'Lire / Aperçu',
         watch_platform: 'Voir l’original',
+        video_ext_size_notice: 'En raison de la taille du fichier, veuillez visionner sur la plateforme d’origine',
+        video_ext_go_btn: 'Voir sur la plateforme ↗',
         view_original: 'Ouvrir le lien',
         copy_account: 'Copier le compte',
         work_data_showcase: 'Performances',
@@ -14472,6 +14657,7 @@
       let widgetW = 64, widgetH = 64;
       let moveRaf = 0;
       let dragging = false;
+      let maxMoveDist = 0;
       let pointerActive = false;
       let activePointerId = null;
 
@@ -14479,6 +14665,7 @@
         pointerActive = true;
         activePointerId = e.pointerId;
         dragging = false;
+        maxMoveDist = 0;
         curDx = 0;
         curDy = 0;
         window.__bgmJustDragged = false;
@@ -14500,7 +14687,9 @@
         if (!pointerActive || e.pointerId !== activePointerId) return;
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
-        if (!dragging && Math.hypot(dx, dy) > 10) {
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxMoveDist) maxMoveDist = dist;
+        if (!dragging && dist >= 6) {
           dragging = true;
           handle.classList.remove('is-pressed');
           widget.style.right = 'auto';
@@ -14529,7 +14718,11 @@
         const releasedId = activePointerId;
         activePointerId = null;
         if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
-        if (!dragging) return;
+        if (!dragging || maxMoveDist < 6) {
+          dragging = false;
+          window.__bgmJustDragged = false;
+          return;
+        }
         dragging = false;
         try { if (releasedId !== null) handle.releasePointerCapture(releasedId); } catch (_) {}
         window.__bgmJustDragged = true;
@@ -16398,6 +16591,9 @@
 
         function setCoverOpen(open) {
           coverEl.classList.remove('is-dragging');
+          if (open && typeof window.__wakeBgmOnInteraction === 'function') {
+            window.__wakeBgmOnInteraction();
+          }
           animateTo(open, open ? 780 : 680);
         }
         window.__isCoverShutterOpen = function () { return !!shutterOpen; };
@@ -17467,6 +17663,7 @@
         lblMo.observe(labelTarget, { childList: true, characterData: true, subtree: true });
       }
       syncDynamicIsland();
+      window.__syncDynamicIsland = syncDynamicIsland;
 
       // 4. Hook switchPage for Aura Mood + Sliding Pill + Editorial Mask Reveal + Count-up
       function animateNumericBadge(el) {
