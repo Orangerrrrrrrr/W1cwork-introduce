@@ -8820,6 +8820,11 @@
           try { localStorage.setItem('job_portfolio_data_v1', JSON.stringify(appData)); } catch (e) {}
           try { renderAll(); } catch (e) { console.warn('[W1cwork] renderAll after remote load:', e); }
           try {
+            if (typeof window.__syncBgmFromRemoteData === 'function') {
+              window.__syncBgmFromRemoteData();
+            }
+          } catch (e) { console.warn('[W1cwork] syncBgmFromRemoteData:', e); }
+          try {
             if (typeof currentLang !== 'undefined' && currentLang !== 'zh') {
               applyLanguage(currentLang, true);
             }
@@ -13010,14 +13015,15 @@
       function getAllTracks() {
         const cfg = getBgmCfg();
         const list = [];
-        BUILTIN_BGM_TRACKS.forEach((t, idx) => {
-          if (!cfg.hiddenBuiltins.includes(idx)) {
-            list.push({ idx: String(idx), builtinIdx: idx, name: t.name, isCustom: false });
-          }
-        });
+        // Prioritize uploaded customTracks before built-in synth tracks
         cfg.customTracks.forEach(ct => {
           if (ct && ct.url) {
             list.push({ idx: String(ct.id), name: ct.name || '自定义背景音乐', url: ct.url, isCustom: true });
+          }
+        });
+        BUILTIN_BGM_TRACKS.forEach((t, idx) => {
+          if (!cfg.hiddenBuiltins.includes(idx)) {
+            list.push({ idx: String(idx), builtinIdx: idx, name: t.name, isCustom: false });
           }
         });
         return list;
@@ -13160,6 +13166,9 @@
           return;
         }
         let active = tracks.find(t => String(t.idx) === String(cfg.trackIndex) && !failedSet.has(String(t.idx)));
+        if (!active) {
+          active = tracks.find(t => t.isCustom && !failedSet.has(String(t.idx)));
+        }
         if (!active) {
           active = tracks.find(t => !failedSet.has(String(t.idx)));
         }
@@ -13503,7 +13512,16 @@
         const pref = JSON.parse(localStorage.getItem('job_portfolio_bgm_pref_v1') || 'null');
         if (pref && !exportTs) {
           const cfg = getBgmCfg();
-          if (typeof pref.trackIndex === 'number' || typeof pref.trackIndex === 'string') cfg.trackIndex = pref.trackIndex;
+          const allTracks = getAllTracks();
+          if (typeof pref.trackIndex === 'number' || typeof pref.trackIndex === 'string') {
+            const prefId = String(pref.trackIndex);
+            const matched = allTracks.find(t => String(t.idx) === prefId);
+            const hasCustom = allTracks.some(t => t.isCustom);
+            // Don't let a stale numeric default index override uploaded customTracks
+            if (matched && !(hasCustom && !matched.isCustom)) {
+              cfg.trackIndex = matched.idx;
+            }
+          }
           if (typeof pref.enabled === 'boolean') {
             cfg.enabled = pref.enabled;
             if (pref.enabled === false) userManuallyPaused = true;
@@ -13512,6 +13530,15 @@
       } catch (e) {}
 
       // Capture-phase one-shot autoplay wake on first user gesture (survives stopPropagation on shutter cover)
+      function armAutoWake() {
+        if (autoWakeArmed || userManuallyPaused || !getBgmCfg().enabled) return;
+        autoWakeArmed = true;
+        document.addEventListener('pointerdown', wakeBgmOnFirstInteraction, { capture: true, passive: true });
+        document.addEventListener('click', wakeBgmOnFirstInteraction, { capture: true, passive: true });
+        document.addEventListener('touchend', wakeBgmOnFirstInteraction, { capture: true, passive: true });
+        document.addEventListener('keydown', wakeBgmOnFirstInteraction, { capture: true, passive: true });
+      }
+
       function disarmAutoWake() {
         if (!autoWakeArmed) return;
         autoWakeArmed = false;
@@ -13539,13 +13566,28 @@
         startPlayback({ fromAutoWake: true });
       }
 
-      if (!userManuallyPaused && getBgmCfg().enabled) {
-        autoWakeArmed = true;
-        document.addEventListener('pointerdown', wakeBgmOnFirstInteraction, { capture: true, passive: true });
-        document.addEventListener('click', wakeBgmOnFirstInteraction, { capture: true, passive: true });
-        document.addEventListener('touchend', wakeBgmOnFirstInteraction, { capture: true, passive: true });
-        document.addEventListener('keydown', wakeBgmOnFirstInteraction, { capture: true, passive: true });
-      }
+      // Sync & prioritize remote data.json customTracks immediately after fetch('data.json') resolves
+      window.__syncBgmFromRemoteData = function () {
+        const cfg = getBgmCfg();
+        const customIds = cfg.customTracks.filter(ct => ct && ct.url).map(ct => String(ct.id));
+        if (customIds.length > 0 && !customIds.includes(String(cfg.trackIndex))) {
+          cfg.trackIndex = customIds[0];
+        }
+        currentFailedSet = null;
+        updateBgmUI();
+
+        const isPlayingSynth = Boolean(synthTimer);
+        const isPlayingStaleCustom = isPlaying && !isPlayingSynth && String(currentCustomTrackId) !== String(cfg.trackIndex);
+        if ((isPlayingSynth || isPlayingStaleCustom) && customIds.length > 0 && !userManuallyPaused && cfg.enabled) {
+          stopSynthLoop();
+          stopCustomAudio();
+          startPlayback({ fromAutoWake: currentFromAutoWake });
+        } else if (!isPlaying && !userManuallyPaused && cfg.enabled) {
+          armAutoWake();
+        }
+      };
+
+      armAutoWake();
       window.__wakeBgmOnInteraction = () => wakeBgmOnFirstInteraction(null);
 
       updateBgmUI();
