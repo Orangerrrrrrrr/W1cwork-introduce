@@ -7,12 +7,12 @@
     "location": "北京、天津",
     "bio": "掌握各类AI Agent应用，拥有采写编评全流程经验，熟悉办公室活动组织与日常管理工作。\n专业基础扎实，审美良好，擅长内容创作与视觉产出。",
     "email": "wang1cheng04042@163.com",
-    "wechat": "15040912108",
+    "wechat": "W1Cen_n3",
     "avatarUrl": "./images/profile-avatarurl-01144825.jpg",
     "heroTags": [
       {
         "id": "ht-1",
-        "text": "AI / Agent / GAI",
+        "text": "Agent 工作流",
         "color": "apricot"
       },
       {
@@ -47,7 +47,7 @@
       },
       {
         "id": "ht-1797509334473",
-        "text": "责任心",
+        "text": "Study ability",
         "color": "sky"
       }
     ],
@@ -60,7 +60,7 @@
       "company": "沈阳师范大学",
       "period": "2023.07",
       "summary": "参与课程视频的录制与后期剪辑，接触课程视频从素材采集到成片输出的基础流程。",
-      "timelinePos": 0.3029
+      "timelinePos": 0.3418
     },
     {
       "id": "exp-1797513945322",
@@ -76,7 +76,7 @@
       "company": "沈阳师范大学",
       "period": "2024.03–2025.07",
       "summary": "参与影视课堂与影视沙龙的选题策划与流程设计，累计完成课堂实录12小时；策划影视沙龙4期。",
-      "timelinePos": 0.5311
+      "timelinePos": 0.6013
     },
     {
       "id": "exp-1797513873582",
@@ -84,7 +84,7 @@
       "company": "沈阳师范大学新闻与传播学院",
       "period": "2023.10-2024.10",
       "summary": "统筹办公室日常事务，负责文件归档、通知下发、会议记录与物资管理等工作，对接学院内10余个部门，确保各部门有效协同。负责学院内规章制度制定，活动主持管理。",
-      "timelinePos": 0.6257
+      "timelinePos": 0.7792
     },
     {
       "id": "exp-1797513816949",
@@ -92,7 +92,7 @@
       "company": "高途教育集团",
       "period": " 2024.09–2025.09",
       "summary": "承担高途在校园端的宣传推广落地，完成线下宣传活动的策划、物料对接与现场执行，对接校内在读学生组织与班级社群，形成覆盖5个以上校园组织、近10个二级学院的校园触达渠道。",
-      "timelinePos": 0.7221
+      "timelinePos": 0.9552
     },
     {
       "id": "exp-1797513787349",
@@ -100,7 +100,7 @@
       "company": "沈阳师范大学",
       "period": "2024.04",
       "summary": "承担双选会线上直播的后台保障，负责场地布置、设备调试、直播流程维护与现场秩序管理，保障突发情况及时响应。保障现场多家用人单位线上宣岗顺利完成，助力用人单位与学生双向沟通，活动全程未出现流程事故。",
-      "timelinePos": 0.4291
+      "timelinePos": 0.4697
     },
     {
       "id": "exp-1797513726808",
@@ -136,13 +136,6 @@
     "word/excel"
   ],
   "gallery": [
-    {
-      "id": "img-1797929842085",
-      "title": "奥森摄影",
-      "category": "摄影作品",
-      "imageUrl": "./images/gallery-0-imageurl-361e7de9.jpg",
-      "description": ""
-    },
     {
       "id": "img-1797513033245",
       "title": "“媒体师大”作品",
@@ -251,7 +244,7 @@
   },
   "bgm": {
     "enabled": true,
-    "trackIndex": "bgm-1797927710201",
+    "trackIndex": "bgm-1797928672478",
     "customName": "",
     "customUrl": "",
     "customTracks": [
@@ -316,7 +309,7 @@
       "issuer": "工业和信息化部人才交流中心",
       "date": "2025.06",
       "note": "",
-      "imageUrl": "./images/honors-4-imageurl-047eb0ab.jpg"
+      "imageUrl": "./images/honors-4-imageurl-b47fdf1c.jpg"
     },
     {
       "id": "honor-1797512029235",
@@ -325,6 +318,144 @@
       "date": "2024.11",
       "note": "",
       "imageUrl": "./images/honors-5-imageurl-139cace7.jpg"
+    }
+  ],
+  "tools": [
+    {
+      "id": "tool-vellumos",
+      "title": "VellumOS（EnrollOS）",
+      "subtitle": "本地优先、零隐私泄露的 AI 招生运营与内容生产独立桌面工作台",
+      "category": "桌面工作台",
+      "status": "已打包发布 · Windows",
+      "role": "产品架构 / 全栈搭建",
+      "summary": "围绕真实招生咨询与日常内容生产痛点打造的独立桌面应用。支持自定义知识库添加与智能整理、零 PII 隐私脱敏助手、61 条反 AI 味质检规则与活动名册流转统一收进本地客户端，开箱即用。",
+      "workflowBadge": "AI WORKFLOW",
+      "workflowSummary": "业务痛点针对 → 全文AI智能检索知识库 → 独立桌面端 → 日常工作流",
+      "workflowSteps": [
+        "业务痛点针对",
+        "全文AI智能检索知识库",
+        "独立桌面端",
+        "日常工作流"
+      ],
+      "heroMetric": {
+        "value": "45K RAG",
+        "label": "ZERO-PII LOCAL DESKTOP"
+      },
+      "highlights": [
+        "45K 自适应知识库检索 + Zero-PII 隐私脱敏",
+        "反 AI 味内容工坊 2.0（61 条禁用表达质检）",
+        "名册管理、活动策划与 Windows 独立安装包"
+      ],
+      "metrics": [
+        {
+          "label": "知识库容量",
+          "value": "45K 字符"
+        },
+        {
+          "label": "合规策略",
+          "value": "Zero-PII"
+        },
+        {
+          "label": "交付形态",
+          "value": "独立桌面端"
+        }
+      ],
+      "techStack": [
+        "React",
+        "TypeScript",
+        "FastAPI",
+        "SQLite FTS5",
+        "PyInstaller"
+      ],
+      "coverImage": "./images/297b0c5c.jpg",
+      "secondaryImage": "",
+      "sliceImage": "",
+      "demoVideoUrl": "",
+      "repoOrLiveUrl": "",
+      "slices": [
+        {
+          "title": "知识库检索",
+          "detail": "45K 自适应召回",
+          "accent": "gold"
+        },
+        {
+          "title": "本地质检",
+          "detail": "61 条去 AI 味规则",
+          "accent": "orange"
+        },
+        {
+          "title": "零隐私",
+          "detail": "Zero-PII 脱敏网关",
+          "accent": "neutral"
+        }
+      ]
+    },
+    {
+      "id": "tool-jelly-fit",
+      "title": "严丝合缝 · 果冻怪怪盒（奶家人）",
+      "subtitle": "基于零 DOM Canvas 2D 物理引擎的解压装箱抖音小游戏",
+      "category": "互动小游戏",
+      "status": "抖音小游戏筹备中",
+      "role": "玩法策划 / 引擎开发",
+      "summary": "从休闲解压与强手感反馈出发，采用零 DOM Canvas 2D + 弹簧物理引擎构建。包含 10 个通过数学验证的关卡与无限捏捏沙盒，整包仅 786 KB，支持 360° 自由旋转与挤压形变。",
+      "workflowBadge": "GAME LOOP",
+      "workflowSummary": "玩法构想 → 数学验证关卡 → Canvas 物理 → 小游戏打包",
+      "workflowSteps": [
+        "玩法构想",
+        "数学验证关卡",
+        "Canvas 物理",
+        "小游戏打包"
+      ],
+      "heroMetric": {
+        "value": "60 FPS",
+        "label": "786KB ZERO-DOM CANVAS"
+      },
+      "highlights": [
+        "10 个数学验证关卡 + 无限自由捏捏沙盒",
+        "360° 连续自由旋转与三档弹性挤压手感",
+        "整包仅 786 KB，内置 12 只果冻彩蛋"
+      ],
+      "metrics": [
+        {
+          "label": "整包体积",
+          "value": "786 KB"
+        },
+        {
+          "label": "验证关卡",
+          "value": "10 / 10"
+        },
+        {
+          "label": "渲染架构",
+          "value": "零 DOM"
+        }
+      ],
+      "techStack": [
+        "Canvas 2D",
+        "Spring Physics",
+        "Douyin Mini-Game"
+      ],
+      "coverImage": "./images/a662b92e.jpg",
+      "secondaryImage": "",
+      "sliceImage": "",
+      "demoVideoUrl": "",
+      "repoOrLiveUrl": "",
+      "slices": [
+        {
+          "title": "轻量引擎",
+          "detail": "零 DOM · 786 KB",
+          "accent": "gold"
+        },
+        {
+          "title": "弹簧手感",
+          "detail": "360° 旋转挤压",
+          "accent": "orange"
+        },
+        {
+          "title": "关卡验证",
+          "detail": "10/10 数学可解",
+          "accent": "neutral"
+        }
+      ]
     }
   ]
 }
