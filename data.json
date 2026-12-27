@@ -133,7 +133,8 @@
     "剪映",
     "数据分析与复盘",
     "Agent",
-    "word/excel"
+    "word/excel",
+    "Vibe Coding"
   ],
   "gallery": [
     {
@@ -404,10 +405,10 @@
     },
     {
       "id": "tool-jelly-fit",
-      "title": "严丝合缝 · 果冻怪怪盒（奶家人）",
+      "title": "拼好蛙",
       "subtitle": "基于零 DOM Canvas 2D 物理引擎的解压装箱抖音小游戏",
       "category": "互动小游戏",
-      "status": "抖音小游戏筹备中",
+      "status": "抖音兴趣卡小游戏",
       "role": "玩法策划 / 引擎开发",
       "summary": "从休闲解压与强手感反馈出发，采用零 DOM Canvas 2D + 弹簧物理引擎构建。包含 10 个通过数学验证的关卡与无限捏捏沙盒，整包仅 786 KB，支持 360° 自由旋转与挤压形变。",
       "workflowBadge": "GAME LOOP",
