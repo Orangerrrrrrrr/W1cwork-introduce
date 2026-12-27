@@ -236,7 +236,19 @@
       "description": "5月21日，沈阳师范大学第十六届读书文化节主题讲座《AI时代我们还需要阅读吗？》在图书馆五楼报告厅举行，特邀鲁迅文学奖得主、辽宁省作协副主席鲍尔吉·原野担任主讲嘉宾。"
     }
   ],
-  "videos": [],
+  "videos": [
+    {
+      "id": "vid-1798365560729",
+      "_paletteIdx": 2,
+      "title": "《主动》自制MV",
+      "duration": "2:45",
+      "role": "ai制作人",
+      "videoUrl": "",
+      "coverUrl": "./images/fbe6aa11.jpg",
+      "externalUrl": "https://weixin.qq.com/sph/AIi9BmSSRG",
+      "description": ""
+    }
+  ],
   "resumePdf": {
     "name": "王一丞_个人简历.pdf",
     "dataUrl": "./files/resumepdf-dataurl-cb0e6943.pdf",
