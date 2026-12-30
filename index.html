@@ -4438,11 +4438,24 @@
       transform: translate3d(0, 0, 0);
     }
     .wb-left-header {
+      position: relative;
       text-align: left;
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
+      border-radius: 14px;
+      outline: 1px dashed transparent;
+      outline-offset: 10px;
+      transition: outline-color 0.2s ease, background-color 0.2s ease;
+    }
+    .wb-left-header.is-edit-clickable:hover {
+      outline-color: rgba(232, 111, 44, 0.55);
+      background: rgba(232, 111, 44, 0.04);
+    }
+    .wb-header-edit-badge {
+      top: -12px;
+      right: 0;
     }
     .wb-display-title {
       font-family: "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, "PingFang SC", serif;
@@ -4459,6 +4472,7 @@
       color: var(--v2-text-muted);
       max-width: 28rem;
       line-height: 1.58;
+      white-space: pre-line;
     }
 
     /* Vertical Numbered Project Switcher */
@@ -7828,10 +7842,11 @@
       <div class="v2-section-inner wb-split-grid">
         <!-- Left Column: Overview + Vertical Numbered Switcher + Actions -->
         <div class="wb-left-col">
-          <div class="wb-left-header">
-            <span class="v2-eyebrow">02 · STUDIO WORKBENCH</span>
-            <h2 class="wb-display-title" data-i18n="title_workbench">技能分支与自建工作台</h2>
-            <p class="wb-subtitle-line" data-i18n="wb_subtitle">根据真实内容与运营痛点搭建可复用工作台，把个人能力沉淀成稳定工作流。</p>
+          <div id="wb-left-header" class="wb-left-header">
+            <button type="button" id="wb-edit-header-btn" class="wb-edit-badge wb-header-edit-badge no-print hidden" title="点击编辑顶部角标、大标题与说明文案">编辑</button>
+            <span id="wb-eyebrow" class="v2-eyebrow">02 · STUDIO WORKBENCH</span>
+            <h2 id="wb-display-title" class="wb-display-title">技能分支与自建工作台</h2>
+            <p id="wb-subtitle-line" class="wb-subtitle-line">根据真实内容与运营痛点搭建可复用工作台，把个人能力沉淀成稳定工作流。</p>
           </div>
 
           <div id="wb-vertical-switcher" class="wb-vlist" role="tablist" aria-orientation="vertical" aria-label="切换工作台项目"></div>
@@ -8522,6 +8537,11 @@
     "hiddenBuiltins": [0, 1, 2]
   },
   "specialThanks": "感谢每一位给予灵感、支持与鼓励的朋友。",
+  "workbenchHeader": {
+    "eyebrow": "02 · STUDIO WORKBENCH",
+    "title": "技能分支与自建工作台",
+    "subtitle": "根据真实内容与运营痛点搭建可复用工作台，把个人能力沉淀成稳定工作流。"
+  },
   "honors": [
     {
       "id": "honor-1",
@@ -14198,6 +14218,11 @@
       (appData.socialLinks || []).forEach(s => { add(s.platform); add(s.title); add(s.account); add(s.metrics); add(s.description); });
       (appData.videos || []).forEach(v => { add(v.title); add(v.role); add(v.description); });
       (appData.honors || []).forEach(h => { add(h.title); add(h.issuer); add(h.date); add(h.note); });
+      if (appData.workbenchHeader && typeof appData.workbenchHeader === 'object') {
+        add(appData.workbenchHeader.eyebrow);
+        add(appData.workbenchHeader.title);
+        add(appData.workbenchHeader.subtitle);
+      }
       add(appData.specialThanks);
       return Array.from(set);
     }
@@ -15215,7 +15240,153 @@
       if (stage) stage.classList.remove('wb-is-entered');
     };
 
+    const WB_DEFAULT_HEADER = {
+      eyebrow: '02 · STUDIO WORKBENCH',
+      title: '技能分支与自建工作台',
+      subtitle: '根据真实内容与运营痛点搭建可复用工作台，把个人能力沉淀成稳定工作流。'
+    };
+
+    function ensureWorkbenchHeader() {
+      if (!appData || typeof appData !== 'object') return { ...WB_DEFAULT_HEADER };
+      const fb = (DEFAULT_DATA && DEFAULT_DATA.workbenchHeader && typeof DEFAULT_DATA.workbenchHeader === 'object')
+        ? DEFAULT_DATA.workbenchHeader
+        : WB_DEFAULT_HEADER;
+      if (!appData.workbenchHeader || typeof appData.workbenchHeader !== 'object') {
+        appData.workbenchHeader = {
+          eyebrow: typeof fb.eyebrow === 'string' ? fb.eyebrow : WB_DEFAULT_HEADER.eyebrow,
+          title: typeof fb.title === 'string' ? fb.title : WB_DEFAULT_HEADER.title,
+          subtitle: typeof fb.subtitle === 'string' ? fb.subtitle : WB_DEFAULT_HEADER.subtitle
+        };
+      } else {
+        if (typeof appData.workbenchHeader.eyebrow !== 'string') appData.workbenchHeader.eyebrow = WB_DEFAULT_HEADER.eyebrow;
+        if (typeof appData.workbenchHeader.title !== 'string') appData.workbenchHeader.title = WB_DEFAULT_HEADER.title;
+        if (typeof appData.workbenchHeader.subtitle !== 'string') appData.workbenchHeader.subtitle = WB_DEFAULT_HEADER.subtitle;
+      }
+      return appData.workbenchHeader;
+    }
+
+    function renderWorkbenchHeader() {
+      const headerWrap = document.getElementById('wb-left-header');
+      const editBtn = document.getElementById('wb-edit-header-btn');
+      const eyebrowEl = document.getElementById('wb-eyebrow');
+      const titleEl = document.getElementById('wb-display-title');
+      const subEl = document.getElementById('wb-subtitle-line');
+      if (!headerWrap) return;
+
+      const hdr = ensureWorkbenchHeader();
+      const rawEyebrow = hdr.eyebrow;
+      const rawTitle = hdr.title;
+      const rawSubtitle = hdr.subtitle;
+
+      const zhDefaultTitle = (typeof I18N !== 'undefined' && I18N.zh && I18N.zh.title_workbench) || WB_DEFAULT_HEADER.title;
+      const zhDefaultSub = (typeof I18N !== 'undefined' && I18N.zh && I18N.zh.wb_subtitle) || WB_DEFAULT_HEADER.subtitle;
+
+      const isNonZh = typeof currentLang !== 'undefined' && currentLang !== 'zh';
+      const displayEyebrow = (isNonZh && rawEyebrow) ? trData(rawEyebrow) : rawEyebrow;
+      const displayTitle = (isNonZh && rawTitle)
+        ? (rawTitle === zhDefaultTitle ? wbT('title_workbench', rawTitle) : trData(rawTitle))
+        : rawTitle;
+      const displaySub = (isNonZh && rawSubtitle)
+        ? (rawSubtitle === zhDefaultSub ? wbT('wb_subtitle', rawSubtitle) : trData(rawSubtitle))
+        : rawSubtitle;
+
+      if (eyebrowEl) {
+        eyebrowEl.textContent = displayEyebrow;
+        eyebrowEl.classList.toggle('hidden', !displayEyebrow.trim());
+      }
+      if (titleEl) {
+        titleEl.textContent = displayTitle;
+        titleEl.classList.toggle('hidden', !displayTitle.trim());
+      }
+      if (subEl) {
+        subEl.textContent = displaySub;
+        subEl.classList.toggle('hidden', !displaySub.trim());
+      }
+
+      const allEmpty = !rawEyebrow.trim() && !rawTitle.trim() && !rawSubtitle.trim();
+      let emptyHint = document.getElementById('wb-header-empty-hint');
+      if (allEmpty && isEditMode) {
+        if (!emptyHint) {
+          emptyHint = document.createElement('p');
+          emptyHint.id = 'wb-header-empty-hint';
+          emptyHint.className = 'text-xs italic opacity-70 py-2';
+          emptyHint.style.color = 'var(--v2-text-muted)';
+          emptyHint.textContent = '标题与说明已隐藏，点击此处或右上角「编辑」重新设置';
+          headerWrap.appendChild(emptyHint);
+        }
+        emptyHint.classList.remove('hidden');
+      } else if (emptyHint) {
+        emptyHint.classList.add('hidden');
+      }
+
+      headerWrap.classList.toggle('is-edit-clickable', Boolean(isEditMode));
+      if (isEditMode) {
+        headerWrap.setAttribute('title', '点击编辑顶部角标、大标题与说明文案');
+        headerWrap.setAttribute('role', 'button');
+        headerWrap.setAttribute('tabindex', '0');
+      } else {
+        headerWrap.removeAttribute('title');
+        headerWrap.removeAttribute('role');
+        headerWrap.removeAttribute('tabindex');
+      }
+      if (editBtn) {
+        editBtn.classList.toggle('hidden', !isEditMode);
+      }
+    }
+
+    function openWorkbenchHeaderModal() {
+      const hdr = ensureWorkbenchHeader();
+      openModal('编辑工作台标题与文案', `
+        <form id="wb-header-edit-form" class="space-y-4 text-sm">
+          <div class="p-3 rounded-2xl bg-orange-50/50 border border-orange-200/60 text-xs text-stone-600 leading-relaxed">
+            可自定义工作台展示页左侧的顶部角标、大标题与底部说明文案；任意一项留空即可隐藏对应行。
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">顶部角标文案（留空可隐藏）</label>
+            <input name="eyebrow" value="${escapeHtml(hdr.eyebrow || '')}" placeholder="${escapeHtml(WB_DEFAULT_HEADER.eyebrow)}" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">大标题（留空可隐藏）</label>
+            <input name="title" value="${escapeHtml(hdr.title || '')}" placeholder="${escapeHtml(WB_DEFAULT_HEADER.title)}" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">底部说明文案（支持换行，留空可隐藏）</label>
+            <textarea name="subtitle" rows="3" placeholder="${escapeHtml(WB_DEFAULT_HEADER.subtitle)}" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white">${escapeHtml(hdr.subtitle || '')}</textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button type="button" id="wb-header-reset-btn" class="px-3.5 py-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 text-xs font-medium">恢复默认</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-stone-600">取消</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-semibold">保存修改</button>
+            </div>
+          </div>
+        </form>
+      `);
+      document.getElementById('wb-header-reset-btn')?.addEventListener('click', () => {
+        const form = document.getElementById('wb-header-edit-form');
+        if (!form) return;
+        form.elements.eyebrow.value = WB_DEFAULT_HEADER.eyebrow;
+        form.elements.title.value = WB_DEFAULT_HEADER.title;
+        form.elements.subtitle.value = WB_DEFAULT_HEADER.subtitle;
+        showToast('已填入默认文案，点击「保存修改」生效');
+      });
+      document.getElementById('wb-header-edit-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        appData.workbenchHeader = {
+          eyebrow: String(fd.get('eyebrow') ?? '').trim(),
+          title: String(fd.get('title') ?? '').trim(),
+          subtitle: String(fd.get('subtitle') ?? '').replace(/\r\n/g, '\n').trim()
+        };
+        saveState();
+        renderWorkbenchHeader();
+        closeModal();
+        showToast('工作台标题与文案已更新');
+      });
+    }
+
     function renderWorkbench(opts = {}) {
+      renderWorkbenchHeader();
       const tools = ensureTools();
       if (activeToolIndex >= tools.length) activeToolIndex = 0;
       const skillStrip = document.getElementById('wb-skills-strip');
@@ -15874,6 +16045,22 @@
       document.getElementById('wb-view-detail-btn')?.addEventListener('click', (e) => {
         const id = e.currentTarget.getAttribute('data-tool-id');
         if (id) openToolDetailModal(id);
+      });
+      document.getElementById('wb-edit-header-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isEditMode) openWorkbenchHeaderModal();
+      });
+      document.getElementById('wb-left-header')?.addEventListener('click', (e) => {
+        if (!isEditMode) return;
+        if (e.target.closest && e.target.closest('#wb-edit-header-btn')) return;
+        openWorkbenchHeaderModal();
+      });
+      document.getElementById('wb-left-header')?.addEventListener('keydown', (e) => {
+        if (!isEditMode) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openWorkbenchHeaderModal();
+        }
       });
       document.getElementById('wb-edit-current-btn')?.addEventListener('click', (e) => {
         const id = e.currentTarget.getAttribute('data-tool-id');
