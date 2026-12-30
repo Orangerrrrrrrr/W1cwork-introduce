@@ -4788,6 +4788,399 @@
       object-position: top center;
       display: block;
     }
+    .wb-hero-slide-stack {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .wb-hero-viewport img.wb-hero-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      opacity: 0;
+      transform: scale(1.02);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      user-select: none;
+    }
+    .wb-hero-viewport img.wb-hero-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .wb-hero-dots {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background: rgba(15, 17, 23, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .wb-hero-dot {
+      width: 6px;
+      height: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.48);
+      cursor: pointer;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+    .wb-hero-dot.is-active {
+      width: 18px;
+      background: #F58A4B;
+    }
+    .wb-hero-zoom-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(15, 17, 23, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      pointer-events: none;
+    }
+    .wb-layer-hero:hover .wb-hero-zoom-hint,
+    .wb-layer-hero:focus-visible .wb-hero-zoom-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .wb-layer-secondary.is-zoom-clickable,
+    .wb-layer-workflow.is-zoom-clickable {
+      cursor: zoom-in;
+    }
+    .wb-layer-hero.is-zoom-clickable {
+      cursor: zoom-in;
+    }
+
+    /* Orbital Floating Image Lightbox (P2 Showcase) */
+    #wb-lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(232, 111, 44, 0.14) 0%, rgba(10, 12, 18, 0.88) 54%, rgba(7, 8, 12, 0.96) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    #wb-lightbox-backdrop.is-open {
+      display: flex;
+      opacity: 1;
+    }
+    #wb-lightbox-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(0.85rem, 2.2vw, 1.5rem) clamp(1rem, 2.8vw, 2rem);
+      overflow: hidden;
+    }
+    .wb-lb-topbar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+    .wb-lb-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+    .wb-lb-project-title {
+      color: #F8FAFC;
+      font-size: clamp(0.88rem, 1.25vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wb-lb-counter {
+      padding: 0.18rem 0.58rem;
+      border-radius: 9999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #FDBA74;
+      background: rgba(232, 111, 44, 0.18);
+      border: 1px solid rgba(245, 138, 75, 0.34);
+      flex-shrink: 0;
+    }
+    .wb-lb-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-shrink: 0;
+    }
+    .wb-lb-action-btn {
+      padding: 0.42rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #FDE68A;
+      background: rgba(232, 111, 44, 0.22);
+      border: 1px solid rgba(245, 138, 75, 0.42);
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .wb-lb-action-btn:hover {
+      background: rgba(232, 111, 44, 0.38);
+      transform: translateY(-1px);
+    }
+    .wb-lb-close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #E2E8F0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .wb-lb-close-btn:hover {
+      color: #FFFFFF;
+      background: rgba(232, 111, 44, 0.62);
+      border-color: rgba(245, 138, 75, 0.7);
+      transform: scale(1.06);
+    }
+    .wb-lb-arena {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .wb-lb-center-wrap {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      max-width: 100%;
+    }
+    .wb-lb-center-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(18, 21, 30, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 40px 100px -22px rgba(0, 0, 0, 0.86),
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 20px 60px -20px rgba(232, 111, 44, 0.24);
+      transform-origin: center center;
+    }
+    @keyframes wbLbSwap {
+      0% { opacity: 0.32; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .wb-lb-center-card.is-swapping {
+      animation: wbLbSwap 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .wb-lb-center-card img {
+      display: block;
+      max-width: min(58vw, 780px);
+      max-height: 62vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      user-select: none;
+    }
+    .wb-lb-nav-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #F1F5F9;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .wb-lb-nav-btn:hover {
+      background: rgba(232, 111, 44, 0.56);
+      border-color: rgba(245, 138, 75, 0.65);
+      transform: scale(1.07);
+    }
+    @keyframes wbOrbitFloat {
+      0%, 100% { margin-top: -5px; }
+      50% { margin-top: 5px; }
+    }
+    .wb-lb-orbit {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .wb-lb-orb-item {
+      position: absolute;
+      left: var(--ox, 50%);
+      top: var(--oy, 50%);
+      width: clamp(114px, 11.2vw, 174px);
+      aspect-ratio: 16 / 10;
+      padding: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.26);
+      background: rgba(18, 21, 30, 0.85);
+      box-shadow: 0 22px 46px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1);
+      opacity: 0.84;
+      pointer-events: auto;
+      cursor: pointer;
+      transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.26s ease,
+        border-color 0.26s ease,
+        box-shadow 0.28s ease;
+      animation: wbOrbitFloat var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
+    }
+    .wb-lb-orb-item:hover,
+    .wb-lb-orb-item:focus-visible {
+      opacity: 1;
+      z-index: 15;
+      border-color: rgba(245, 138, 75, 0.92);
+      transform: translate(-50%, -50%) rotate(0deg) scale(1.14);
+      box-shadow: 0 28px 58px -16px rgba(0, 0, 0, 0.88), 0 0 24px -6px rgba(232, 111, 44, 0.55);
+      outline: none;
+    }
+    .wb-lb-orb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      pointer-events: none;
+    }
+    .wb-lb-orb-idx {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: rgba(12, 14, 20, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .wb-lb-bottom {
+      position: relative;
+      z-index: 20;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      flex-shrink: 0;
+    }
+    .wb-lb-caption {
+      color: #F1F5F9;
+      font-size: 0.84rem;
+      font-weight: 500;
+      max-width: 68ch;
+    }
+    .wb-lb-hint {
+      color: rgba(226, 232, 240, 0.55);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 959px) {
+      .wb-lb-center-card img {
+        max-width: 82vw;
+        max-height: 56vh;
+      }
+      .wb-lb-nav-btn {
+        width: 34px;
+        height: 34px;
+      }
+      .wb-lb-orbit {
+        position: relative;
+        inset: auto;
+        order: 2;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.65rem;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 0.35rem 0.25rem;
+        pointer-events: auto;
+      }
+      .wb-lb-orbit:empty {
+        display: none;
+      }
+      .wb-lb-orb-item {
+        position: relative;
+        left: auto;
+        top: auto;
+        flex-shrink: 0;
+        width: 96px;
+        transform: none;
+        animation: none;
+        opacity: 0.86;
+      }
+      .wb-lb-orb-item:hover,
+      .wb-lb-orb-item:focus-visible {
+        transform: scale(1.06);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wb-hero-viewport img.wb-hero-slide,
+      .wb-lb-orb-item,
+      .wb-lb-center-card {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
 
     /* Minimal Apple Viewfinder Placeholder (zero fake UI) */
     .wb-viewfinder {
@@ -15097,6 +15490,13 @@
     let activeToolIndex = 0;
     let activeToolCategory = '全部';
     let wbParallaxBound = false;
+    let wbHeroSlideIndex = 0;
+    let wbHeroSlideToolId = null;
+    let wbHeroCarouselTimer = null;
+    let wbLightboxOpen = false;
+    let wbLightboxToolId = null;
+    let wbLightboxIndex = 0;
+    let wbLightboxSwapTimer = null;
 
     function wbT(key, fallback) {
       const dict = (typeof I18N !== 'undefined' && typeof currentLang !== 'undefined' && I18N[currentLang]) ? I18N[currentLang] : {};
@@ -15115,6 +15515,18 @@
         const fb = defaults.find(d => d.id === t.id) || defaults[idx] || {};
         if (typeof t.secondaryImage !== 'string') t.secondaryImage = fb.secondaryImage || '';
         if (typeof t.sliceImage !== 'string') t.sliceImage = fb.sliceImage || '';
+        if (!Array.isArray(t.extraImages)) {
+          t.extraImages = Array.isArray(fb.extraImages) ? fb.extraImages.slice() : [];
+        }
+        t.extraImages = t.extraImages
+          .map(it => {
+            if (typeof it === 'string') return { url: it.trim(), caption: '' };
+            if (it && typeof it === 'object' && typeof it.url === 'string') {
+              return { url: it.url.trim(), caption: typeof it.caption === 'string' ? it.caption.trim() : '' };
+            }
+            return null;
+          })
+          .filter(it => it && it.url);
         if (typeof t.workflowBadge !== 'string') t.workflowBadge = fb.workflowBadge || '工作流链路';
         if (!t.heroMetric || typeof t.heroMetric !== 'object' || !t.heroMetric.value) {
           if (fb.heroMetric) t.heroMetric = { ...fb.heroMetric };
@@ -15141,11 +15553,96 @@
       return (tool && (tool.coverImage || tool.mainImageUrl)) ? String(tool.coverImage || tool.mainImageUrl).trim() : '';
     }
 
+    function wbGetProjectImages(tool) {
+      if (!tool || typeof tool !== 'object') return [];
+      const title = (tool.title || tool.name || '未命名项目').trim();
+      const out = [];
+      const seen = new Set();
+      const push = (rawUrl, caption, source) => {
+        const u = String(rawUrl || '').trim();
+        if (!u || seen.has(u)) return;
+        seen.add(u);
+        out.push({ url: u, caption: String(caption || '').trim() || title, source });
+      };
+      push(wbGetCoverUrl(tool), `${title} · 主界面`, 'cover');
+      if (Array.isArray(tool.extraImages)) {
+        tool.extraImages.forEach((it, idx) => {
+          if (typeof it === 'string') {
+            push(it, `${title} · 展示图 ${idx + 1}`, 'extra');
+          } else if (it && typeof it === 'object') {
+            push(it.url, it.caption || `${title} · 展示图 ${idx + 1}`, 'extra');
+          }
+        });
+      }
+      push(tool.secondaryImage, `${title} · 副视图`, 'secondary');
+      push(tool.sliceImage, `${title} · 局部切面`, 'slice');
+      return out;
+    }
+
+    function wbApplyHeroSlideIndex(nextIdx) {
+      const stageInner = document.getElementById('wb-stage-inner');
+      if (!stageInner) return;
+      const slides = stageInner.querySelectorAll('.wb-hero-slide');
+      if (!slides.length) return;
+      const safeIdx = ((nextIdx % slides.length) + slides.length) % slides.length;
+      wbHeroSlideIndex = safeIdx;
+      slides.forEach((img, idx) => {
+        img.classList.toggle('is-active', idx === safeIdx);
+      });
+      stageInner.querySelectorAll('[data-wb-hero-dot]').forEach((dot, idx) => {
+        dot.classList.toggle('is-active', idx === safeIdx);
+        dot.setAttribute('aria-selected', idx === safeIdx ? 'true' : 'false');
+      });
+    }
+
+    function stopWorkbenchHeroCarousel() {
+      if (wbHeroCarouselTimer) {
+        clearInterval(wbHeroCarouselTimer);
+        wbHeroCarouselTimer = null;
+      }
+    }
+
+    function startWorkbenchHeroCarousel() {
+      stopWorkbenchHeroCarousel();
+      if (wbLightboxOpen || document.hidden) return;
+      const sec = document.getElementById('sec-workbench');
+      if (!sec || !sec.classList.contains('is-active-page')) return;
+      const tools = ensureTools();
+      const tool = tools[activeToolIndex];
+      const imgs = wbGetProjectImages(tool);
+      if (imgs.length < 2) return;
+      wbHeroCarouselTimer = setInterval(() => {
+        if (wbLightboxOpen || document.hidden) return;
+        const secNow = document.getElementById('sec-workbench');
+        if (!secNow || !secNow.classList.contains('is-active-page')) return;
+        const modalBd = document.getElementById('modal-backdrop');
+        const detailBd = document.getElementById('wb-detail-backdrop');
+        if ((modalBd && !modalBd.classList.contains('hidden')) || (detailBd && detailBd.classList.contains('is-open'))) return;
+        wbApplyHeroSlideIndex(wbHeroSlideIndex + 1);
+      }, 2000);
+    }
+
     function wbRenderHeroCanvas(tool) {
-      const cover = wbGetCoverUrl(tool);
+      const imgs = wbGetProjectImages(tool);
       const title = (tool && (tool.title || tool.name)) || '未命名项目';
-      if (cover) {
-        return `<img class="wb-cover-img" src="${escapeHtml(cover)}" alt="${escapeHtml(title)}" loading="lazy" />`;
+      if (imgs.length > 0) {
+        const safeIdx = ((wbHeroSlideIndex % imgs.length) + imgs.length) % imgs.length;
+        wbHeroSlideIndex = safeIdx;
+        const zoomHint = `
+          <span class="wb-hero-zoom-hint no-print" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span>${imgs.length > 1 ? `点击放大 (${imgs.length} 张)` : '点击放大'}</span>
+          </span>`;
+        const dotsHtml = imgs.length > 1 ? `
+          <div class="wb-hero-dots no-print" role="tablist" aria-label="切换展示图片">
+            ${imgs.map((_, i) => `<button type="button" role="tab" aria-selected="${i === safeIdx}" class="wb-hero-dot ${i === safeIdx ? 'is-active' : ''}" data-wb-hero-dot="${i}" aria-label="第 ${i + 1} 张展示图"></button>`).join('')}
+          </div>` : '';
+        return `
+          <div class="wb-hero-slide-stack" data-wb-slide-count="${imgs.length}">
+            ${imgs.map((im, i) => `<img class="wb-cover-img wb-hero-slide ${i === safeIdx ? 'is-active' : ''}" data-wb-slide-idx="${i}" src="${escapeHtml(im.url)}" alt="${escapeHtml(im.caption || title)}" loading="${i === safeIdx ? 'eager' : 'lazy'}" draggable="false" />`).join('')}
+          </div>
+          ${dotsHtml}
+          ${zoomHint}`;
       }
       return `
         <div class="wb-viewfinder">
@@ -15225,6 +15722,7 @@
       if (reduced) {
         sec.classList.add('wb-is-entered');
         stage.classList.add('wb-is-entered');
+        startWorkbenchHeroCarousel();
         return;
       }
       sec.classList.remove('wb-is-entered');
@@ -15234,11 +15732,13 @@
         requestAnimationFrame(() => {
           sec.classList.add('wb-is-entered');
           stage.classList.add('wb-is-entered');
+          startWorkbenchHeroCarousel();
         });
       });
     };
 
     window.__workbenchLeave = function () {
+      stopWorkbenchHeroCarousel();
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced) return;
       const sec = document.getElementById('sec-workbench');
@@ -15443,6 +15943,13 @@
 
       const tool = tools[activeToolIndex];
       const title = tool.title || tool.name || '未命名项目';
+      const projectImgs = wbGetProjectImages(tool);
+      if (wbHeroSlideToolId !== tool.id) {
+        wbHeroSlideToolId = tool.id;
+        wbHeroSlideIndex = 0;
+      } else if (wbHeroSlideIndex >= projectImgs.length) {
+        wbHeroSlideIndex = 0;
+      }
       const highlights = Array.isArray(tool.highlights) ? tool.highlights.slice(0, 4) : [];
       const wfSteps = Array.isArray(tool.workflowSteps) ? tool.workflowSteps.slice(0, 5) : [];
       const wfBadge = tool.workflowBadge || wbT('wb_workflow', '工作流链路');
@@ -15460,10 +15967,14 @@
         editCurrentBtn.classList.toggle('hidden', !isEditMode);
       }
 
+      const heroZoomAttr = projectImgs.length > 0
+        ? `data-wb-open-lightbox="${escapeHtml(tool.id)}" aria-label="${escapeHtml(title)} - 点击放大预览"`
+        : `data-wb-open-detail="${escapeHtml(tool.id)}" aria-label="${escapeHtml(title)} - ${escapeHtml(wbT('wb_view_detail', '查看详情'))}"`;
+
       stageInner.innerHTML = `
         <div class="wb-3d-stage" data-wb-idx="${activeToolIndex}">
           <!-- Layer 1: Central Hero Desktop Window -->
-          <div class="wb-layer-hero" role="button" tabindex="0" data-wb-open-detail="${escapeHtml(tool.id)}" aria-label="${escapeHtml(title)} - ${escapeHtml(wbT('wb_view_detail', '查看详情'))}">
+          <div class="wb-layer-hero ${projectImgs.length > 0 ? 'is-zoom-clickable' : ''}" role="button" tabindex="0" ${heroZoomAttr}>
             ${editBadgeHtml('hero')}
             <div class="wb-hero-frame-clip">
               <div class="wb-win-bar">
@@ -15478,7 +15989,7 @@
           </div>
 
           <!-- Layer 2: Bottom-Left Floating Secondary Card (Direct child of preserve-3d stage) -->
-          <div class="wb-layer-secondary ${isEditMode ? 'is-edit-clickable' : ''}" ${isEditMode ? 'data-wb-edit-card="secondary" title="点击编辑左下角副卡"' : ''} aria-label="核心亮点">
+          <div class="wb-layer-secondary ${isEditMode ? 'is-edit-clickable' : (secImg ? 'is-zoom-clickable' : '')}" ${isEditMode ? 'data-wb-edit-card="secondary" title="点击编辑左下角副卡"' : (secImg ? `data-wb-zoom-url="${escapeHtml(secImg)}" title="点击放大查看"` : '')} aria-label="核心亮点">
             ${editBadgeHtml('secondary')}
             <div class="wb-card-surface">
               ${secImg
@@ -15494,7 +16005,7 @@
           </div>
 
           <!-- Layer 3: Top-Right Floating Workflow Glass Card (Direct child of preserve-3d stage) -->
-          <div class="wb-layer-workflow ${isEditMode ? 'is-edit-clickable' : ''}" ${isEditMode ? 'data-wb-edit-card="workflow" title="点击编辑右上角工作流气泡"' : ''} aria-label="工作流链路">
+          <div class="wb-layer-workflow ${isEditMode ? 'is-edit-clickable' : (sliceImg ? 'is-zoom-clickable' : '')}" ${isEditMode ? 'data-wb-edit-card="workflow" title="点击编辑右上角工作流气泡"' : (sliceImg ? `data-wb-zoom-url="${escapeHtml(sliceImg)}" title="点击放大查看"` : '')} aria-label="工作流链路">
             ${editBadgeHtml('workflow')}
             <div class="wb-card-surface">
               <div class="wb-workflow-head">
@@ -15566,9 +16077,39 @@
           openToolEditModal(tool.id, el.getAttribute('data-wb-edit-card'));
         });
       });
+      stageInner.querySelectorAll('[data-wb-hero-dot]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = parseInt(el.getAttribute('data-wb-hero-dot'), 10);
+          if (!Number.isNaN(idx)) {
+            wbApplyHeroSlideIndex(idx);
+            startWorkbenchHeroCarousel();
+          }
+        });
+      });
+      stageInner.querySelectorAll('[data-wb-open-lightbox]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('[data-wb-edit], [data-wb-quick-upload], [data-wb-edit-badge], [data-wb-edit-card], [data-wb-hero-dot]')) return;
+          openWorkbenchLightbox(el.getAttribute('data-wb-open-lightbox'), wbHeroSlideIndex);
+        });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openWorkbenchLightbox(el.getAttribute('data-wb-open-lightbox'), wbHeroSlideIndex);
+          }
+        });
+      });
+      stageInner.querySelectorAll('[data-wb-zoom-url]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('[data-wb-edit-badge], [data-wb-edit-card]')) return;
+          const u = el.getAttribute('data-wb-zoom-url');
+          const idx = projectImgs.findIndex(im => im.url === u);
+          openWorkbenchLightbox(tool.id, idx >= 0 ? idx : 0);
+        });
+      });
       stageInner.querySelectorAll('[data-wb-open-detail]').forEach(el => {
         el.addEventListener('click', (e) => {
-          if (e.target.closest('[data-wb-edit], [data-wb-quick-upload], [data-wb-edit-badge], [data-wb-edit-card]')) return;
+          if (e.target.closest('[data-wb-edit], [data-wb-quick-upload], [data-wb-edit-badge], [data-wb-edit-card], [data-wb-hero-dot]')) return;
           openToolDetailModal(el.getAttribute('data-wb-open-detail'));
         });
         el.addEventListener('keydown', (e) => {
@@ -15612,6 +16153,134 @@
 
       bindWorkbenchParallax();
       renderWorkbenchDrawerList();
+      startWorkbenchHeroCarousel();
+    }
+
+    function wbGetOrbitPositions(count) {
+      const presets = {
+        1: [{ x: 86, y: 50, rot: 4 }],
+        2: [{ x: 13, y: 50, rot: -5 }, { x: 87, y: 50, rot: 5 }],
+        3: [{ x: 13, y: 36, rot: -6 }, { x: 14, y: 69, rot: 4 }, { x: 87, y: 50, rot: 5 }],
+        4: [{ x: 12, y: 31, rot: -6 }, { x: 13, y: 70, rot: 5 }, { x: 88, y: 31, rot: 6 }, { x: 87, y: 70, rot: -5 }],
+        5: [{ x: 11, y: 30, rot: -6 }, { x: 12, y: 68, rot: 5 }, { x: 50, y: 12, rot: -2 }, { x: 89, y: 30, rot: 6 }, { x: 88, y: 68, rot: -5 }],
+        6: [{ x: 11, y: 28, rot: -6 }, { x: 11, y: 68, rot: 5 }, { x: 35, y: 11, rot: -3 }, { x: 65, y: 11, rot: 3 }, { x: 89, y: 28, rot: 6 }, { x: 89, y: 68, rot: -5 }]
+      };
+      if (presets[count]) return presets[count];
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        const x = 50 + Math.cos(angle) * 41;
+        const y = 50 + Math.sin(angle) * 39;
+        const rot = Math.round(Math.cos(angle) * 7);
+        out.push({ x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), rot });
+      }
+      return out;
+    }
+
+    function renderWorkbenchLightbox(animateSwap = false) {
+      const bd = document.getElementById('wb-lightbox-backdrop');
+      if (!bd) return;
+      const tools = ensureTools();
+      const tool = tools.find(t => t.id === wbLightboxToolId) || tools[activeToolIndex];
+      if (!tool) return closeWorkbenchLightbox();
+      const imgs = wbGetProjectImages(tool);
+      if (!imgs.length) return closeWorkbenchLightbox();
+
+      wbLightboxIndex = ((wbLightboxIndex % imgs.length) + imgs.length) % imgs.length;
+      const activeImg = imgs[wbLightboxIndex];
+      const projectTitle = (tool.title || tool.name || '未命名项目').trim();
+
+      const titleEl = document.getElementById('wb-lb-project-title');
+      const counterEl = document.getElementById('wb-lb-counter');
+      const manageBtn = document.getElementById('wb-lb-manage-btn');
+      const centerCard = document.getElementById('wb-lb-center-card');
+      const centerImg = document.getElementById('wb-lb-center-img');
+      const captionEl = document.getElementById('wb-lb-caption');
+      const hintEl = document.getElementById('wb-lb-hint');
+      const prevBtn = document.getElementById('wb-lb-prev-btn');
+      const nextBtn = document.getElementById('wb-lb-next-btn');
+      const orbitEl = document.getElementById('wb-lb-orbit');
+
+      if (titleEl) titleEl.textContent = projectTitle;
+      if (counterEl) counterEl.textContent = `${wbLightboxIndex + 1} / ${imgs.length}`;
+      if (manageBtn) manageBtn.classList.toggle('hidden', !isEditMode);
+      if (centerImg) {
+        centerImg.src = activeImg.url;
+        centerImg.alt = activeImg.caption || projectTitle;
+      }
+      if (centerCard && animateSwap) {
+        centerCard.classList.remove('is-swapping');
+        void centerCard.offsetWidth;
+        centerCard.classList.add('is-swapping');
+        clearTimeout(wbLightboxSwapTimer);
+        wbLightboxSwapTimer = setTimeout(() => centerCard.classList.remove('is-swapping'), 380);
+      }
+      if (captionEl) captionEl.textContent = activeImg.caption || projectTitle;
+      if (hintEl) {
+        hintEl.textContent = imgs.length > 1
+          ? '点击周边悬浮图片可放大居中 · ← / → 切换 · Esc 关闭'
+          : '点击空白处或按 Esc 关闭（在编辑模式中可继续添加更多展示图）';
+      }
+      if (prevBtn) prevBtn.classList.toggle('hidden', imgs.length <= 1);
+      if (nextBtn) nextBtn.classList.toggle('hidden', imgs.length <= 1);
+
+      if (orbitEl) {
+        const others = imgs.map((im, idx) => ({ im, idx })).filter(x => x.idx !== wbLightboxIndex);
+        const positions = wbGetOrbitPositions(others.length);
+        orbitEl.innerHTML = others.map(({ im, idx }, k) => {
+          const pos = positions[k] || { x: 50, y: 50, rot: 0 };
+          const dur = (5.4 + (k % 3) * 0.9).toFixed(1);
+          const delay = (-(k * 1.1)).toFixed(1);
+          return `
+            <button type="button" class="wb-lb-orb-item" data-wb-lb-pick="${idx}" style="--ox:${pos.x}%;--oy:${pos.y}%;--rot:${pos.rot}deg;--dur:${dur}s;--delay:${delay}s;" aria-label="切换到第 ${idx + 1} 张：${escapeHtml(im.caption || projectTitle)}">
+              <img src="${escapeHtml(im.url)}" alt="${escapeHtml(im.caption || projectTitle)}" loading="lazy" draggable="false" />
+              <span class="wb-lb-orb-idx">${idx + 1}</span>
+            </button>`;
+        }).join('');
+        orbitEl.querySelectorAll('[data-wb-lb-pick]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const pick = parseInt(btn.getAttribute('data-wb-lb-pick'), 10);
+            if (!Number.isNaN(pick) && pick !== wbLightboxIndex) {
+              wbLightboxIndex = pick;
+              wbHeroSlideIndex = pick;
+              wbApplyHeroSlideIndex(pick);
+              renderWorkbenchLightbox(true);
+            }
+          });
+        });
+      }
+    }
+
+    function openWorkbenchLightbox(toolId = null, startIndex = 0) {
+      const tools = ensureTools();
+      const tool = (toolId ? tools.find(t => t.id === toolId) : null) || tools[activeToolIndex];
+      if (!tool) return;
+      const imgs = wbGetProjectImages(tool);
+      if (!imgs.length) return;
+      const bd = document.getElementById('wb-lightbox-backdrop');
+      if (!bd) return;
+
+      wbLightboxOpen = true;
+      wbLightboxToolId = tool.id;
+      wbLightboxIndex = ((startIndex % imgs.length) + imgs.length) % imgs.length;
+      stopWorkbenchHeroCarousel();
+      renderWorkbenchLightbox(true);
+      bd.classList.add('is-open');
+      bd.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeWorkbenchLightbox() {
+      const bd = document.getElementById('wb-lightbox-backdrop');
+      if (bd) {
+        bd.classList.remove('is-open');
+        bd.setAttribute('aria-hidden', 'true');
+      }
+      if (wbLightboxOpen) {
+        wbLightboxOpen = false;
+        wbLightboxToolId = null;
+        startWorkbenchHeroCarousel();
+      }
     }
 
     function renderWorkbenchDrawerList() {
@@ -15849,7 +16518,7 @@
         summary: '', workflowSummary: '', workflowBadge: 'WORKFLOW', workflowSteps: [],
         heroMetric: { value: '', label: '' },
         highlights: [], metrics: [], techStack: [],
-        coverImage: '', secondaryImage: '', sliceImage: '', demoVideoUrl: '', repoOrLiveUrl: ''
+        coverImage: '', secondaryImage: '', sliceImage: '', extraImages: [], demoVideoUrl: '', repoOrLiveUrl: ''
       };
       const metricsStr = (item.metrics || []).map(m => `${m.label || ''}:${m.value || ''}`).join('\n');
       const itemHdr = getToolHeader(existing);
@@ -15979,6 +16648,26 @@
             </div>
           </div>
 
+          <!-- 额外展示图片（用于 2 秒自动轮播 & 放大环绕悬浮） -->
+          <div data-wb-field-group="extra" class="space-y-2.5 p-3 rounded-2xl bg-orange-50/50 border border-orange-200/60 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-semibold text-orange-800">⑤ 额外展示图片（自动轮播 &amp; 放大环绕悬浮）</p>
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-white border border-orange-200 text-orange-700 text-xs font-semibold whitespace-nowrap inline-flex items-center hover:bg-orange-50">
+                + 批量上传图片
+                <input id="wb-extra-files" type="file" accept="image/*" multiple class="hidden" />
+              </label>
+            </div>
+            <p class="text-[11px] text-stone-500 leading-relaxed">
+              主展示图会自动在「主视窗图 + 下列额外展示图 + 副图 + 切面图」中每 2 秒轮播切换；点击主图后会放大并在四周悬浮其余图片。
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="wb-extra-url-input" type="text" placeholder="或输入图片 URL / ./images/xxx.jpg" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-xs" />
+              <input id="wb-extra-cap-input" type="text" placeholder="可选说明文字" class="sm:w-40 px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-xs" />
+              <button type="button" id="wb-extra-add-btn" class="px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-semibold whitespace-nowrap hover:bg-orange-700">添加</button>
+            </div>
+            <div id="wb-extra-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
           <!-- 外链 -->
           <div data-wb-field-group="links" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl border border-stone-200/80 bg-stone-50/40 transition-all">
             <div>
@@ -16019,6 +16708,88 @@
           if (fileInp) fileInp.value = '';
           showToast('已清除图片，保存后生效');
         });
+      });
+
+      const extraDraft = (Array.isArray(item.extraImages) ? item.extraImages : []).map(it => (
+        typeof it === 'string'
+          ? { url: it.trim(), caption: '' }
+          : { url: String((it && it.url) || '').trim(), caption: String((it && it.caption) || '').trim() }
+      )).filter(it => it.url);
+
+      const renderExtraDraftList = () => {
+        const listEl = document.getElementById('wb-extra-list');
+        if (!listEl) return;
+        if (!extraDraft.length) {
+          listEl.innerHTML = '<div class="sm:col-span-2 rounded-xl border border-dashed border-stone-300/80 px-3 py-3 text-center text-[11px] text-stone-400">暂无额外展示图，点击右上角「批量上传图片」或填写 URL 添加</div>';
+          return;
+        }
+        listEl.innerHTML = extraDraft.map((it, idx) => `
+          <div class="flex items-center gap-2 p-2 rounded-xl bg-white border border-stone-200/90">
+            <img src="${escapeHtml(it.url)}" alt="" class="w-14 h-10 object-cover rounded-lg border border-stone-200 shrink-0 bg-stone-100" />
+            <div class="flex-1 min-w-0 space-y-1">
+              <input type="text" data-wb-extra-cap="${idx}" value="${escapeHtml(it.caption || '')}" placeholder="说明文字（可选）" class="w-full px-2 py-1 rounded-lg border border-stone-200 text-[11px]" />
+              <div class="flex items-center gap-1">
+                <button type="button" data-wb-extra-move="${idx}" data-dir="-1" class="px-1.5 py-0.5 rounded bg-stone-100 hover:bg-stone-200 text-[10px] text-stone-600 ${idx === 0 ? 'opacity-40 pointer-events-none' : ''}" title="前移">←</button>
+                <button type="button" data-wb-extra-move="${idx}" data-dir="1" class="px-1.5 py-0.5 rounded bg-stone-100 hover:bg-stone-200 text-[10px] text-stone-600 ${idx === extraDraft.length - 1 ? 'opacity-40 pointer-events-none' : ''}" title="后移">→</button>
+                <button type="button" data-wb-extra-del="${idx}" class="ml-auto px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-[10px] font-medium text-rose-600" title="移除">删除</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        listEl.querySelectorAll('[data-wb-extra-cap]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const idx = parseInt(inp.getAttribute('data-wb-extra-cap'), 10);
+            if (!Number.isNaN(idx) && extraDraft[idx]) extraDraft[idx].caption = inp.value;
+          });
+        });
+        listEl.querySelectorAll('[data-wb-extra-move]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-wb-extra-move'), 10);
+            const dir = parseInt(btn.getAttribute('data-dir'), 10);
+            const target = idx + dir;
+            if (target < 0 || target >= extraDraft.length) return;
+            const tmp = extraDraft[idx];
+            extraDraft[idx] = extraDraft[target];
+            extraDraft[target] = tmp;
+            renderExtraDraftList();
+          });
+        });
+        listEl.querySelectorAll('[data-wb-extra-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-wb-extra-del'), 10);
+            if (!Number.isNaN(idx)) {
+              extraDraft.splice(idx, 1);
+              renderExtraDraftList();
+            }
+          });
+        });
+      };
+      renderExtraDraftList();
+
+      document.getElementById('wb-extra-files')?.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        for (const f of files) {
+          const dataUrl = await compressImageFile(f, 1600, 0.84);
+          if (dataUrl) extraDraft.push({ url: dataUrl, caption: '' });
+        }
+        e.target.value = '';
+        renderExtraDraftList();
+        showToast(`已添加 ${files.length} 张展示图，点击「保存修改」生效`);
+      });
+
+      document.getElementById('wb-extra-add-btn')?.addEventListener('click', () => {
+        const urlInp = document.getElementById('wb-extra-url-input');
+        const capInp = document.getElementById('wb-extra-cap-input');
+        const url = String(urlInp ? urlInp.value : '').trim();
+        if (!url) {
+          showToast('请先填写图片链接');
+          return;
+        }
+        extraDraft.push({ url, caption: String(capInp ? capInp.value : '').trim() });
+        if (urlInp) urlInp.value = '';
+        if (capInp) capInp.value = '';
+        renderExtraDraftList();
       });
 
       if (focusSection) {
@@ -16062,6 +16833,7 @@
           coverImage: String(fd.get('coverImage') || '').trim(),
           secondaryImage: String(fd.get('secondaryImage') || '').trim(),
           sliceImage: String(fd.get('sliceImage') || '').trim(),
+          extraImages: extraDraft.map(it => ({ url: String(it.url || '').trim(), caption: String(it.caption || '').trim() })).filter(it => it.url),
           demoVideoUrl: String(fd.get('demoVideoUrl') || '').trim(),
           repoOrLiveUrl: String(fd.get('repoOrLiveUrl') || '').trim(),
           header: {
@@ -16137,8 +16909,66 @@
           closeToolDetailModal();
           return;
         }
+        if (t.closest && t.closest('#wb-lb-close-btn')) {
+          e.preventDefault();
+          closeWorkbenchLightbox();
+          return;
+        }
+        if (t.closest && t.closest('#wb-lb-prev-btn')) {
+          e.preventDefault();
+          wbLightboxIndex -= 1;
+          wbHeroSlideIndex = wbLightboxIndex;
+          renderWorkbenchLightbox(true);
+          wbApplyHeroSlideIndex(wbLightboxIndex);
+          return;
+        }
+        if (t.closest && t.closest('#wb-lb-next-btn')) {
+          e.preventDefault();
+          wbLightboxIndex += 1;
+          wbHeroSlideIndex = wbLightboxIndex;
+          renderWorkbenchLightbox(true);
+          wbApplyHeroSlideIndex(wbLightboxIndex);
+          return;
+        }
+        if (t.closest && t.closest('#wb-lb-manage-btn')) {
+          e.preventDefault();
+          const curId = wbLightboxToolId;
+          closeWorkbenchLightbox();
+          if (curId) openToolEditModal(curId, 'extra');
+          return;
+        }
+        if (t.id === 'wb-lightbox-backdrop' || t.id === 'wb-lightbox-stage' || t.id === 'wb-lb-arena') {
+          closeWorkbenchLightbox();
+          return;
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopWorkbenchHeroCarousel();
+        else startWorkbenchHeroCarousel();
       });
       document.addEventListener('keydown', (e) => {
+        if (wbLightboxOpen) {
+          if (e.key === 'Escape') {
+            closeWorkbenchLightbox();
+            return;
+          }
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            wbLightboxIndex -= 1;
+            wbHeroSlideIndex = wbLightboxIndex;
+            renderWorkbenchLightbox(true);
+            wbApplyHeroSlideIndex(wbLightboxIndex);
+            return;
+          }
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            wbLightboxIndex += 1;
+            wbHeroSlideIndex = wbLightboxIndex;
+            renderWorkbenchLightbox(true);
+            wbApplyHeroSlideIndex(wbLightboxIndex);
+            return;
+          }
+        }
         if (e.key !== 'Escape') return;
         const detailBd = document.getElementById('wb-detail-backdrop');
         const drawerPn = document.getElementById('wb-drawer-panel');
@@ -20081,6 +20911,45 @@
   <!-- T02: Workbench Project Detail Modal -->
   <div id="wb-detail-backdrop" class="no-print" role="dialog" aria-modal="true" aria-labelledby="wb-detail-title" aria-hidden="true">
     <div id="wb-detail-sheet"></div>
+  </div>
+
+  <!-- P2: Orbital Floating Showcase Lightbox -->
+  <div id="wb-lightbox-backdrop" class="no-print" role="dialog" aria-modal="true" aria-label="项目展示图放大预览" aria-hidden="true">
+    <div id="wb-lightbox-stage">
+      <div class="wb-lb-topbar">
+        <div class="wb-lb-title-wrap">
+          <span id="wb-lb-project-title" class="wb-lb-project-title"></span>
+          <span id="wb-lb-counter" class="wb-lb-counter tabular-nums"></span>
+        </div>
+        <div class="wb-lb-actions">
+          <button type="button" id="wb-lb-manage-btn" class="wb-lb-action-btn hidden">管理 / 添加图片</button>
+          <button type="button" id="wb-lb-close-btn" class="wb-lb-close-btn" aria-label="关闭放大预览">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="wb-lb-arena" class="wb-lb-arena">
+        <div id="wb-lb-orbit" class="wb-lb-orbit"></div>
+
+        <div id="wb-lb-center-wrap" class="wb-lb-center-wrap">
+          <button type="button" id="wb-lb-prev-btn" class="wb-lb-nav-btn prev" aria-label="上一张">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div id="wb-lb-center-card" class="wb-lb-center-card">
+            <img id="wb-lb-center-img" src="" alt="" draggable="false" />
+          </div>
+          <button type="button" id="wb-lb-next-btn" class="wb-lb-nav-btn next" aria-label="下一张">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="wb-lb-bottom">
+        <p id="wb-lb-caption" class="wb-lb-caption"></p>
+        <p id="wb-lb-hint" class="wb-lb-hint">点击周边悬浮图片可放大居中 · ← / → 切换 · Esc 关闭</p>
+      </div>
+    </div>
   </div>
 </body>
 </html>
