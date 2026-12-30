@@ -384,6 +384,24 @@
       "coverImage": "./images/297b0c5c.jpg",
       "secondaryImage": "",
       "sliceImage": "",
+      "extraImages": [
+        {
+          "url": "./images/76908346.jpg",
+          "caption": ""
+        },
+        {
+          "url": "./images/afa1e9a4.jpg",
+          "caption": ""
+        },
+        {
+          "url": "./images/a14c51c7.jpg",
+          "caption": ""
+        },
+        {
+          "url": "./images/a196b33d.jpg",
+          "caption": ""
+        }
+      ],
       "demoVideoUrl": "",
       "repoOrLiveUrl": "",
       "header": {
@@ -456,6 +474,16 @@
       "coverImage": "./images/a662b92e.jpg",
       "secondaryImage": "",
       "sliceImage": "",
+      "extraImages": [
+        {
+          "url": "./images/28d358cb.jpg",
+          "caption": ""
+        },
+        {
+          "url": "./images/9c2d36c9.jpg",
+          "caption": ""
+        }
+      ],
       "demoVideoUrl": "",
       "repoOrLiveUrl": "",
       "header": {
