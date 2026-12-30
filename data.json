@@ -394,7 +394,7 @@
       "demoVideoUrl": "",
       "repoOrLiveUrl": "",
       "header": {
-        "eyebrow": "02 · PERSONAL WRITE ASSISTANT",
+        "eyebrow": "01 · PERSONAL WRITE ASSISTANT",
         "title": "公众号写作与排版助手",
         "subtitle": "好的写作工作台，应该像一张干净趁手的校样桌：平时安静克制，需要发力时每一笔都落得利落干脆"
       },
@@ -471,7 +471,7 @@
       "demoVideoUrl": "",
       "repoOrLiveUrl": "",
       "header": {
-        "eyebrow": "01 · STUDIO WORKBENCH",
+        "eyebrow": "02 · STUDIO WORKBENCH",
         "title": "AI 招生与传播工作台",
         "subtitle": "根据真实工作经验，个人搭建高校招生办本地优先 AI 问答与内容工作台｜零 PII 隐私隔离 + 实测验证"
       },
