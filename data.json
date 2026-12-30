@@ -335,6 +335,72 @@
   ],
   "tools": [
     {
+      "id": "tool-1798622699355",
+      "title": "ToWriting",
+      "subtitle": "每篇均10+处标注/真实长文测试 偏差率低于10%      70%+直接采纳 / 其余支持秒级微调",
+      "category": "桌面工作台",
+      "status": "迭代中",
+      "role": "独立产品设计与开发/需求定义/交互架构/AI 协作流程/实测迭代",
+      "summary": "写完公众号长文后，作者常卡在“怕 AI 改丢个人语气”和“手工排版太耗时间”之间。ToWriting 把 AI 限制在只提建议的位置：模型通过 API 或 MCP 读取稿件后，只返回精彩句、冲突句、语病和关键词的结构化标注，再由本地编译引擎生成合规的微信 HTML，采纳与否和版式微调都由作者决定。对 3 篇真实长文（DeepSeek V4.1 Flash）的实测中，模型输出 40 处标注，仅文字与基础模板排版耗时就从约 20 分钟以上压缩到了 6–7 分钟以内。",
+      "workflowBadge": "WORKFLOW",
+      "workflowSummary": "导入稿件 → AI / MCP 语义标注 → 人工采纳与微调 → 合规编译 + 槽位交接 → 直贴公众号",
+      "workflowSteps": [
+        "导入稿件",
+        "AI / MCP 语义标注",
+        "人工采纳与微调",
+        "合规编译 + 槽位交接",
+        "直贴公众号"
+      ],
+      "heroMetric": {
+        "value": "Simple",
+        "label": "20min+ → 6–7min"
+      },
+      "highlights": [
+        "排版20min+压至6–7min",
+        "实测40处标注，稳准可控",
+        "7个MCP工具双模式联动",
+        "确定性编译，零静默改稿"
+      ],
+      "metrics": [],
+      "techStack": [
+        "TypeScript",
+        "React 19",
+        "CodeMirror 6",
+        "Node.js",
+        "MCP SDK",
+        "SSE"
+      ],
+      "coverImage": "./images/63fb2355.jpg",
+      "secondaryImage": "",
+      "sliceImage": "",
+      "extraImages": [
+        {
+          "url": "./images/a06f88bf.jpg",
+          "caption": ""
+        },
+        {
+          "url": "./images/72209775.jpg",
+          "caption": ""
+        },
+        {
+          "url": "./images/2de8e3d3.jpg",
+          "caption": ""
+        },
+        {
+          "url": "./images/4f35313c.jpg",
+          "caption": ""
+        }
+      ],
+      "demoVideoUrl": "",
+      "repoOrLiveUrl": "",
+      "header": {
+        "eyebrow": "02 · PERSONAL WRITE ASSISTANT",
+        "title": "公众号写作与排版助手",
+        "subtitle": "好的写作工作台，应该像一张干净趁手的校样桌：平时安静克制，需要发力时每一笔都落得利落干脆"
+      },
+      "slices": []
+    },
+    {
       "id": "tool-vellumos",
       "title": "VellumOS",
       "subtitle": "本地优先、零隐私泄露的 AI 招生运营与内容生产独立桌面工作台",
@@ -405,7 +471,7 @@
       "demoVideoUrl": "",
       "repoOrLiveUrl": "",
       "header": {
-        "eyebrow": "02 · STUDIO WORKBENCH",
+        "eyebrow": "01 · STUDIO WORKBENCH",
         "title": "AI 招生与传播工作台",
         "subtitle": "根据真实工作经验，个人搭建高校招生办本地优先 AI 问答与内容工作台｜零 PII 隐私隔离 + 实测验证"
       },
@@ -487,7 +553,7 @@
       "demoVideoUrl": "",
       "repoOrLiveUrl": "",
       "header": {
-        "eyebrow": "02 · Interest Card Game",
+        "eyebrow": "03 · Interest Card Game",
         "title": "兴趣卡小游戏",
         "subtitle": "结合网络实时热点IP形象与趣味玩法，打造有反馈、有触感的抖音兴趣卡小游戏"
       },
