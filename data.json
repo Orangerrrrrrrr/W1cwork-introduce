@@ -5,7 +5,7 @@
     "role": "目标岗位",
     "status": "求职",
     "location": "北京、天津",
-    "bio": "掌握各类AI Agent应用，拥有采写编评全流程经验，熟悉办公室活动组织与日常管理工作。\n专业基础扎实，审美良好，擅长内容创作与视觉产出。",
+    "bio": "掌握各类AI Agent应用，能够搭建AI产品及工作流，拥有采写编评全流程经验，熟悉办公室活动组织与日常管理工作。\n专业基础扎实，审美良好，擅长内容创作与视觉产出。",
     "email": "wang1cheng04042@163.com",
     "wechat": "W1Cen_n3",
     "avatarUrl": "./images/profile-avatarurl-01144825.jpg",
@@ -336,19 +336,20 @@
   "tools": [
     {
       "id": "tool-vellumos",
-      "title": "VellumOS（EnrollOS）",
+      "title": "VellumOS",
       "subtitle": "本地优先、零隐私泄露的 AI 招生运营与内容生产独立桌面工作台",
       "category": "桌面工作台",
       "status": "已打包发布 · Windows",
       "role": "产品架构 / 全栈搭建",
-      "summary": "围绕真实招生咨询与日常内容生产痛点打造的独立桌面应用。支持自定义知识库添加与智能整理、零 PII 隐私脱敏助手、61 条反 AI 味质检规则与活动名册流转统一收进本地客户端，开箱即用。",
+      "summary": "针对高校招生办咨询翻查 FAQ 慢（40 秒以上）且学生台账严禁上传公有云的痛点，独立设计并落地本地优先 BYOK 工作台。完成 45K 自适应知识库策略、双层并行路由重构及管理员/用户分级导出权限；基于 20 题三模型分层评测锁定低延迟高性价比主力模型（DeepSeek V4.1 Flash，常规口径 8/8、无解与隐私红线 6/6 全过，身份限定题优于 Reasoner），并通过 5 人 15 题外部试用（15/15 通过）验证真实查询提效，沉淀出「面向学生语态 vs 招生办内部口径」的 V2 优化方向。支持自定义知识库添加与智能整理、零 PII 隐私脱敏助手、61 条反 AI 味质检规则与活动名册流转统一收进本地客户端，开箱即用",
       "workflowBadge": "AI WORKFLOW",
-      "workflowSummary": "业务痛点针对 → 全文AI智能检索知识库 → 独立桌面端 → 日常工作流",
+      "workflowSummary": "查口径 40s+ → 3–4s → 20题三模型评测 90% → 5人15题试用全通过 → 零 PII 本地脱敏隔离",
       "workflowSteps": [
-        "业务痛点针对",
-        "全文AI智能检索知识库",
-        "独立桌面端",
-        "日常工作流"
+        "查口径 40s+",
+        "3–4s",
+        "20题三模型评测 90%",
+        "5人15题试用全通过",
+        "零 PII 本地脱敏隔离"
       ],
       "heroMetric": {
         "value": "45K RAG",
@@ -385,6 +386,11 @@
       "sliceImage": "",
       "demoVideoUrl": "",
       "repoOrLiveUrl": "",
+      "header": {
+        "eyebrow": "02 · STUDIO WORKBENCH",
+        "title": "AI 招生与传播工作台",
+        "subtitle": "根据真实工作经验，个人搭建高校招生办本地优先 AI 问答与内容工作台｜零 PII 隐私隔离 + 实测验证"
+      },
       "slices": [
         {
           "title": "知识库检索",
@@ -420,7 +426,7 @@
         "小游戏打包"
       ],
       "heroMetric": {
-        "value": "60 FPS",
+        "value": "800+游玩",
         "label": "786KB ZERO-DOM CANVAS"
       },
       "highlights": [
@@ -452,6 +458,11 @@
       "sliceImage": "",
       "demoVideoUrl": "",
       "repoOrLiveUrl": "",
+      "header": {
+        "eyebrow": "02 · Interest Card Game",
+        "title": "兴趣卡小游戏",
+        "subtitle": "结合网络实时热点IP形象与趣味玩法，打造有反馈、有触感的抖音兴趣卡小游戏"
+      },
       "slices": [
         {
           "title": "轻量引擎",
