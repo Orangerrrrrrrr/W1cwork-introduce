@@ -4789,7 +4789,8 @@
       display: block;
     }
     .wb-hero-slide-stack {
-      position: relative;
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
     }
@@ -7963,6 +7964,11 @@
       .v2-scroll-cue-line { animation: none; }
     }
   </style>
+  <script>
+    if (location.protocol === 'file:') {
+      document.write('<script src="./data.js"><\/script>');
+    }
+  </script>
 </head>
 <body class="antialiased selection:bg-orange-100 selection:text-orange-900 min-h-screen flex flex-col is-home-page">
   <!-- Top Reading Progress Bar -->
@@ -8174,6 +8180,7 @@
       <div class="flex items-center gap-2">
         <button id="github-publish-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium bg-stone-900 text-white hover:bg-stone-800 transition-colors"><i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i><span>一键发布同步</span></button>
         <button id="export-data-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium bg-white border border-orange-200 text-orange-800 hover:bg-orange-100 transition-colors"><i data-lucide="file-code" class="w-3.5 h-3.5"></i><span>导出 data.json</span></button>
+        <button id="export-data-js-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium bg-white border border-orange-200 text-orange-800 hover:bg-orange-100 transition-colors" title="覆盖本地同目录 data.js，双击打开 index.html 即可直接看到最新内容"><i data-lucide="file-json" class="w-3.5 h-3.5"></i><span>导出 data.js</span></button>
         <button id="change-password-btn" type="button" class="px-2.5 py-1 rounded text-xs font-medium bg-white border border-orange-200 text-orange-800 hover:bg-orange-100 transition-colors">修改编辑密码</button>
         <button id="reset-demo-btn" type="button" class="px-2.5 py-1 rounded text-xs font-medium text-orange-700 hover:bg-orange-100 transition-colors">恢复默认模板</button>
         <button id="done-edit-btn" type="button" class="px-3 py-1 rounded-md text-xs font-medium bg-orange-600 text-white hover:bg-orange-700 transition-colors">完成预览</button>
@@ -9350,6 +9357,10 @@
     let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
     try {
       const exportTs = Number(document.documentElement.getAttribute('data-standalone-export') || '0');
+      const localData = (location.protocol === 'file:' && window.__LOCAL_PORTFOLIO_DATA__ && window.__LOCAL_PORTFOLIO_DATA__.profile)
+        ? window.__LOCAL_PORTFOLIO_DATA__
+        : null;
+      const localDataTs = Number(window.__LOCAL_PORTFOLIO_DATA_TS__ || '0');
       const saved = localStorage.getItem('job_portfolio_data_v1');
       const savedTs = Number(localStorage.getItem('job_portfolio_saved_ts_v1') || '0');
       const isDirtyLocal = localStorage.getItem('job_portfolio_dirty_v1') === '1';
@@ -9362,6 +9373,14 @@
           localStorage.removeItem('job_portfolio_dirty_v1');
           localStorage.setItem('job_portfolio_data_v1', JSON.stringify(appData));
           localStorage.setItem('job_portfolio_saved_ts_v1', String(exportTs));
+        }
+      } else if (localData) {
+        // file:// double-click mode: prefer unsaved local edits if newer than data.js, else load data.js
+        if (saved && isDirtyLocal && savedTs >= localDataTs) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.profile) appData = parsed;
+        } else {
+          appData = JSON.parse(JSON.stringify(localData));
         }
       } else if (saved) {
         const parsed = JSON.parse(saved);
@@ -9383,6 +9402,9 @@
         if (markDirty) localStorage.setItem('job_portfolio_dirty_v1', '1');
         return true;
       } catch (e) {
+        if (typeof showToast === 'function') {
+          showToast('提醒：浏览器本地缓存已满（约 5MB），本次修改未持久化！请尽快点「一键发布同步」或「导出 data.js」保存。');
+        }
         return false;
       }
     }
@@ -12917,6 +12939,23 @@
       showToast('已导出数据文件 data.json');
     }
 
+    function exportDataJs() {
+      const safeJson = JSON.stringify(appData, null, 2).replace(/<\/script/gi, '<\\/script');
+      const jsOut = '// Generated for local file:// double-click loading.\n'
+        + `window.__LOCAL_PORTFOLIO_DATA_TS__ = ${Date.now()};\n`
+        + `window.__LOCAL_PORTFOLIO_DATA__ = ${safeJson};\n`;
+      const blob = new Blob([jsOut], { type: 'application/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.js';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已导出 data.js（覆盖到 index.html 同目录后，双击打开即生效）');
+    }
+
     function triggerStandaloneDownload(embeddedData, embeddedCount, skippedCount) {
       const htmlOut = buildCleanStandaloneHtml(embeddedData);
       const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
@@ -13435,6 +13474,7 @@
     });
 
     document.getElementById('export-data-btn').addEventListener('click', exportDataJson);
+    document.getElementById('export-data-js-btn')?.addEventListener('click', exportDataJs);
     document.getElementById('export-html-btn').addEventListener('click', exportStandaloneHtml);
     document.getElementById('mobile-export-btn').addEventListener('click', () => {
       document.getElementById('mobile-menu').classList.add('hidden');
@@ -15850,7 +15890,7 @@
           </div>` : '';
         return `
           <div class="wb-hero-slide-stack" data-wb-slide-count="${imgs.length}">
-            ${imgs.map((im, i) => `<img class="wb-cover-img wb-hero-slide ${i === safeIdx ? 'is-active' : ''}" data-wb-slide-idx="${i}" src="${escapeHtml(im.url)}" alt="${escapeHtml(im.caption || title)}" loading="${i === safeIdx ? 'eager' : 'lazy'}" draggable="false" />`).join('')}
+            ${imgs.map((im, i) => `<img class="wb-cover-img wb-hero-slide ${i === safeIdx ? 'is-active' : ''}" data-wb-slide-idx="${i}" src="${escapeHtml(im.url)}" alt="${escapeHtml(im.caption || title)}" loading="eager" draggable="false" />`).join('')}
           </div>
           ${dotsHtml}
           ${zoomHint}`;
@@ -16833,7 +16873,7 @@
 
       const detailGalleryHtml = imgs.length > 0 ? `
         <div class="wb-hero-slide-stack" data-wb-detail-count="${imgs.length}">
-          ${imgs.map((im, i) => `<img class="wb-cover-img wb-hero-slide wb-detail-slide ${i === wbDetailSlideIndex ? 'is-active' : ''}" data-wb-detail-idx="${i}" src="${escapeHtml(im.url)}" alt="${escapeHtml(im.caption || title)}" loading="${i === wbDetailSlideIndex ? 'eager' : 'lazy'}" draggable="false" />`).join('')}
+          ${imgs.map((im, i) => `<img class="wb-cover-img wb-hero-slide wb-detail-slide ${i === wbDetailSlideIndex ? 'is-active' : ''}" data-wb-detail-idx="${i}" src="${escapeHtml(im.url)}" alt="${escapeHtml(im.caption || title)}" loading="eager" draggable="false" />`).join('')}
         </div>
         ${imgs.length > 1 ? `
           <span id="wb-detail-slide-counter" class="wb-detail-carousel-counter tabular-nums">${wbDetailSlideIndex + 1} / ${imgs.length}</span>
