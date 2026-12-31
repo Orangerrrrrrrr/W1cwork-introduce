@@ -5173,6 +5173,199 @@
         transform: scale(1.06);
       }
     }
+    /* Detail Modal Carousel Controls + Report Button + Full Report Modal */
+    .wb-detail-carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 8;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      background: rgba(15, 17, 23, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+    .wb-detail-carousel-arrow:hover {
+      background: rgba(232, 111, 44, 0.88);
+      border-color: rgba(255, 255, 255, 0.55);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .wb-detail-carousel-arrow.prev { left: 12px; }
+    .wb-detail-carousel-arrow.next { right: 12px; }
+    .wb-detail-carousel-counter {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 8;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: rgba(15, 17, 23, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+    }
+    .wb-detail-thumb-btn {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--v2-border);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .wb-detail-thumb-btn:hover,
+    .wb-detail-thumb-btn.is-active {
+      border-color: var(--v2-accent);
+      transform: translateY(-1px);
+    }
+    .wb-detail-report-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.52rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--v2-accent);
+      background: var(--v2-accent-soft);
+      border: 1px solid rgba(232, 111, 44, 0.36);
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+    }
+    .wb-detail-report-btn:hover {
+      background: var(--v2-accent);
+      border-color: var(--v2-accent);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    html.dark-theme .wb-detail-report-btn:hover {
+      color: #0B0C10;
+    }
+
+    #wb-report-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2680;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(11, 12, 16, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    #wb-report-backdrop.is-open { display: flex; }
+    #wb-report-sheet {
+      width: 100%;
+      max-width: 860px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 24px;
+      background: var(--v2-bg);
+      border: 1px solid var(--v2-border-strong);
+      box-shadow: 0 40px 100px -28px rgba(0, 0, 0, 0.55);
+      animation: wb3DEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html.dark-theme #wb-report-sheet {
+      background: #12141B;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .wb-report-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 1.25rem 1.5rem 1.6rem;
+    }
+    .wb-report-raw {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.72;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--v2-text-secondary);
+      background: var(--v2-surface-glass);
+      border: 1px solid var(--v2-border);
+      border-radius: 16px;
+      padding: 1.1rem 1.2rem;
+    }
+    .wb-report-prose {
+      font-size: 0.9rem;
+      line-height: 1.78;
+      color: var(--v2-text-secondary);
+    }
+    .wb-report-prose h1,
+    .wb-report-prose h2,
+    .wb-report-prose h3 {
+      color: var(--v2-text);
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 1.15em 0 0.45em;
+    }
+    .wb-report-prose h1 { font-size: 1.22rem; }
+    .wb-report-prose h2 { font-size: 1.06rem; }
+    .wb-report-prose h3 { font-size: 0.96rem; }
+    .wb-report-prose > :first-child { margin-top: 0; }
+    .wb-report-prose p { margin: 0.55em 0; white-space: pre-wrap; }
+    .wb-report-prose ul,
+    .wb-report-prose ol { margin: 0.55em 0; padding-left: 1.35rem; }
+    .wb-report-prose ul { list-style: disc; }
+    .wb-report-prose ol { list-style: decimal; }
+    .wb-report-prose li { margin: 0.25em 0; }
+    .wb-report-prose blockquote {
+      margin: 0.7em 0;
+      padding: 0.55rem 0.9rem;
+      border-left: 3px solid var(--v2-accent);
+      background: var(--v2-accent-soft);
+      border-radius: 0 10px 10px 0;
+      color: var(--v2-text);
+    }
+    .wb-report-prose hr {
+      border: 0;
+      border-top: 1px solid var(--v2-border);
+      margin: 1rem 0;
+    }
+    .wb-report-prose code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em;
+      padding: 0.12em 0.38em;
+      border-radius: 6px;
+      background: rgba(120, 113, 108, 0.14);
+      color: var(--v2-text);
+    }
+    .wb-report-prose pre {
+      margin: 0.75em 0;
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      overflow-x: auto;
+      background: rgba(15, 17, 23, 0.92);
+      color: #E2E8F0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .wb-report-prose pre code {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 0.79rem;
+      line-height: 1.65;
+    }
     @media (prefers-reduced-motion: reduce) {
       .wb-hero-viewport img.wb-hero-slide,
       .wb-lb-orb-item,
@@ -9645,6 +9838,9 @@
           isTransitioning = false;
           window.v2Pager.isTransitioning = false;
           syncProgressUI();
+          if (clamped === 1 && typeof window.__workbenchEnsureCarousel === 'function') {
+            window.__workbenchEnsureCarousel();
+          }
           if (clamped === 2 && typeof window.__resumeExpTimelineCanvas === 'function') {
             window.__resumeExpTimelineCanvas();
           }
@@ -15497,6 +15693,11 @@
     let wbLightboxToolId = null;
     let wbLightboxIndex = 0;
     let wbLightboxSwapTimer = null;
+    let wbDetailToolId = null;
+    let wbDetailSlideIndex = 0;
+    let wbReportOpen = false;
+    let wbReportToolId = null;
+    let wbReportMode = 'formatted';
 
     function wbT(key, fallback) {
       const dict = (typeof I18N !== 'undefined' && typeof currentLang !== 'undefined' && I18N[currentLang]) ? I18N[currentLang] : {};
@@ -15515,6 +15716,9 @@
         const fb = defaults.find(d => d.id === t.id) || defaults[idx] || {};
         if (typeof t.secondaryImage !== 'string') t.secondaryImage = fb.secondaryImage || '';
         if (typeof t.sliceImage !== 'string') t.sliceImage = fb.sliceImage || '';
+        if (typeof t.fullReportTitle !== 'string') t.fullReportTitle = fb.fullReportTitle || '';
+        if (typeof t.fullReport !== 'string') t.fullReport = fb.fullReport || '';
+        if (typeof t.fullReportUrl !== 'string') t.fullReportUrl = fb.fullReportUrl || '';
         if (!Array.isArray(t.extraImages)) {
           t.extraImages = Array.isArray(fb.extraImages) ? fb.extraImages.slice() : [];
         }
@@ -15595,6 +15799,14 @@
       });
     }
 
+    function isWorkbenchPageActive() {
+      if (window.v2Pager && typeof window.v2Pager.currentIndex === 'number') {
+        return window.v2Pager.currentIndex === 1;
+      }
+      const sec = document.getElementById('sec-workbench');
+      return Boolean(sec && sec.classList.contains('is-active-page'));
+    }
+
     function stopWorkbenchHeroCarousel() {
       if (wbHeroCarouselTimer) {
         clearInterval(wbHeroCarouselTimer);
@@ -15604,23 +15816,22 @@
 
     function startWorkbenchHeroCarousel() {
       stopWorkbenchHeroCarousel();
-      if (wbLightboxOpen || document.hidden) return;
-      const sec = document.getElementById('sec-workbench');
-      if (!sec || !sec.classList.contains('is-active-page')) return;
+      if (wbLightboxOpen || wbReportOpen || document.hidden) return;
+      if (!isWorkbenchPageActive()) return;
       const tools = ensureTools();
       const tool = tools[activeToolIndex];
       const imgs = wbGetProjectImages(tool);
       if (imgs.length < 2) return;
       wbHeroCarouselTimer = setInterval(() => {
-        if (wbLightboxOpen || document.hidden) return;
-        const secNow = document.getElementById('sec-workbench');
-        if (!secNow || !secNow.classList.contains('is-active-page')) return;
+        if (wbLightboxOpen || wbReportOpen || document.hidden) return;
+        if (!isWorkbenchPageActive()) return;
         const modalBd = document.getElementById('modal-backdrop');
         const detailBd = document.getElementById('wb-detail-backdrop');
         if ((modalBd && !modalBd.classList.contains('hidden')) || (detailBd && detailBd.classList.contains('is-open'))) return;
         wbApplyHeroSlideIndex(wbHeroSlideIndex + 1);
       }, 2000);
     }
+    window.__workbenchEnsureCarousel = startWorkbenchHeroCarousel;
 
     function wbRenderHeroCanvas(tool) {
       const imgs = wbGetProjectImages(tool);
@@ -16380,6 +16591,228 @@
       if (pn) { pn.classList.remove('is-open'); pn.setAttribute('aria-hidden', 'true'); }
     }
 
+    function wbApplyDetailSlideIndex(nextIdx) {
+      const sheet = document.getElementById('wb-detail-sheet');
+      if (!sheet) return;
+      const slides = sheet.querySelectorAll('.wb-detail-slide');
+      if (!slides.length) return;
+      const safeIdx = ((nextIdx % slides.length) + slides.length) % slides.length;
+      wbDetailSlideIndex = safeIdx;
+      slides.forEach((img, idx) => {
+        img.classList.toggle('is-active', idx === safeIdx);
+      });
+      sheet.querySelectorAll('[data-wb-detail-dot]').forEach((dot, idx) => {
+        dot.classList.toggle('is-active', idx === safeIdx);
+        dot.setAttribute('aria-selected', idx === safeIdx ? 'true' : 'false');
+      });
+      const counter = sheet.querySelector('#wb-detail-slide-counter');
+      if (counter) counter.textContent = `${safeIdx + 1} / ${slides.length}`;
+      const activeSlide = slides[safeIdx];
+      const capEl = sheet.querySelector('#wb-detail-slide-caption');
+      if (capEl && activeSlide) capEl.textContent = activeSlide.getAttribute('alt') || '';
+      const activeSrc = activeSlide ? activeSlide.getAttribute('src') : '';
+      sheet.querySelectorAll('[data-wb-detail-thumb-url]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-wb-detail-thumb-url') === activeSrc);
+      });
+    }
+
+    function wbInlineFormat(escapedLine) {
+      return escapedLine
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function wbFormatReportHtml(rawText) {
+      const text = String(rawText || '').replace(/\r\n/g, '\n');
+      const codeBlocks = [];
+      const placeholderText = text.replace(/```[^\n]*\n?([\s\S]*?)```/g, (_, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre><code>${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
+        return `\n@@WB_CODE_${idx}@@\n`;
+      });
+
+      const lines = placeholderText.split('\n');
+      const out = [];
+      let listType = null;
+      const closeList = () => {
+        if (listType) {
+          out.push(listType === 'ol' ? '</ol>' : '</ul>');
+          listType = null;
+        }
+      };
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        const codeMatch = trimmed.match(/^@@WB_CODE_(\d+)@@$/);
+        if (codeMatch) {
+          closeList();
+          out.push(codeBlocks[Number(codeMatch[1])] || '');
+          continue;
+        }
+        if (!trimmed) {
+          closeList();
+          continue;
+        }
+        if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
+          closeList();
+          out.push('<hr />');
+          continue;
+        }
+        const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          closeList();
+          const lvl = hMatch[1].length;
+          out.push(`<h${lvl}>${wbInlineFormat(escapeHtml(hMatch[2]))}</h${lvl}>`);
+          continue;
+        }
+        if (/^>\s+/.test(trimmed)) {
+          closeList();
+          out.push(`<blockquote>${wbInlineFormat(escapeHtml(trimmed.replace(/^>\s+/, '')))}</blockquote>`);
+          continue;
+        }
+        const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+        if (ulMatch) {
+          if (listType !== 'ul') {
+            closeList();
+            out.push('<ul>');
+            listType = 'ul';
+          }
+          out.push(`<li>${wbInlineFormat(escapeHtml(ulMatch[1]))}</li>`);
+          continue;
+        }
+        const olMatch = trimmed.match(/^\d+[.)、]\s*(.+)$/);
+        if (olMatch) {
+          if (listType !== 'ol') {
+            closeList();
+            out.push('<ol>');
+            listType = 'ol';
+          }
+          out.push(`<li>${wbInlineFormat(escapeHtml(olMatch[1]))}</li>`);
+          continue;
+        }
+        closeList();
+        out.push(`<p>${wbInlineFormat(escapeHtml(line))}</p>`);
+      }
+      closeList();
+      return out.join('\n');
+    }
+
+    function renderWorkbenchReportModal() {
+      const bd = document.getElementById('wb-report-backdrop');
+      const sheet = document.getElementById('wb-report-sheet');
+      if (!bd || !sheet) return;
+      const tools = ensureTools();
+      const tool = tools.find(t => t.id === wbReportToolId) || tools[activeToolIndex];
+      if (!tool) return closeWorkbenchReportModal();
+      const projectTitle = (tool.title || tool.name || '未命名项目').trim();
+      const shortName = projectTitle.split('（')[0].split('(')[0].trim() || projectTitle;
+      const reportTitle = (tool.fullReportTitle || '').trim() || `${shortName} · 完整报告与日志`;
+      const rawReport = String(tool.fullReport || '').trim();
+      const lineCount = rawReport ? rawReport.replace(/\r\n/g, '\n').split('\n').length : 0;
+      const charCount = rawReport.length;
+
+      sheet.innerHTML = `
+        <div class="flex items-center justify-between gap-3 px-6 py-4 border-b shrink-0" style="border-color:var(--v2-border);background:var(--v2-nav-glass);backdrop-filter:blur(16px);">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-0.5">
+              <span class="text-[10px] font-mono uppercase tracking-[0.18em]" style="color:var(--v2-accent);">FULL REPORT &amp; LOG</span>
+              ${rawReport ? `<span class="text-[11px] tabular-nums" style="color:var(--v2-text-muted);">· ${lineCount} 行 · ${charCount} 字</span>` : ''}
+            </div>
+            <h3 id="wb-report-title" class="text-base sm:text-lg font-bold truncate" style="color:var(--v2-text);">${escapeHtml(reportTitle)}</h3>
+          </div>
+          <button id="wb-report-close-btn" type="button" class="v2-icon-btn w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 cursor-pointer" aria-label="关闭完整报告">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        ${rawReport ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-6 py-2.5 border-b shrink-0" style="border-color:var(--v2-border);background:var(--v2-surface-glass);">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" class="wb-cat-chip ${wbReportMode === 'formatted' ? 'is-active' : ''}" data-wb-report-mode="formatted">排版阅读</button>
+              <button type="button" class="wb-cat-chip ${wbReportMode === 'raw' ? 'is-active' : ''}" data-wb-report-mode="raw">原文日志</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="wb-report-copy-btn" class="wb-cat-chip">复制全文</button>
+              ${tool.fullReportUrl ? `<a href="${escapeHtml(tool.fullReportUrl)}" target="_blank" rel="noopener noreferrer" class="wb-cat-chip">打开外部报告 ↗</a>` : ''}
+              ${isEditMode ? `<button type="button" id="wb-report-edit-btn" class="wb-cat-chip" style="color:var(--v2-accent);border-color:rgba(232,111,44,0.4);">编辑报告</button>` : ''}
+            </div>
+          </div>
+          <div class="wb-report-body">
+            ${wbReportMode === 'raw'
+              ? `<pre class="wb-report-raw">${escapeHtml(rawReport)}</pre>`
+              : `<div class="wb-report-prose">${wbFormatReportHtml(rawReport)}</div>`
+            }
+          </div>
+        ` : `
+          <div class="wb-report-body flex flex-col items-center justify-center text-center py-12 space-y-3">
+            <p class="text-sm font-medium" style="color:var(--v2-text);">暂未填写完整报告或日志内容</p>
+            <p class="text-xs max-w-md leading-relaxed" style="color:var(--v2-text-muted);">
+              ${isEditMode ? '点击下方按钮即可输入完整开发日志、复盘报告或 Markdown 文档。' : '可在开启编辑模式后为该项目录入完整日志或复盘报告。'}
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              ${tool.fullReportUrl ? `<a href="${escapeHtml(tool.fullReportUrl)}" target="_blank" rel="noopener noreferrer" class="wb-all-btn">打开外部报告 ↗</a>` : ''}
+              ${isEditMode ? `<button type="button" id="wb-report-edit-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold v2-primary-btn cursor-pointer">去编辑填写</button>` : ''}
+            </div>
+          </div>
+        `}
+      `;
+
+      sheet.querySelectorAll('[data-wb-report-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wbReportMode = btn.getAttribute('data-wb-report-mode') === 'raw' ? 'raw' : 'formatted';
+          renderWorkbenchReportModal();
+        });
+      });
+      sheet.querySelector('#wb-report-copy-btn')?.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(rawReport);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = rawReport;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast('已复制完整报告全文');
+        } catch (err) {
+          showToast('复制失败，请手动选中文本复制');
+        }
+      });
+      sheet.querySelector('#wb-report-edit-btn')?.addEventListener('click', () => {
+        const curId = tool.id;
+        closeWorkbenchReportModal();
+        closeToolDetailModal();
+        openToolEditModal(curId, 'report');
+      });
+      sheet.querySelector('#wb-report-close-btn')?.addEventListener('click', closeWorkbenchReportModal);
+    }
+
+    function openWorkbenchReportModal(toolId = null) {
+      const tools = ensureTools();
+      const tool = (toolId ? tools.find(t => t.id === toolId) : null) || tools[activeToolIndex];
+      if (!tool) return;
+      const bd = document.getElementById('wb-report-backdrop');
+      if (!bd) return;
+      wbReportToolId = tool.id;
+      wbReportMode = 'formatted';
+      wbReportOpen = true;
+      renderWorkbenchReportModal();
+      bd.classList.add('is-open');
+      bd.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeWorkbenchReportModal() {
+      const bd = document.getElementById('wb-report-backdrop');
+      if (bd) {
+        bd.classList.remove('is-open');
+        bd.setAttribute('aria-hidden', 'true');
+      }
+      wbReportOpen = false;
+      wbReportToolId = null;
+    }
+
     function openToolDetailModal(toolId) {
       const tools = ensureTools();
       const tool = tools.find(t => t.id === toolId) || tools[activeToolIndex];
@@ -16389,9 +16822,35 @@
       const highlights = Array.isArray(tool.highlights) ? tool.highlights : [];
       const metrics = Array.isArray(tool.metrics) ? tool.metrics : [];
       const tech = Array.isArray(tool.techStack) ? tool.techStack : [];
+      const imgs = wbGetProjectImages(tool);
+      wbDetailToolId = tool.id;
+      wbDetailSlideIndex = (wbHeroSlideToolId === tool.id && imgs.length)
+        ? ((wbHeroSlideIndex % imgs.length) + imgs.length) % imgs.length
+        : 0;
       const bd = document.getElementById('wb-detail-backdrop');
       const sheet = document.getElementById('wb-detail-sheet');
       if (!bd || !sheet) return;
+
+      const detailGalleryHtml = imgs.length > 0 ? `
+        <div class="wb-hero-slide-stack" data-wb-detail-count="${imgs.length}">
+          ${imgs.map((im, i) => `<img class="wb-cover-img wb-hero-slide wb-detail-slide ${i === wbDetailSlideIndex ? 'is-active' : ''}" data-wb-detail-idx="${i}" src="${escapeHtml(im.url)}" alt="${escapeHtml(im.caption || title)}" loading="${i === wbDetailSlideIndex ? 'eager' : 'lazy'}" draggable="false" />`).join('')}
+        </div>
+        ${imgs.length > 1 ? `
+          <span id="wb-detail-slide-counter" class="wb-detail-carousel-counter tabular-nums">${wbDetailSlideIndex + 1} / ${imgs.length}</span>
+          <button type="button" id="wb-detail-prev-btn" class="wb-detail-carousel-arrow prev" aria-label="上一张图片">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button type="button" id="wb-detail-next-btn" class="wb-detail-carousel-arrow next" aria-label="下一张图片">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <div class="wb-hero-dots no-print" role="tablist" aria-label="切换详情图片">
+            ${imgs.map((_, i) => `<button type="button" role="tab" aria-selected="${i === wbDetailSlideIndex}" class="wb-hero-dot ${i === wbDetailSlideIndex ? 'is-active' : ''}" data-wb-detail-dot="${i}" aria-label="第 ${i + 1} 张"></button>`).join('')}
+          </div>
+        ` : ''}
+        <span class="wb-hero-zoom-hint no-print" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span>点击放大预览</span>
+        </span>` : wbRenderHeroCanvas(tool);
 
       sheet.innerHTML = `
         <div class="sticky top-0 z-10 flex items-center justify-between gap-3 px-6 py-4 border-b" style="border-color:var(--v2-border);background:var(--v2-nav-glass);backdrop-filter:blur(16px);">
@@ -16408,21 +16867,21 @@
         </div>
 
         <div class="p-6 space-y-6">
-          <div class="wb-layer-hero" style="transform:none;cursor:default;">
+          <div class="wb-layer-hero ${imgs.length > 0 ? 'is-zoom-clickable' : ''}" id="wb-detail-hero-box" style="transform:none;">
             <div class="wb-win-bar">
               <div class="wb-traffic-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div class="wb-win-addr">${escapeHtml(tool.role || tool.category || 'Preview')}</div>
+              <div id="wb-detail-slide-caption" class="wb-win-addr">${escapeHtml((imgs[wbDetailSlideIndex] && imgs[wbDetailSlideIndex].caption) || tool.role || tool.category || 'Preview')}</div>
               <div class="wb-win-status">${escapeHtml(tool.status || 'Live')}</div>
             </div>
             <div class="wb-hero-viewport">
-              ${wbRenderHeroCanvas(tool)}
+              ${detailGalleryHtml}
             </div>
           </div>
 
           ${(tool.secondaryImage || tool.sliceImage) ? `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              ${tool.secondaryImage ? `<img src="${escapeHtml(tool.secondaryImage)}" alt="副视图截图" class="w-full h-48 object-cover rounded-2xl border" style="border-color:var(--v2-border);" />` : ''}
-              ${tool.sliceImage ? `<img src="${escapeHtml(tool.sliceImage)}" alt="局部切面截图" class="w-full h-48 object-cover rounded-2xl border" style="border-color:var(--v2-border);" />` : ''}
+              ${tool.secondaryImage ? `<button type="button" class="wb-detail-thumb-btn ${imgs[wbDetailSlideIndex] && imgs[wbDetailSlideIndex].url === String(tool.secondaryImage).trim() ? 'is-active' : ''}" data-wb-detail-thumb-url="${escapeHtml(String(tool.secondaryImage).trim())}" title="点击切换到此图片"><img src="${escapeHtml(tool.secondaryImage)}" alt="副视图截图" class="w-full h-48 object-cover block" /></button>` : ''}
+              ${tool.sliceImage ? `<button type="button" class="wb-detail-thumb-btn ${imgs[wbDetailSlideIndex] && imgs[wbDetailSlideIndex].url === String(tool.sliceImage).trim() ? 'is-active' : ''}" data-wb-detail-thumb-url="${escapeHtml(String(tool.sliceImage).trim())}" title="点击切换到此图片"><img src="${escapeHtml(tool.sliceImage)}" alt="局部切面截图" class="w-full h-48 object-cover block" /></button>` : ''}
             </div>
           ` : ''}
 
@@ -16471,6 +16930,10 @@
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t" style="border-color:var(--v2-border);">
             <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="wb-detail-report-btn" class="wb-detail-report-btn">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span>查看完整报告</span>
+              </button>
               ${tool.demoVideoUrl ? `
                 <a href="${escapeHtml(tool.demoVideoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium v2-primary-btn">
                   <i data-lucide="play-circle" class="w-4 h-4"></i>
@@ -16498,6 +16961,40 @@
         closeToolDetailModal();
         openToolEditModal(tool.id);
       });
+      document.getElementById('wb-detail-report-btn')?.addEventListener('click', () => {
+        openWorkbenchReportModal(tool.id);
+      });
+      sheet.querySelector('#wb-detail-prev-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wbApplyDetailSlideIndex(wbDetailSlideIndex - 1);
+      });
+      sheet.querySelector('#wb-detail-next-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wbApplyDetailSlideIndex(wbDetailSlideIndex + 1);
+      });
+      sheet.querySelectorAll('[data-wb-detail-dot]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = parseInt(btn.getAttribute('data-wb-detail-dot'), 10);
+          if (!Number.isNaN(idx)) wbApplyDetailSlideIndex(idx);
+        });
+      });
+      sheet.querySelectorAll('[data-wb-detail-thumb-url]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const u = btn.getAttribute('data-wb-detail-thumb-url');
+          const idx = imgs.findIndex(im => im.url === u);
+          if (idx >= 0) {
+            wbApplyDetailSlideIndex(idx);
+            sheet.querySelector('#wb-detail-hero-box')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+      if (imgs.length > 0) {
+        sheet.querySelector('#wb-detail-hero-box')?.addEventListener('click', (e) => {
+          if (e.target.closest('#wb-detail-prev-btn, #wb-detail-next-btn, [data-wb-detail-dot]')) return;
+          openWorkbenchLightbox(tool.id, wbDetailSlideIndex);
+        });
+      }
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -16507,6 +17004,7 @@
         bd.classList.remove('is-open');
         bd.setAttribute('aria-hidden', 'true');
       }
+      wbDetailToolId = null;
     }
 
     function openToolEditModal(toolId = null, focusSection = null) {
@@ -16518,7 +17016,7 @@
         summary: '', workflowSummary: '', workflowBadge: 'WORKFLOW', workflowSteps: [],
         heroMetric: { value: '', label: '' },
         highlights: [], metrics: [], techStack: [],
-        coverImage: '', secondaryImage: '', sliceImage: '', extraImages: [], demoVideoUrl: '', repoOrLiveUrl: ''
+        coverImage: '', secondaryImage: '', sliceImage: '', extraImages: [], fullReportTitle: '', fullReport: '', fullReportUrl: '', demoVideoUrl: '', repoOrLiveUrl: ''
       };
       const metricsStr = (item.metrics || []).map(m => `${m.label || ''}:${m.value || ''}`).join('\n');
       const itemHdr = getToolHeader(existing);
@@ -16666,6 +17164,25 @@
               <button type="button" id="wb-extra-add-btn" class="px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-semibold whitespace-nowrap hover:bg-orange-700">添加</button>
             </div>
             <div id="wb-extra-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- 完整报告 / 日志内容 -->
+          <div data-wb-field-group="report" class="space-y-2.5 p-3 rounded-2xl bg-orange-50/50 border border-orange-200/60 transition-all">
+            <p class="text-xs font-semibold text-orange-800">⑥ 完整报告 / 工作日志（详情页左下角「查看完整报告」）</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-stone-600 mb-1">报告标题（可选）</label>
+                <input name="fullReportTitle" value="${escapeHtml(item.fullReportTitle || '')}" placeholder="如：V1.0 开发复盘与更新日志" class="w-full px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-stone-600 mb-1">可选外部报告链接 (fullReportUrl)</label>
+                <input name="fullReportUrl" value="${escapeHtml(item.fullReportUrl || '')}" placeholder="https://...（留空仅显示站内正文）" class="w-full px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-xs" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-stone-600 mb-1">完整报告 / 日志正文（支持纯文本日志与基础 Markdown：# 标题、- 列表、**加粗**、\`代码\`）</label>
+              <textarea name="fullReport" rows="8" placeholder="在此粘贴完整的开发日志、测试记录、复盘报告或迭代说明..." class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-mono leading-relaxed">${escapeHtml(item.fullReport || '')}</textarea>
+            </div>
           </div>
 
           <!-- 外链 -->
@@ -16834,6 +17351,9 @@
           secondaryImage: String(fd.get('secondaryImage') || '').trim(),
           sliceImage: String(fd.get('sliceImage') || '').trim(),
           extraImages: extraDraft.map(it => ({ url: String(it.url || '').trim(), caption: String(it.caption || '').trim() })).filter(it => it.url),
+          fullReportTitle: String(fd.get('fullReportTitle') || '').trim(),
+          fullReport: String(fd.get('fullReport') || '').replace(/\r\n/g, '\n'),
+          fullReportUrl: String(fd.get('fullReportUrl') || '').trim(),
           demoVideoUrl: String(fd.get('demoVideoUrl') || '').trim(),
           repoOrLiveUrl: String(fd.get('repoOrLiveUrl') || '').trim(),
           header: {
@@ -16909,6 +17429,10 @@
           closeToolDetailModal();
           return;
         }
+        if (t.id === 'wb-report-backdrop') {
+          closeWorkbenchReportModal();
+          return;
+        }
         if (t.closest && t.closest('#wb-lb-close-btn')) {
           e.preventDefault();
           closeWorkbenchLightbox();
@@ -16969,12 +17493,33 @@
             return;
           }
         }
-        if (e.key !== 'Escape') return;
+        if (wbReportOpen) {
+          if (e.key === 'Escape') {
+            closeWorkbenchReportModal();
+            return;
+          }
+          return;
+        }
         const detailBd = document.getElementById('wb-detail-backdrop');
-        const drawerPn = document.getElementById('wb-drawer-panel');
         if (detailBd && detailBd.classList.contains('is-open')) {
-          closeToolDetailModal();
-        } else if (drawerPn && drawerPn.classList.contains('is-open')) {
+          if (e.key === 'Escape') {
+            closeToolDetailModal();
+            return;
+          }
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            wbApplyDetailSlideIndex(wbDetailSlideIndex - 1);
+            return;
+          }
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            wbApplyDetailSlideIndex(wbDetailSlideIndex + 1);
+            return;
+          }
+        }
+        if (e.key !== 'Escape') return;
+        const drawerPn = document.getElementById('wb-drawer-panel');
+        if (drawerPn && drawerPn.classList.contains('is-open')) {
           closeWorkbenchDrawer();
         }
       });
@@ -20911,6 +21456,11 @@
   <!-- T02: Workbench Project Detail Modal -->
   <div id="wb-detail-backdrop" class="no-print" role="dialog" aria-modal="true" aria-labelledby="wb-detail-title" aria-hidden="true">
     <div id="wb-detail-sheet"></div>
+  </div>
+
+  <!-- P2: Full Report & Log Modal -->
+  <div id="wb-report-backdrop" class="no-print" role="dialog" aria-modal="true" aria-labelledby="wb-report-title" aria-hidden="true">
+    <div id="wb-report-sheet"></div>
   </div>
 
   <!-- P2: Orbital Floating Showcase Lightbox -->
