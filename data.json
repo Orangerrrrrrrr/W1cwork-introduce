@@ -335,6 +335,72 @@
   ],
   "tools": [
     {
+      "id": "tool-1798780957918",
+      "title": "Stet 审校台",
+      "subtitle": "面向深度报道、学术论文与行研报告的闭卷事实核查与红队审校工作台",
+      "category": "桌面工作台",
+      "status": "迭代中",
+      "role": "独立产品经理 · 架构设计与评测",
+      "summary": "遵循「克制的编辑，而非越界的代笔」原则，将严肃长文审校拆为「预处理—分流召回—双轨并发—代码硬护栏」四层引擎。左轨核查微观事实与数字换位，右轨按新闻、学术、行研三套领域契约压测逻辑盲区，0-Token 代码护栏兜底逐字引证、比值验算与 6.5 万字文献 BM25 召回，最终改稿决定权（采纳修改 / Stet 保留原句）留给作者。",
+      "workflowBadge": "4-STAGE PIPELINE",
+      "workflowSummary": "0-Token 切句去施压 → 引语 Diff + BM25 召回 → 左轨核查 · 右轨红队 → 逐字数字护栏 → Stet 终审",
+      "workflowSteps": [
+        "0-Token 切句去施压",
+        "引语 Diff + BM25 召回",
+        "左轨核查 · 右轨红队",
+        "逐字数字护栏",
+        "Stet 终审"
+      ],
+      "heroMetric": {
+        "value": "100% EXACT",
+        "label": "VERBATIM GUARDRAIL"
+      },
+      "highlights": [
+        "0-Token 硬护栏：100% 逐字引证校验与数字换位拦截",
+        "同模型 A/B 验证：三领域红队分级与 [Sxx] 句级锚定",
+        "万字长文自适配：6.5 万字 BM25 召回与自然段批审",
+        "公网回归实测：29 句 8 源 12.04s，8/8 硬伤全命中"
+      ],
+      "metrics": [
+        {
+          "label": "逐字引证硬校验",
+          "value": "100% (32/32)"
+        },
+        {
+          "label": "线上实测采纳率",
+          "value": "100% (8/8)"
+        },
+        {
+          "label": "单篇行研成本",
+          "value": "$0.0105–$0.0391"
+        }
+      ],
+      "techStack": [
+        "React 18",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS",
+        "Netlify Functions",
+        "DeepSeek / Gemini API",
+        "BM25 RAG"
+      ],
+      "coverImage": "",
+      "secondaryImage": "",
+      "sliceImage": "",
+      "extraImages": [],
+      "fullReportTitle": "",
+      "fullReport": "",
+      "fullReportUrl": "",
+      "demoVideoUrl": "",
+      "repoOrLiveUrl": "",
+      "header": {
+        "eyebrow": "02 · Editing and Proofreading",
+        "title": "双轨独立审校客户端",
+        "subtitle": "克制的编辑，不做越界的代笔。\n用 0-Token 代码硬护栏锁死事实底线，把语义核查与领域红队留给大模型。"
+      },
+      "slices": []
+    },
+    {
       "id": "tool-1798622699355",
       "title": "ToWriting",
       "subtitle": "每篇均10+处标注/真实长文测试 偏差率低于10%      70%+直接采纳 / 其余支持秒级微调",
@@ -410,7 +476,7 @@
       "demoVideoUrl": "",
       "repoOrLiveUrl": "",
       "header": {
-        "eyebrow": "02 · PERSONAL WRITE ASSISTANT",
+        "eyebrow": "01 · PERSONAL WRITE ASSISTANT",
         "title": "公众号写作与排版助手",
         "subtitle": "好的写作工作台，应该像一张干净趁手的校样桌：平时安静克制，需要发力时每一笔都落得利落干脆"
       },
@@ -490,7 +556,7 @@
       "demoVideoUrl": "",
       "repoOrLiveUrl": "",
       "header": {
-        "eyebrow": "01 · STUDIO WORKBENCH",
+        "eyebrow": "02 · STUDIO WORKBENCH",
         "title": "AI 招生与传播工作台",
         "subtitle": "根据真实工作经验，个人搭建高校招生办本地优先 AI 问答与内容工作台｜零 PII 隐私隔离 + 实测验证"
       },
