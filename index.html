@@ -4475,42 +4475,109 @@
       white-space: pre-line;
     }
 
-    /* Vertical Numbered Project Switcher (Scrollable) */
-    .wb-vlist {
+    /* Vertical Numbered Project Switcher (Max 4 Visible + Left Detent Rail) */
+    .wb-vlist-shell {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: 0.65rem;
       width: 100%;
+    }
+    .wb-vlist-rail {
+      position: relative;
+      width: 14px;
+      flex-shrink: 0;
+      margin: 6px 0;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+    }
+    .wb-vlist-rail.is-single {
+      opacity: 0.38;
+      cursor: default;
+    }
+    .wb-vlist-rail-track {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      background: rgba(24, 24, 27, 0.12);
+    }
+    html.dark-theme .wb-vlist-rail-track {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .wb-vlist-rail-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .wb-vlist-rail-tick {
+      position: absolute;
+      left: 50%;
+      width: 8px;
+      height: 1.5px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: rgba(24, 24, 27, 0.26);
+      transition: width 0.22s ease, background-color 0.22s ease, height 0.22s ease;
+    }
+    html.dark-theme .wb-vlist-rail-tick {
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .wb-vlist-rail-tick.is-active {
+      width: 12px;
+      height: 2px;
+      background: var(--v2-accent);
+    }
+    .wb-vlist-rail-thumb {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 6px;
+      height: 24px;
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      background: var(--v2-accent);
+      box-shadow: 0 0 12px rgba(232, 111, 44, 0.48), 0 0 0 1.5px rgba(255, 255, 255, 0.72);
+      transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.16s ease;
+      pointer-events: none;
+    }
+    html.dark-theme .wb-vlist-rail-thumb {
+      box-shadow: 0 0 14px rgba(245, 138, 75, 0.62), 0 0 0 1.5px rgba(15, 17, 23, 0.85);
+    }
+    .wb-vlist-rail.is-dragging .wb-vlist-rail-thumb,
+    .wb-vlist-rail:hover .wb-vlist-rail-thumb {
+      width: 8px;
+    }
+    .wb-vlist-rail.is-dragging .wb-vlist-rail-thumb {
+      transition: none;
+    }
+    .wb-vlist {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
-      max-height: clamp(232px, 34vh, 336px);
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior: contain;
-      padding: 2px 6px 4px 2px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(232, 111, 44, 0.34) transparent;
+      scroll-snap-type: y proximity;
+      scroll-padding-top: 2px;
+      padding: 2px 2px 4px 2px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
     .wb-vlist::-webkit-scrollbar {
-      width: 4px;
-    }
-    .wb-vlist::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .wb-vlist::-webkit-scrollbar-thumb {
-      background: rgba(232, 111, 44, 0.32);
-      border-radius: 9999px;
-    }
-    .wb-vlist::-webkit-scrollbar-thumb:hover {
-      background: rgba(232, 111, 44, 0.58);
-    }
-    @media (max-width: 767px) {
-      .wb-vlist {
-        max-height: 256px;
-      }
+      display: none;
     }
     .wb-vlist-item {
       position: relative;
       width: 100%;
       flex-shrink: 0;
+      scroll-snap-align: start;
       text-align: left;
       padding: 0.85rem 1rem 0.85rem 1.15rem;
       border-radius: 16px;
@@ -8528,7 +8595,14 @@
             <p id="wb-subtitle-line" class="wb-subtitle-line">根据真实内容与运营痛点搭建可复用工作台，把个人能力沉淀成稳定工作流。</p>
           </div>
 
-          <div id="wb-vertical-switcher" class="wb-vlist" role="tablist" aria-orientation="vertical" aria-label="切换工作台项目"></div>
+          <div class="wb-vlist-shell">
+            <div id="wb-vlist-rail" class="wb-vlist-rail no-print" aria-hidden="true">
+              <div class="wb-vlist-rail-track"></div>
+              <div id="wb-vlist-rail-ticks" class="wb-vlist-rail-ticks"></div>
+              <div id="wb-vlist-rail-thumb" class="wb-vlist-rail-thumb" title="拖动或点击卡扣切换项目"></div>
+            </div>
+            <div id="wb-vertical-switcher" class="wb-vlist" role="tablist" aria-orientation="vertical" aria-label="切换产品与项目"></div>
+          </div>
 
           <div class="wb-left-actions">
             <button id="wb-view-detail-btn" type="button" class="wb-detail-cta">
@@ -15839,6 +15913,9 @@
     let wbReportOpen = false;
     let wbReportToolId = null;
     let wbReportMode = 'formatted';
+    let wbReportKind = 'report';
+    let wbRailBound = false;
+    let wbRailCapTimer = null;
 
     function wbT(key, fallback) {
       const dict = (typeof I18N !== 'undefined' && typeof currentLang !== 'undefined' && I18N[currentLang]) ? I18N[currentLang] : {};
@@ -15860,6 +15937,9 @@
         if (typeof t.fullReportTitle !== 'string') t.fullReportTitle = fb.fullReportTitle || '';
         if (typeof t.fullReport !== 'string') t.fullReport = fb.fullReport || '';
         if (typeof t.fullReportUrl !== 'string') t.fullReportUrl = fb.fullReportUrl || '';
+        if (typeof t.pmLogTitle !== 'string') t.pmLogTitle = fb.pmLogTitle || '';
+        if (typeof t.pmLog !== 'string') t.pmLog = fb.pmLog || '';
+        if (typeof t.pmLogUrl !== 'string') t.pmLogUrl = fb.pmLogUrl || '';
         if (!Array.isArray(t.extraImages)) {
           t.extraImages = Array.isArray(fb.extraImages) ? fb.extraImages.slice() : [];
         }
@@ -16534,8 +16614,162 @@
       }
 
       bindWorkbenchParallax();
+      updateWbVlistCapAndRail();
+      clearTimeout(wbRailCapTimer);
+      wbRailCapTimer = setTimeout(updateWbVlistCapAndRail, 380);
+      bindWorkbenchRail();
       renderWorkbenchDrawerList();
       startWorkbenchHeroCarousel();
+    }
+
+    function updateWbVlistCapAndRail() {
+      const list = document.getElementById('wb-vertical-switcher');
+      const rail = document.getElementById('wb-vlist-rail');
+      const ticksEl = document.getElementById('wb-vlist-rail-ticks');
+      const thumb = document.getElementById('wb-vlist-rail-thumb');
+      if (!list || !rail || !ticksEl || !thumb) return;
+
+      const items = Array.from(list.querySelectorAll('.wb-vlist-item'));
+      const total = items.length;
+      if (total === 0) {
+        list.style.maxHeight = '';
+        ticksEl.innerHTML = '';
+        thumb.style.height = '0px';
+        rail.classList.add('is-single');
+        return;
+      }
+      rail.classList.toggle('is-single', total <= 1);
+
+      // Enforce visible cap of 4 projects by default
+      const MAX_VISIBLE = 4;
+      if (total > MAX_VISIBLE) {
+        const listStyle = window.getComputedStyle(list);
+        const gap = parseFloat(listStyle.rowGap || listStyle.gap) || 7.2;
+        const padTop = parseFloat(listStyle.paddingTop) || 2;
+        const padBot = parseFloat(listStyle.paddingBottom) || 4;
+        let capH = padTop + padBot;
+        for (let i = 0; i < MAX_VISIBLE; i++) {
+          capH += items[i].offsetHeight;
+          if (i < MAX_VISIBLE - 1) capH += gap;
+        }
+        if (capH > 80) list.style.maxHeight = `${Math.ceil(capH)}px`;
+      } else {
+        list.style.maxHeight = '';
+      }
+
+      // Render discrete detent ticks (1 notch per project)
+      ticksEl.innerHTML = items.map((_, idx) => {
+        const pct = total <= 1 ? 50 : (idx / (total - 1)) * 100;
+        const isAct = idx === activeToolIndex;
+        return `<span class="wb-vlist-rail-tick ${isAct ? 'is-active' : ''}" style="top:${pct.toFixed(2)}%;"></span>`;
+      }).join('');
+
+      syncWbRailThumb();
+    }
+
+    function syncWbRailThumb() {
+      const list = document.getElementById('wb-vertical-switcher');
+      const rail = document.getElementById('wb-vlist-rail');
+      const thumb = document.getElementById('wb-vlist-rail-thumb');
+      if (!list || !rail || !thumb) return;
+      const items = list.querySelectorAll('.wb-vlist-item');
+      const total = items.length;
+      const railH = rail.clientHeight || 1;
+      if (total <= 1) {
+        thumb.style.height = `${Math.min(28, railH)}px`;
+        thumb.style.top = '0px';
+        return;
+      }
+      const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
+      if (maxScroll > 2) {
+        const ratio = Math.min(1, list.clientHeight / Math.max(1, list.scrollHeight));
+        const thumbH = Math.max(24, Math.round(railH * ratio));
+        const pct = list.scrollTop / maxScroll;
+        thumb.style.height = `${thumbH}px`;
+        thumb.style.top = `${Math.round(pct * (railH - thumbH))}px`;
+      } else {
+        const thumbH = Math.max(20, Math.round(railH / total));
+        const pct = total > 1 ? activeToolIndex / (total - 1) : 0;
+        thumb.style.height = `${thumbH}px`;
+        thumb.style.top = `${Math.round(pct * (railH - thumbH))}px`;
+      }
+    }
+
+    function bindWorkbenchRail() {
+      if (wbRailBound) return;
+      const list = document.getElementById('wb-vertical-switcher');
+      const rail = document.getElementById('wb-vlist-rail');
+      if (!list || !rail) return;
+      wbRailBound = true;
+
+      list.addEventListener('scroll', () => {
+        syncWbRailThumb();
+      }, { passive: true });
+
+      const scrubToClientY = (clientY, selectNearest = false) => {
+        const rect = rail.getBoundingClientRect();
+        if (!rect.height) return;
+        const pct = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        const items = list.querySelectorAll('.wb-vlist-item');
+        const total = items.length;
+        if (total <= 1) return;
+
+        const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
+        if (maxScroll > 2) {
+          list.scrollTop = pct * maxScroll;
+        }
+        if (selectNearest) {
+          const targetIdx = Math.max(0, Math.min(total - 1, Math.round(pct * (total - 1))));
+          if (targetIdx !== activeToolIndex) {
+            activeToolIndex = targetIdx;
+            renderWorkbench({ animateStage: true });
+            const newItems = document.querySelectorAll('#wb-vertical-switcher .wb-vlist-item');
+            if (newItems[targetIdx] && typeof newItems[targetIdx].scrollIntoView === 'function') {
+              newItems[targetIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+            if (window.lucide) window.lucide.createIcons();
+          } else if (items[targetIdx] && typeof items[targetIdx].scrollIntoView === 'function') {
+            items[targetIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+        }
+      };
+
+      let dragging = false;
+      let startY = 0;
+      let moved = false;
+
+      rail.addEventListener('pointerdown', (e) => {
+        const total = list.querySelectorAll('.wb-vlist-item').length;
+        if (total <= 1) return;
+        dragging = true;
+        moved = false;
+        startY = e.clientY;
+        rail.classList.add('is-dragging');
+        if (rail.setPointerCapture) {
+          try { rail.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        scrubToClientY(e.clientY, false);
+      });
+      rail.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        if (Math.abs(e.clientY - startY) > 4) moved = true;
+        scrubToClientY(e.clientY, false);
+      });
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        rail.classList.remove('is-dragging');
+        if (rail.releasePointerCapture) {
+          try { rail.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        scrubToClientY(e.clientY, true);
+      };
+      rail.addEventListener('pointerup', endDrag);
+      rail.addEventListener('pointercancel', endDrag);
+
+      window.addEventListener('resize', () => {
+        updateWbVlistCapAndRail();
+      }, { passive: true });
     }
 
     function wbGetOrbitPositions(count) {
@@ -16911,8 +17145,20 @@
       if (!tool) return closeWorkbenchReportModal();
       const projectTitle = (tool.title || tool.name || '未命名项目').trim();
       const shortName = projectTitle.split('（')[0].split('(')[0].trim() || projectTitle;
-      const reportTitle = (tool.fullReportTitle || '').trim() || `${shortName} · 完整报告与日志`;
-      const rawReport = String(tool.fullReport || '').trim();
+      const isPmLog = wbReportKind === 'pmLog';
+      const eyebrowText = isPmLog ? 'PRODUCT PM LOG' : 'FULL REPORT & LOG';
+      const reportTitle = isPmLog
+        ? ((tool.pmLogTitle || '').trim() || `${shortName} · 产品 PM 日志`)
+        : ((tool.fullReportTitle || '').trim() || `${shortName} · 完整报告与日志`);
+      const rawReport = String((isPmLog ? tool.pmLog : tool.fullReport) || '').trim();
+      const extUrl = String((isPmLog ? tool.pmLogUrl : tool.fullReportUrl) || '').trim();
+      const editBtnLabel = isPmLog ? '编辑 PM 日志' : '编辑报告';
+      const copyToastText = isPmLog ? '已复制产品 PM 日志全文' : '已复制完整报告全文';
+      const emptyTitle = isPmLog ? '暂未填写产品 PM 日志' : '暂未填写完整报告或日志内容';
+      const emptyDesc = isPmLog
+        ? (isEditMode ? '点击下方按钮即可填写该项目独立的产品思考、需求迭代与复盘日志（与详情页完整报告互不同步）。' : '可在开启编辑模式后为该项目独立录入产品 PM 日志。')
+        : (isEditMode ? '点击下方按钮即可输入完整开发日志、复盘报告或 Markdown 文档。' : '可在开启编辑模式后为该项目录入完整日志或复盘报告。');
+      const extBtnLabel = isPmLog ? '打开外部日志 ↗' : '打开外部报告 ↗';
       const lineCount = rawReport ? rawReport.replace(/\r\n/g, '\n').split('\n').length : 0;
       const charCount = rawReport.length;
 
@@ -16920,12 +17166,12 @@
         <div class="flex items-center justify-between gap-3 px-6 py-4 border-b shrink-0" style="border-color:var(--v2-border);background:var(--v2-nav-glass);backdrop-filter:blur(16px);">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-0.5">
-              <span class="text-[10px] font-mono uppercase tracking-[0.18em]" style="color:var(--v2-accent);">FULL REPORT &amp; LOG</span>
+              <span class="text-[10px] font-mono uppercase tracking-[0.18em]" style="color:var(--v2-accent);">${eyebrowText}</span>
               ${rawReport ? `<span class="text-[11px] tabular-nums" style="color:var(--v2-text-muted);">· ${lineCount} 行 · ${charCount} 字</span>` : ''}
             </div>
             <h3 id="wb-report-title" class="text-base sm:text-lg font-bold truncate" style="color:var(--v2-text);">${escapeHtml(reportTitle)}</h3>
           </div>
-          <button id="wb-report-close-btn" type="button" class="v2-icon-btn w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 cursor-pointer" aria-label="关闭完整报告">
+          <button id="wb-report-close-btn" type="button" class="v2-icon-btn w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 cursor-pointer" aria-label="关闭弹窗">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
         </div>
@@ -16938,8 +17184,8 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="wb-report-copy-btn" class="wb-cat-chip">复制全文</button>
-              ${tool.fullReportUrl ? `<a href="${escapeHtml(tool.fullReportUrl)}" target="_blank" rel="noopener noreferrer" class="wb-cat-chip">打开外部报告 ↗</a>` : ''}
-              ${isEditMode ? `<button type="button" id="wb-report-edit-btn" class="wb-cat-chip" style="color:var(--v2-accent);border-color:rgba(232,111,44,0.4);">编辑报告</button>` : ''}
+              ${extUrl ? `<a href="${escapeHtml(extUrl)}" target="_blank" rel="noopener noreferrer" class="wb-cat-chip">${extBtnLabel}</a>` : ''}
+              ${isEditMode ? `<button type="button" id="wb-report-edit-btn" class="wb-cat-chip" style="color:var(--v2-accent);border-color:rgba(232,111,44,0.4);">${editBtnLabel}</button>` : ''}
             </div>
           </div>
           <div class="wb-report-body">
@@ -16950,12 +17196,10 @@
           </div>
         ` : `
           <div class="wb-report-body flex flex-col items-center justify-center text-center py-12 space-y-3">
-            <p class="text-sm font-medium" style="color:var(--v2-text);">暂未填写完整报告或日志内容</p>
-            <p class="text-xs max-w-md leading-relaxed" style="color:var(--v2-text-muted);">
-              ${isEditMode ? '点击下方按钮即可输入完整开发日志、复盘报告或 Markdown 文档。' : '可在开启编辑模式后为该项目录入完整日志或复盘报告。'}
-            </p>
+            <p class="text-sm font-medium" style="color:var(--v2-text);">${emptyTitle}</p>
+            <p class="text-xs max-w-md leading-relaxed" style="color:var(--v2-text-muted);">${emptyDesc}</p>
             <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-              ${tool.fullReportUrl ? `<a href="${escapeHtml(tool.fullReportUrl)}" target="_blank" rel="noopener noreferrer" class="wb-all-btn">打开外部报告 ↗</a>` : ''}
+              ${extUrl ? `<a href="${escapeHtml(extUrl)}" target="_blank" rel="noopener noreferrer" class="wb-all-btn">${extBtnLabel}</a>` : ''}
               ${isEditMode ? `<button type="button" id="wb-report-edit-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold v2-primary-btn cursor-pointer">去编辑填写</button>` : ''}
             </div>
           </div>
@@ -16980,27 +17224,29 @@
             document.execCommand('copy');
             document.body.removeChild(ta);
           }
-          showToast('已复制完整报告全文');
+          showToast(copyToastText);
         } catch (err) {
           showToast('复制失败，请手动选中文本复制');
         }
       });
       sheet.querySelector('#wb-report-edit-btn')?.addEventListener('click', () => {
         const curId = tool.id;
+        const focusGrp = isPmLog ? 'pmLog' : 'report';
         closeWorkbenchReportModal();
         closeToolDetailModal();
-        openToolEditModal(curId, 'report');
+        openToolEditModal(curId, focusGrp);
       });
       sheet.querySelector('#wb-report-close-btn')?.addEventListener('click', closeWorkbenchReportModal);
     }
 
-    function openWorkbenchReportModal(toolId = null) {
+    function openWorkbenchReportModal(toolId = null, kind = 'report') {
       const tools = ensureTools();
       const tool = (toolId ? tools.find(t => t.id === toolId) : null) || tools[activeToolIndex];
       if (!tool) return;
       const bd = document.getElementById('wb-report-backdrop');
       if (!bd) return;
       wbReportToolId = tool.id;
+      wbReportKind = kind === 'pmLog' ? 'pmLog' : 'report';
       wbReportMode = 'formatted';
       wbReportOpen = true;
       renderWorkbenchReportModal();
@@ -17221,7 +17467,7 @@
         summary: '', workflowSummary: '', workflowBadge: 'WORKFLOW', workflowSteps: [],
         heroMetric: { value: '', label: '' },
         highlights: [], metrics: [], techStack: [],
-        coverImage: '', secondaryImage: '', sliceImage: '', extraImages: [], fullReportTitle: '', fullReport: '', fullReportUrl: '', demoVideoUrl: '', repoOrLiveUrl: ''
+        coverImage: '', secondaryImage: '', sliceImage: '', extraImages: [], fullReportTitle: '', fullReport: '', fullReportUrl: '', pmLogTitle: '', pmLog: '', pmLogUrl: '', demoVideoUrl: '', repoOrLiveUrl: ''
       };
       const metricsStr = (item.metrics || []).map(m => `${m.label || ''}:${m.value || ''}`).join('\n');
       const itemHdr = getToolHeader(existing);
@@ -17387,6 +17633,25 @@
             <div>
               <label class="block text-[11px] font-medium text-stone-600 mb-1">完整报告 / 日志正文（支持纯文本日志与基础 Markdown：# 标题、- 列表、**加粗**、\`代码\`）</label>
               <textarea name="fullReport" rows="8" placeholder="在此粘贴完整的开发日志、测试记录、复盘报告或迭代说明..." class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-mono leading-relaxed">${escapeHtml(item.fullReport || '')}</textarea>
+            </div>
+          </div>
+
+          <!-- 产品 PM 日志（独立于完整报告） -->
+          <div data-wb-field-group="pmLog" class="space-y-2.5 p-3 rounded-2xl bg-orange-50/50 border border-orange-200/60 transition-all">
+            <p class="text-xs font-semibold text-orange-800">⑦ 产品 PM 日志（左侧「产品PM日志」独立内容，与完整报告互不同步）</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-stone-600 mb-1">PM 日志标题（可选）</label>
+                <input name="pmLogTitle" value="${escapeHtml(item.pmLogTitle || '')}" placeholder="如：产品思考与版本迭代手记" class="w-full px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-stone-600 mb-1">可选外部日志链接 (pmLogUrl)</label>
+                <input name="pmLogUrl" value="${escapeHtml(item.pmLogUrl || '')}" placeholder="https://...（留空仅显示站内正文）" class="w-full px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-xs" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-stone-600 mb-1">产品 PM 日志正文（支持纯文本与基础 Markdown）</label>
+              <textarea name="pmLog" rows="8" placeholder="在此记录独立的产品需求思考、方案权衡、用户反馈或迭代复盘..." class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-mono leading-relaxed">${escapeHtml(item.pmLog || '')}</textarea>
             </div>
           </div>
 
@@ -17559,6 +17824,9 @@
           fullReportTitle: String(fd.get('fullReportTitle') || '').trim(),
           fullReport: String(fd.get('fullReport') || '').replace(/\r\n/g, '\n'),
           fullReportUrl: String(fd.get('fullReportUrl') || '').trim(),
+          pmLogTitle: String(fd.get('pmLogTitle') || '').trim(),
+          pmLog: String(fd.get('pmLog') || '').replace(/\r\n/g, '\n'),
+          pmLogUrl: String(fd.get('pmLogUrl') || '').trim(),
           demoVideoUrl: String(fd.get('demoVideoUrl') || '').trim(),
           repoOrLiveUrl: String(fd.get('repoOrLiveUrl') || '').trim(),
           header: {
@@ -17591,7 +17859,7 @@
       });
       document.getElementById('wb-pm-log-btn')?.addEventListener('click', (e) => {
         const id = e.currentTarget.getAttribute('data-tool-id');
-        if (id) openWorkbenchReportModal(id);
+        if (id) openWorkbenchReportModal(id, 'pmLog');
       });
       document.getElementById('wb-edit-header-btn')?.addEventListener('click', (e) => {
         e.stopPropagation();
