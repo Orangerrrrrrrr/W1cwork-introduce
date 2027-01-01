@@ -4475,7 +4475,7 @@
       white-space: pre-line;
     }
 
-    /* Vertical Numbered Project Switcher (Max 4 Visible + Left Detent Rail) */
+    /* Vertical Numbered Project Switcher (Max 4 Visible + Left Continuous Scrollbar) */
     .wb-vlist-shell {
       position: relative;
       display: flex;
@@ -4485,15 +4485,16 @@
     }
     .wb-vlist-rail {
       position: relative;
-      width: 14px;
+      width: 10px;
       flex-shrink: 0;
       margin: 6px 0;
       cursor: pointer;
       touch-action: none;
       user-select: none;
+      transition: opacity 0.25s ease;
     }
-    .wb-vlist-rail.is-single {
-      opacity: 0.38;
+    .wb-vlist-rail.is-idle {
+      opacity: 0.26;
       cursor: default;
     }
     .wb-vlist-rail-track {
@@ -4501,59 +4502,48 @@
       left: 50%;
       top: 0;
       bottom: 0;
-      width: 1.5px;
+      width: 3px;
       transform: translateX(-50%);
       border-radius: 9999px;
-      background: rgba(24, 24, 27, 0.12);
+      background: rgba(24, 24, 27, 0.10);
+      transition: background-color 0.2s ease, width 0.18s ease;
     }
     html.dark-theme .wb-vlist-rail-track {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.12);
     }
-    .wb-vlist-rail-ticks {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
+    .wb-vlist-rail:not(.is-idle):hover .wb-vlist-rail-track,
+    .wb-vlist-rail.is-dragging .wb-vlist-rail-track {
+      width: 4px;
+      background: rgba(24, 24, 27, 0.16);
     }
-    .wb-vlist-rail-tick {
-      position: absolute;
-      left: 50%;
-      width: 8px;
-      height: 1.5px;
-      transform: translate(-50%, -50%);
-      border-radius: 9999px;
-      background: rgba(24, 24, 27, 0.26);
-      transition: width 0.22s ease, background-color 0.22s ease, height 0.22s ease;
-    }
-    html.dark-theme .wb-vlist-rail-tick {
-      background: rgba(255, 255, 255, 0.28);
-    }
-    .wb-vlist-rail-tick.is-active {
-      width: 12px;
-      height: 2px;
-      background: var(--v2-accent);
+    html.dark-theme .wb-vlist-rail:not(.is-idle):hover .wb-vlist-rail-track,
+    html.dark-theme .wb-vlist-rail.is-dragging .wb-vlist-rail-track {
+      background: rgba(255, 255, 255, 0.20);
     }
     .wb-vlist-rail-thumb {
       position: absolute;
       left: 50%;
       top: 0;
-      width: 6px;
-      height: 24px;
-      transform: translateX(-50%);
+      width: 4px;
+      height: 40px;
+      transform: translate3d(-50%, 0, 0);
       border-radius: 9999px;
       background: var(--v2-accent);
-      box-shadow: 0 0 12px rgba(232, 111, 44, 0.48), 0 0 0 1.5px rgba(255, 255, 255, 0.72);
-      transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.16s ease;
+      box-shadow: 0 0 10px rgba(232, 111, 44, 0.38);
+      transition: width 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
       pointer-events: none;
+      will-change: transform, height;
     }
     html.dark-theme .wb-vlist-rail-thumb {
-      box-shadow: 0 0 14px rgba(245, 138, 75, 0.62), 0 0 0 1.5px rgba(15, 17, 23, 0.85);
+      box-shadow: 0 0 12px rgba(245, 138, 75, 0.55);
     }
-    .wb-vlist-rail.is-dragging .wb-vlist-rail-thumb,
-    .wb-vlist-rail:hover .wb-vlist-rail-thumb {
-      width: 8px;
-    }
+    .wb-vlist-rail:not(.is-idle):hover .wb-vlist-rail-thumb,
     .wb-vlist-rail.is-dragging .wb-vlist-rail-thumb {
-      transition: none;
+      width: 6px;
+      box-shadow: 0 0 14px rgba(232, 111, 44, 0.62);
+    }
+    .wb-vlist-rail.is-idle .wb-vlist-rail-thumb {
+      opacity: 0.45;
     }
     .wb-vlist {
       flex: 1;
@@ -4564,8 +4554,6 @@
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior: contain;
-      scroll-snap-type: y proximity;
-      scroll-padding-top: 2px;
       padding: 2px 2px 4px 2px;
       scrollbar-width: none;
       -ms-overflow-style: none;
@@ -4573,18 +4561,31 @@
     .wb-vlist::-webkit-scrollbar {
       display: none;
     }
+    .wb-vlist.fade-bottom {
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+    }
+    .wb-vlist.fade-top {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 100%);
+    }
+    .wb-vlist.fade-top.fade-bottom {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    }
     .wb-vlist-item {
       position: relative;
       width: 100%;
       flex-shrink: 0;
-      scroll-snap-align: start;
       text-align: left;
       padding: 0.85rem 1rem 0.85rem 1.15rem;
       border-radius: 16px;
       border: 1px solid transparent;
       background: transparent;
       cursor: pointer;
-      transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.22s ease;
+      transform-origin: left center;
+      will-change: transform, opacity;
+      transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
     }
     .wb-vlist-order-btns {
       margin-left: auto;
@@ -8598,8 +8599,7 @@
           <div class="wb-vlist-shell">
             <div id="wb-vlist-rail" class="wb-vlist-rail no-print" aria-hidden="true">
               <div class="wb-vlist-rail-track"></div>
-              <div id="wb-vlist-rail-ticks" class="wb-vlist-rail-ticks"></div>
-              <div id="wb-vlist-rail-thumb" class="wb-vlist-rail-thumb" title="拖动或点击卡扣切换项目"></div>
+              <div id="wb-vlist-rail-thumb" class="wb-vlist-rail-thumb" title="拖动或点击滚动项目列表"></div>
             </div>
             <div id="wb-vertical-switcher" class="wb-vlist" role="tablist" aria-orientation="vertical" aria-label="切换产品与项目"></div>
           </div>
@@ -16625,20 +16625,18 @@
     function updateWbVlistCapAndRail() {
       const list = document.getElementById('wb-vertical-switcher');
       const rail = document.getElementById('wb-vlist-rail');
-      const ticksEl = document.getElementById('wb-vlist-rail-ticks');
       const thumb = document.getElementById('wb-vlist-rail-thumb');
-      if (!list || !rail || !ticksEl || !thumb) return;
+      if (!list || !rail || !thumb) return;
 
       const items = Array.from(list.querySelectorAll('.wb-vlist-item'));
       const total = items.length;
       if (total === 0) {
         list.style.maxHeight = '';
-        ticksEl.innerHTML = '';
+        list.classList.remove('fade-top', 'fade-bottom');
         thumb.style.height = '0px';
-        rail.classList.add('is-single');
+        rail.classList.add('is-idle');
         return;
       }
-      rail.classList.toggle('is-single', total <= 1);
 
       // Enforce visible cap of 4 projects by default
       const MAX_VISIBLE = 4;
@@ -16657,13 +16655,6 @@
         list.style.maxHeight = '';
       }
 
-      // Render discrete detent ticks (1 notch per project)
-      ticksEl.innerHTML = items.map((_, idx) => {
-        const pct = total <= 1 ? 50 : (idx / (total - 1)) * 100;
-        const isAct = idx === activeToolIndex;
-        return `<span class="wb-vlist-rail-tick ${isAct ? 'is-active' : ''}" style="top:${pct.toFixed(2)}%;"></span>`;
-      }).join('');
-
       syncWbRailThumb();
     }
 
@@ -16672,27 +16663,54 @@
       const rail = document.getElementById('wb-vlist-rail');
       const thumb = document.getElementById('wb-vlist-rail-thumb');
       if (!list || !rail || !thumb) return;
-      const items = list.querySelectorAll('.wb-vlist-item');
-      const total = items.length;
+
+      const items = Array.from(list.querySelectorAll('.wb-vlist-item'));
       const railH = rail.clientHeight || 1;
-      if (total <= 1) {
-        thumb.style.height = `${Math.min(28, railH)}px`;
-        thumb.style.top = '0px';
+      const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
+      const canScroll = maxScroll > 2;
+
+      rail.classList.toggle('is-idle', !canScroll);
+      list.classList.toggle('fade-top', canScroll && list.scrollTop > 4);
+      list.classList.toggle('fade-bottom', canScroll && list.scrollTop < maxScroll - 4);
+
+      if (canScroll) {
+        const ratio = Math.min(1, list.clientHeight / Math.max(1, list.scrollHeight));
+        const thumbH = Math.max(26, Math.round(railH * ratio));
+        const pct = Math.max(0, Math.min(1, list.scrollTop / maxScroll));
+        const y = pct * (railH - thumbH);
+        thumb.style.height = `${thumbH}px`;
+        thumb.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0)`;
+      } else {
+        thumb.style.height = `${Math.round(railH)}px`;
+        thumb.style.transform = 'translate3d(-50%, 0px, 0)';
+      }
+
+      // Sync continuous scroll-linked animation on project items
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!canScroll || reduced) {
+        items.forEach(it => {
+          it.style.opacity = '';
+          it.style.transform = '';
+        });
         return;
       }
-      const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
-      if (maxScroll > 2) {
-        const ratio = Math.min(1, list.clientHeight / Math.max(1, list.scrollHeight));
-        const thumbH = Math.max(24, Math.round(railH * ratio));
-        const pct = list.scrollTop / maxScroll;
-        thumb.style.height = `${thumbH}px`;
-        thumb.style.top = `${Math.round(pct * (railH - thumbH))}px`;
-      } else {
-        const thumbH = Math.max(20, Math.round(railH / total));
-        const pct = total > 1 ? activeToolIndex / (total - 1) : 0;
-        thumb.style.height = `${thumbH}px`;
-        thumb.style.top = `${Math.round(pct * (railH - thumbH))}px`;
-      }
+      const viewTop = list.scrollTop;
+      const viewH = list.clientHeight || 1;
+      const viewBot = viewTop + viewH;
+      items.forEach(it => {
+        const itTop = it.offsetTop;
+        const itH = it.offsetHeight || 1;
+        const itBot = itTop + itH;
+        const visiblePx = Math.max(0, Math.min(itBot, viewBot) - Math.max(itTop, viewTop));
+        const visRatio = Math.max(0, Math.min(1, visiblePx / itH));
+        // Smooth ease curve: full opacity/scale inside viewport, gentle tuck at top/bottom edges
+        const eased = visRatio * visRatio * (3 - 2 * visRatio);
+        const opacity = 0.28 + 0.72 * eased;
+        const scale = 0.945 + 0.055 * eased;
+        const tx = -6 * (1 - eased);
+        it.style.opacity = opacity.toFixed(3);
+        it.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0) scale(${scale.toFixed(4)})`;
+      });
     }
 
     function bindWorkbenchRail() {
@@ -16702,58 +16720,56 @@
       if (!list || !rail) return;
       wbRailBound = true;
 
-      list.addEventListener('scroll', () => {
-        syncWbRailThumb();
-      }, { passive: true });
-
-      const scrubToClientY = (clientY, selectNearest = false) => {
-        const rect = rail.getBoundingClientRect();
-        if (!rect.height) return;
-        const pct = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-        const items = list.querySelectorAll('.wb-vlist-item');
-        const total = items.length;
-        if (total <= 1) return;
-
-        const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
-        if (maxScroll > 2) {
-          list.scrollTop = pct * maxScroll;
-        }
-        if (selectNearest) {
-          const targetIdx = Math.max(0, Math.min(total - 1, Math.round(pct * (total - 1))));
-          if (targetIdx !== activeToolIndex) {
-            activeToolIndex = targetIdx;
-            renderWorkbench({ animateStage: true });
-            const newItems = document.querySelectorAll('#wb-vertical-switcher .wb-vlist-item');
-            if (newItems[targetIdx] && typeof newItems[targetIdx].scrollIntoView === 'function') {
-              newItems[targetIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            }
-            if (window.lucide) window.lucide.createIcons();
-          } else if (items[targetIdx] && typeof items[targetIdx].scrollIntoView === 'function') {
-            items[targetIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          }
-        }
+      let syncRaf = null;
+      const scheduleSync = () => {
+        if (syncRaf) return;
+        syncRaf = requestAnimationFrame(() => {
+          syncRaf = null;
+          syncWbRailThumb();
+        });
       };
 
+      list.addEventListener('scroll', scheduleSync, { passive: true });
+
       let dragging = false;
-      let startY = 0;
-      let moved = false;
+      let dragOffsetPx = 0;
+
+      const scrollFromClientY = (clientY) => {
+        const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
+        if (maxScroll <= 2) return;
+        const rect = rail.getBoundingClientRect();
+        const thumb = document.getElementById('wb-vlist-rail-thumb');
+        const thumbH = thumb ? thumb.offsetHeight : 32;
+        const usable = Math.max(1, rect.height - thumbH);
+        const pct = Math.max(0, Math.min(1, (clientY - rect.top - dragOffsetPx) / usable));
+        list.scrollTop = pct * maxScroll;
+        scheduleSync();
+      };
 
       rail.addEventListener('pointerdown', (e) => {
-        const total = list.querySelectorAll('.wb-vlist-item').length;
-        if (total <= 1) return;
+        const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
+        if (maxScroll <= 2) return;
+        const thumb = document.getElementById('wb-vlist-rail-thumb');
+        if (thumb) {
+          const tr = thumb.getBoundingClientRect();
+          if (e.clientY >= tr.top && e.clientY <= tr.bottom) {
+            dragOffsetPx = e.clientY - tr.top;
+          } else {
+            dragOffsetPx = tr.height / 2;
+          }
+        } else {
+          dragOffsetPx = 0;
+        }
         dragging = true;
-        moved = false;
-        startY = e.clientY;
         rail.classList.add('is-dragging');
         if (rail.setPointerCapture) {
           try { rail.setPointerCapture(e.pointerId); } catch (_) {}
         }
-        scrubToClientY(e.clientY, false);
+        scrollFromClientY(e.clientY);
       });
       rail.addEventListener('pointermove', (e) => {
         if (!dragging) return;
-        if (Math.abs(e.clientY - startY) > 4) moved = true;
-        scrubToClientY(e.clientY, false);
+        scrollFromClientY(e.clientY);
       });
       const endDrag = (e) => {
         if (!dragging) return;
@@ -16762,7 +16778,6 @@
         if (rail.releasePointerCapture) {
           try { rail.releasePointerCapture(e.pointerId); } catch (_) {}
         }
-        scrubToClientY(e.clientY, true);
       };
       rail.addEventListener('pointerup', endDrag);
       rail.addEventListener('pointercancel', endDrag);
