@@ -5,14 +5,14 @@
     "role": "目标岗位",
     "status": "求职",
     "location": "北京、天津",
-    "bio": "掌握各类AI Agent应用，能够搭建AI产品及工作流，拥有采写编评全流程经验，熟悉办公室活动组织与日常管理工作。\n专业基础扎实，审美良好，擅长内容创作与视觉产出。",
+    "bio": "掌握各类AI Agent应用，能够搭建AI产品工作流，具有独立开源项目、企业agent开发经验。\n拥有采写编评全流程经验，熟悉办公室活动组织与日常管理工作。\n专业基础扎实，审美良好，擅长内容创作与视觉产出。",
     "email": "wang1cheng04042@163.com",
     "wechat": "W1Cen_n3",
     "avatarUrl": "./images/profile-avatarurl-01144825.jpg",
     "heroTags": [
       {
         "id": "ht-1",
-        "text": "Agent 工作流",
+        "text": "Vibe Coding",
         "color": "apricot"
       },
       {
@@ -47,7 +47,7 @@
       },
       {
         "id": "ht-1797509334473",
-        "text": "Study ability",
+        "text": "AI PM",
         "color": "sky"
       }
     ],
